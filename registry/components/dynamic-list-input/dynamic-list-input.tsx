@@ -12,7 +12,7 @@ import {
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "../button/button";
 import { Input, type InputSize, type InputVariant } from "../input/input";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 
 export interface DynamicListInputProps {
   label: string;
@@ -50,7 +50,8 @@ export function DynamicListInput({
   const draftRef = useRef<HTMLInputElement>(null);
   const inputRefs = useRef(new Map<string, HTMLInputElement>());
   const [announcement, setAnnouncement] = useState("");
-  const reducedMotion = useReducedMotion();
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reducedMotion = Boolean(useReducedMotion()) || preset === "none";
   const [internal, setInternal] = useState(defaultValue);
   const [draft, setDraft] = useState("");
   const values = value ?? internal;
@@ -70,7 +71,17 @@ export function DynamicListInput({
     },
     [],
   );
+  const radiusProbeRef = useRef<HTMLDivElement>(null);
+  const [controlRadius, setControlRadius] = useState("18px");
+  const syncControlRadius = () => {
+    const node = radiusProbeRef.current;
+    if (!node) return;
+    const resolved = getComputedStyle(node).borderTopLeftRadius;
+    if (resolved) setControlRadius(resolved);
+  };
+  useEffect(syncControlRadius, []);
   const startJoining = (key: string, next: string, kind: "add" | "remove") => {
+    syncControlRadius();
     if (timer.current) clearTimeout(timer.current);
     setJoining({ key, next, kind });
     timer.current = setTimeout(
@@ -78,6 +89,9 @@ export function DynamicListInput({
       reducedMotion ? 0 : motionTokens.duration.expand * 1000,
     );
   };
+  const roundAll = `${controlRadius} ${controlRadius} ${controlRadius} ${controlRadius}`;
+  const roundTop = `${controlRadius} ${controlRadius} 0px 0px`;
+  const roundBottom = `0px 0px ${controlRadius} ${controlRadius}`;
   const rowKeys = values.map((_, index) => keys[index] ?? `external-${index}`);
   const rowHeight = { small: 40, medium: 46, large: 52 }[size];
   const duration = reducedMotion ? 0 : motionTokens.duration.expand;
@@ -144,10 +158,15 @@ export function DynamicListInput({
       disabled={disabled}
       aria-describedby={hint ? hintId : undefined}
     >
-      <legend className="mb-2 text-[13px] leading-[1.4] font-[620] text-[var(--text)]">
+      <legend className="mb-2 [font-size:calc(0.8125rem*var(--font-scale))] leading-[1.4] [font-weight:var(--font-weight-semibold)] text-[var(--text)]">
         {label}
       </legend>
       <div className="relative min-w-0">
+        <div
+          ref={radiusProbeRef}
+          aria-hidden="true"
+          className="pointer-events-none fixed h-0 w-0 opacity-0 rounded-[var(--radius-control)]"
+        />
         <svg
           aria-hidden="true"
           width="0"
@@ -195,25 +214,25 @@ export function DynamicListInput({
                     borderRadius:
                       joining?.kind === "add" && joining.key === rowKeys[index]
                         ? [
-                            "18px 18px 0px 0px",
-                            "18px 18px 0px 0px",
-                            "18px 18px 0px 0px",
-                            "18px 18px 18px 18px",
+                            roundTop,
+                            roundTop,
+                            roundTop,
+                            roundAll,
                           ]
                         : joining?.next === rowKeys[index]
                           ? joining.kind === "add"
                             ? [
-                                "0px 0px 18px 18px",
-                                "0px 0px 18px 18px",
-                                "0px 0px 18px 18px",
-                                "18px 18px 18px 18px",
+                                roundBottom,
+                                roundBottom,
+                                roundBottom,
+                                roundAll,
                               ]
                             : [
-                                "18px 18px 18px 18px",
-                                "0px 0px 18px 18px",
-                                "18px 18px 18px 18px",
+                                roundAll,
+                                roundBottom,
+                                roundAll,
                               ]
-                          : "18px 18px 18px 18px",
+                          : roundAll,
                     transition:
                       joining?.kind === "add"
                         ? addTransition
@@ -226,11 +245,11 @@ export function DynamicListInput({
                       borderRadius:
                         operation?.key === rowKeys[index]
                           ? [
-                              "18px 18px 18px 18px",
-                              "18px 18px 0px 0px",
-                              "18px 18px 0px 0px",
+                              roundAll,
+                              roundTop,
+                              roundTop,
                             ]
-                          : "18px 18px 18px 18px",
+                          : roundAll,
                       transition: removeTransition,
                     }),
                   }}
@@ -249,17 +268,17 @@ export function DynamicListInput({
                 joining?.next === "draft"
                   ? joining.kind === "add"
                     ? [
-                        "0px 0px 18px 18px",
-                        "0px 0px 18px 18px",
-                        "0px 0px 18px 18px",
-                        "18px 18px 18px 18px",
+                        roundBottom,
+                        roundBottom,
+                        roundBottom,
+                        roundAll,
                       ]
                     : [
-                        "18px 18px 18px 18px",
-                        "0px 0px 18px 18px",
-                        "18px 18px 18px 18px",
+                        roundAll,
+                        roundBottom,
+                        roundAll,
                       ]
-                  : "18px 18px 18px 18px",
+                  : roundAll,
               transition:
                 joining?.kind === "add"
                   ? addTransition
@@ -315,7 +334,7 @@ export function DynamicListInput({
                         size={actionPlacement === "outside" ? size : "small"}
                         className={
                           actionPlacement === "outside"
-                            ? "shrink-0 !p-0 rounded-[18px]"
+                            ? "shrink-0 !p-0 rounded-[var(--radius-control)]"
                             : undefined
                         }
                         style={
@@ -375,7 +394,7 @@ export function DynamicListInput({
                 size={actionPlacement === "outside" ? size : "small"}
                 className={
                   actionPlacement === "outside"
-                    ? "shrink-0 !p-0 rounded-[18px]"
+                    ? "shrink-0 !p-0 rounded-[var(--radius-control)]"
                     : undefined
                 }
                 style={

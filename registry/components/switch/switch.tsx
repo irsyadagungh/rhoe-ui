@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type SwitchLabelPosition = "left" | "right" | "bottom";
@@ -46,7 +46,8 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
   id,
   ...props
 }, ref) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const generatedId = useId();
   const inputId = id ?? `rhoe-switch-${generatedId}`;
   const isControlled = checked !== undefined;
@@ -79,18 +80,21 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
           }}
         />
         <span
-          className="relative flex h-7 w-[46px] items-center rounded-full border border-transparent bg-[var(--surface-muted)] p-[3px] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--border)_80%,transparent)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] peer-checked:bg-[var(--primary)] peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--focus)] peer-focus-visible:outline-offset-3 peer-disabled:cursor-not-allowed"
+          className="relative flex h-7 w-[46px] items-center rounded-full border border-transparent bg-[var(--surface-muted)] p-[3px] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--border)_80%,transparent)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] peer-checked:bg-[var(--primary)] peer-focus-visible:outline-2 peer-focus-visible:outline-[var(--focus)] peer-focus-visible:outline-offset-3 peer-disabled:cursor-not-allowed"
           aria-hidden="true"
         >
           <motion.span
-            className="relative z-[1] grid size-5 place-items-center rounded-full bg-[var(--primary-foreground)] shadow-[0_1px_2px_rgb(0_0_0_/_20%)]"
+            className={[
+              "relative z-[1] grid size-5 place-items-center rounded-full bg-[var(--primary-foreground)] shadow-[var(--shadow-control)]",
+              !isChecked && "ring-1 ring-[var(--border)]",
+            ].filter(Boolean).join(" ")}
             initial={false}
             animate={{ x: isChecked ? 18 : 0 }}
             transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}
           />
         </span>
       </span>
-      {label ? <span className="min-w-0 text-sm leading-7 font-[560] text-[var(--text)]">{label}</span> : null}
+      {label ? <span className="min-w-0 text-sm leading-7 [font-weight:var(--font-weight-medium)] text-[var(--text)]">{label}</span> : null}
     </label>
   );
 });

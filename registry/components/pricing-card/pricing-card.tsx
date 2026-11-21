@@ -161,7 +161,7 @@ export function PricingCard({
         ...(borderColor ? { borderColor } : {}),
       }}
       className={[
-        "relative flex w-full flex-col justify-between rounded-[24px] border p-6 text-[var(--text)] transition-all duration-[var(--duration-standard)]",
+        "relative flex w-full flex-col justify-between rounded-[var(--radius-shell)] border p-6 text-[var(--text)] transition-all duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
         variant === "bordered" && "bg-[var(--surface)]",
         variant === "filled" && "bg-[var(--surface-muted)]",
         !highlight && variant === "bordered" && "border-[var(--border)] shadow-[var(--shadow-resting)]",
@@ -203,7 +203,7 @@ export function PricingCard({
 
         {/* Plan name (with MorphingText) and description */}
         <div className="mt-4 flex flex-col gap-1.5">
-          <h3 id={headingId} className="text-xl font-[700] tracking-tight text-[var(--text)]">
+          <h3 id={headingId} className="text-xl [font-weight:var(--font-weight-bold)] tracking-tight text-[var(--text)]">
             <MorphingText value={resolvedName} />
           </h3>
           {resolvedDescription ? (
@@ -215,27 +215,27 @@ export function PricingCard({
 
         {/* Price display with RollingNumber */}
         <div className="my-6 flex items-baseline gap-1.5">
-          <span className="text-2xl font-[600] text-[var(--text-secondary)]">
+          <span className="text-2xl [font-weight:var(--font-weight-semibold)] text-[var(--text-secondary)]">
             {currency}
           </span>
           <RollingNumber
             value={numericPrice}
-            className="text-4xl font-[800] tracking-tight text-[var(--text)] md:text-5xl"
+            className="text-4xl [font-weight:var(--font-weight-bold)] tracking-tight text-[var(--text)] md:text-5xl"
           />
           {resolvedInterval || resolvedSubPrice ? (
             resolvedSubPrice ? (
               <div className="flex flex-col self-end pb-0.5 leading-tight">
                 {resolvedInterval ? (
-                  <span className="text-sm font-[500] text-[var(--text-secondary)]">
+                  <span className="text-sm [font-weight:var(--font-weight-medium)] text-[var(--text-secondary)]">
                     /{resolvedInterval}
                   </span>
                 ) : null}
-                <span className="text-[11px] font-[450] text-[var(--text-secondary)] opacity-80">
+                <span className="[font-size:calc(0.6875rem*var(--font-scale))] [font-weight:var(--font-weight-regular)] text-[var(--text-secondary)] opacity-80">
                   {resolvedSubPrice}
                 </span>
               </div>
             ) : (
-              <span className="text-sm font-[500] text-[var(--text-secondary)]">
+              <span className="text-sm [font-weight:var(--font-weight-medium)] text-[var(--text-secondary)]">
                 /{resolvedInterval}
               </span>
             )
@@ -278,7 +278,7 @@ export function PricingCard({
                       included
                         ? "text-[var(--text)]"
                         : "text-[var(--text-secondary)] line-through opacity-60",
-                      feature.bold ? "font-[600]" : null,
+                      feature.bold ? "[font-weight:var(--font-weight-semibold)]" : null,
                     ]
                       .filter(Boolean)
                       .join(" ")}
@@ -304,7 +304,7 @@ export function PricingCard({
               variant={resolvedAction.variant ?? (highlight ? "filled" : "bordered")}
               tone={resolvedAction.tone ?? "primary"}
               size="large"
-              className="w-full justify-center text-sm font-[650]"
+              className="w-full justify-center text-sm [font-weight:var(--font-weight-bold)]"
             >
               {resolvedAction.label}
             </ButtonLink>
@@ -316,7 +316,7 @@ export function PricingCard({
               variant={resolvedAction.variant ?? (highlight ? "filled" : "bordered")}
               tone={resolvedAction.tone ?? "primary"}
               size="large"
-              className="w-full justify-center text-sm font-[650]"
+              className="w-full justify-center text-sm [font-weight:var(--font-weight-bold)]"
             >
               {resolvedAction.label}
             </Button>

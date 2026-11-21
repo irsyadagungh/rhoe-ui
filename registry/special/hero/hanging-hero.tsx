@@ -148,7 +148,7 @@ function Cord({ item, reduced, index }: { item: HangingHeroItem; reduced: boolea
 
   return <div className="absolute top-0 h-full w-0" style={{ left: `${item.x}%`, perspective: 800 }}>
     <svg ref={svg} aria-hidden="true" className="absolute top-0 -translate-x-1/2 overflow-visible" style={{ width: 100, height: length + 100, touchAction: "pan-y" }} onPointerMove={move} onPointerLeave={() => { lastPointer.current = null; }} onPointerDown={(event) => { const pos = position(event); if (!pos) return; const index = Math.max(1, Math.min(SEGMENTS, Math.round(pos.y / length * SEGMENTS))); start(event, index); }} onPointerUp={release} onPointerCancel={release}>
-      <path ref={path} fill="none" stroke="currentColor" strokeWidth="1" className="text-[var(--text-secondary)]" transform="translate(50 0)" />
+      <path ref={path} fill="none" stroke="currentColor" strokeWidth="1" className="text-[var(--text-secondary,#71717a)] dark:text-[var(--text-secondary,#a1a1aa)]" transform="translate(50 0)" />
       <path ref={hitPath} transform="translate(50 0)" stroke="transparent" strokeWidth="36" fill="none" />
     </svg>
     <div ref={object} className="absolute left-0 top-0 origin-top select-none whitespace-nowrap [transform-style:preserve-3d]" style={{ transform: `translate3d(0, ${length}px, 0) translateX(-50%)`, opacity: reduced ? 1 : 0, touchAction: "pan-y" }} onPointerMove={move} onPointerDown={(event) => start(event, SEGMENTS)} onPointerUp={release} onPointerCancel={release}>{item.content}</div>

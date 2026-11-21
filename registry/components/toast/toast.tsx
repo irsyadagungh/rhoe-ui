@@ -13,7 +13,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type ToastTone = "neutral" | "success" | "warning" | "danger";
@@ -87,7 +87,7 @@ const tintedClasses: Record<ToastTone, string> = {
 };
 
 const solidClasses: Record<ToastTone, string> = {
-  neutral: "border-transparent bg-[var(--primary-hover)] text-[var(--text)]",
+  neutral: "border-transparent bg-[var(--primary-hover)] text-[var(--primary-foreground)]",
   success: "border-transparent bg-[var(--success-surface)] text-[var(--success-surface-foreground)]",
   warning: "border-transparent bg-[var(--warning-surface)] text-[var(--warning-surface-foreground)]",
   danger: "border-transparent bg-[var(--danger-surface)] text-[var(--danger-surface-foreground)]",
@@ -118,7 +118,8 @@ function ToastCard({
   position: ToastPosition;
   stackHeight: number;
 }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const tone = item.tone ?? "neutral";
   const variant = item.variant ?? "filled";
   const fill = item.fill ?? "tinted";
@@ -139,7 +140,7 @@ function ToastCard({
     <motion.li
       layout
       className={[
-        "absolute inset-x-0 z-[3] pointer-events-auto flex min-h-24 items-center gap-3 rounded-[18px] border px-6 py-5 text-base leading-[1.5] font-[650] shadow-[var(--shadow-resting)]",
+        "absolute inset-x-0 z-[3] pointer-events-auto flex min-h-24 items-center gap-3 rounded-[var(--radius-control)] border px-6 py-5 text-base leading-[1.5] [font-weight:var(--font-weight-bold)] shadow-[var(--shadow-floating)]",
         opensDownward ? "top-0" : "bottom-0",
         appearance,
       ].join(" ")}
@@ -149,7 +150,7 @@ function ToastCard({
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: `translateY(${fromY}px) scale(0.94)` }}
       animate={{ opacity: 1, transform: `translateY(${offset}px) scale(${scale})` }}
       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: `translateY(${fromY}px) scale(0.96)` }}
-      transition={reduceMotion ? { duration: 0.1 } : motionTokens.spring.morph}
+      transition={reduceMotion ? { duration: 0 } : motionTokens.spring.morph}
     >
       {item.icon ? <span className="grid shrink-0 place-items-center [&>svg]:size-5" aria-hidden="true">{item.icon}</span> : null}
       <span className="min-w-0 [overflow-wrap:anywhere]">{item.text}</span>
@@ -165,6 +166,8 @@ export function ToastProvider({
 }: ToastProviderProps) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const [stackExpanded, setStackExpanded] = useState(false);
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const portalContainer = useSyncExternalStore(
     subscribeToPortal,
     () => document.body,
@@ -237,7 +240,7 @@ export function ToastProvider({
           onClick={() => setStackExpanded((current) => !current)}
           onKeyDown={(event) => { if (event.key === "Escape") setStackExpanded(false); }}
           animate={{ height: orderedItems.length === 0 ? 0 : stackExpanded ? expandedHeight : stackHeight }}
-          transition={motionTokens.spring.morph}
+          transition={reduceMotion ? { duration: 0 } : motionTokens.spring.morph}
           onPointerEnter={(event) => {
             if (event.pointerType === "mouse") setStackExpanded(true);
           }}

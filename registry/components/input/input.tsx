@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  useEffect,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -13,7 +14,9 @@ import {
   type ReactNode,
 } from "react";
 import { Eye, EyeOff, X } from "lucide-react";
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { Button, type ButtonSize } from "../button/button";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type InputVariant = "filled" | "bordered";
@@ -108,6 +111,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   const errorId = `${inputId}-error`;
   const inputRef = useRef<HTMLInputElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const expandedContainerRef = useRef<HTMLDivElement>(null);
+  const expandedHeight = useMotionValue(0);
+  const expandedControlRef = useRef<ReturnType<typeof animate> | null>(null);
+  const wasExpandedRef = useRef(expanded);
+  const openingUntilRef = useRef(0);
+  const lastExpandedTargetRef = useRef<number | null>(null);
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const currentValue = value ?? internalValue;
@@ -192,8 +203,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
         items.push({
           id: nextId,
           value: nextCharacters[nextIndex],
-          isNew: true,
-          delay: insertionIndex * 25,
+          isNew: !reduceMotion,
+          delay: reduceMotion ? 0 : insertionIndex * 25,
         });
         nextId += 1;
         nextIndex += 1;
@@ -226,6 +237,57 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
     syncVisualScroll();
   }, [currentValue]);
 
+  useLayoutEffect(() => {
+    const node = expandedContainerRef.current;
+    if (!expandedContent || !node) {
+      expandedControlRef.current?.stop();
+      expandedControlRef.current = null;
+      wasExpandedRef.current = false;
+      openingUntilRef.current = 0;
+      lastExpandedTargetRef.current = null;
+      expandedHeight.jump(0);
+      return;
+    }
+
+    const raw = getComputedStyle(node).getPropertyValue("--input-expanded-height").trim();
+    const parsed = Number.parseFloat(raw);
+    const target = expanded ? (Number.isFinite(parsed) && parsed > 0 ? parsed : 300) : 0;
+
+    if (lastExpandedTargetRef.current === null) {
+      lastExpandedTargetRef.current = target;
+      wasExpandedRef.current = expanded;
+      expandedHeight.jump(target);
+      return;
+    }
+
+    if (wasExpandedRef.current === expanded && lastExpandedTargetRef.current === target) {
+      return;
+    }
+
+    const transitioningOpen = expanded && !wasExpandedRef.current;
+    const now = performance.now();
+    if (transitioningOpen) openingUntilRef.current = now + 80;
+    else if (!expanded) openingUntilRef.current = 0;
+
+    wasExpandedRef.current = expanded;
+    lastExpandedTargetRef.current = target;
+    expandedControlRef.current?.stop();
+
+    if (reduceMotion) {
+      openingUntilRef.current = 0;
+      expandedHeight.jump(target);
+      return;
+    }
+
+    const useMorph = expanded && (transitioningOpen || now <= openingUntilRef.current);
+    const transition = useMorph ? motionTokens.spring.morph : motionTokens.spring.smooth;
+    expandedControlRef.current = animate(expandedHeight, target, transition);
+  });
+
+  useEffect(() => () => {
+    expandedControlRef.current?.stop();
+  }, []);
+
   const settleCharacter = (characterId: number) => {
     setCharacterState((currentState) => {
       const item = currentState.items.find((character) => character.id === characterId);
@@ -248,15 +310,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
 
   return (
     <div className={["relative grid w-full gap-2", expanded && "z-[120]", className].filter(Boolean).join(" ")}>
-      {label ? <label className="text-[13px] leading-[1.4] font-[620] text-[var(--text)]" htmlFor={inputId}>{label}{required ? <span aria-hidden="true"> *</span> : null}</label> : null}
+      {label ? <label className="[font-size:calc(0.8125rem*var(--font-scale))] leading-[1.4] [font-weight:var(--font-weight-semibold)] text-[var(--text)]" htmlFor={inputId}>{label}{required ? <span aria-hidden="true"> *</span> : null}</label> : null}
       <div className={[
         "relative min-w-0",
         expandedContent && controlHeightClass,
-        externalTrailing && "grid min-w-0 grid-cols-[minmax(0,1fr)_var(--input-external-width,auto)] items-end gap-[var(--input-external-gap,4px)] transition-[grid-template-columns,gap] duration-[var(--duration-fast)] ease-[var(--ease-standard)]",
+        externalTrailing && "grid min-w-0 grid-cols-[minmax(0,1fr)_var(--input-external-width,auto)] items-end gap-[var(--input-external-gap,4px)] transition-[grid-template-columns,gap] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
       ].filter(Boolean).join(" ")}>
         <div
           className={[
-            "flex flex-col items-start overflow-hidden rounded-[18px] border text-[var(--text)] transition-[background-color,border-color,opacity] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
+            "flex flex-col items-start overflow-hidden rounded-[var(--radius-control)] border text-[var(--text)] transition-[background-color,border-color,opacity] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
             expandedContent ? "absolute inset-x-0 top-0 w-full" : "relative",
             controlHeightClass,
             appearanceClass,
@@ -279,9 +341,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
           <div
             ref={overlayRef}
             className={[
-              "absolute inset-0 flex items-center overflow-hidden whitespace-nowrap text-[14px] leading-[1.5] tracking-[-0.01em] text-[var(--text)] [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none",
+              "absolute inset-0 flex items-center overflow-hidden whitespace-nowrap [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] tracking-[-0.01em] text-[var(--text)] [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none",
               valueDisplayInteractive ? "z-[2] pointer-events-auto" : "pointer-events-none",
-              valueFeedbackKey > 0 && "animate-[rhoe-input-value-error-feedback_200ms_cubic-bezier(0.23,1,0.32,1)] motion-reduce:animate-[rhoe-input-value-error-feedback-reduced_160ms_ease-out]",
+              valueFeedbackKey > 0 && "animate-[rhoe-input-value-error-feedback_var(--duration-standard)_var(--ease-enter)] motion-reduce:animate-[rhoe-input-value-error-feedback-reduced_var(--duration-fast)_var(--ease-standard)]",
             ].filter(Boolean).join(" ")}
             key={valueFeedbackKey}
             aria-hidden={valueDisplayInteractive ? undefined : true}
@@ -291,7 +353,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
               {valueDisplay ?? (hasAnimatingCharacters
                 ? characterState.items.map((item) => (
                     <span
-                      className={item.isNew ? "inline-block animate-[rhoe-input-character-reveal_var(--input-character-duration,600ms)_cubic-bezier(0.16,1,0.3,1)_both] will-change-[transform,opacity] motion-reduce:inline motion-reduce:animate-none motion-reduce:transform-none motion-reduce:will-change-auto" : undefined}
+                      className={item.isNew ? "inline-block animate-[rhoe-input-character-reveal_var(--input-character-duration,var(--duration-reveal))_var(--ease-enter)_both] will-change-[transform,opacity] motion-reduce:inline motion-reduce:animate-none motion-reduce:transform-none motion-reduce:will-change-auto" : undefined}
                       key={item.id}
                       onAnimationEnd={() => settleCharacter(item.id)}
                       style={{ animationDelay: item.delay ? `${item.delay}ms` : undefined }}
@@ -307,7 +369,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
             ref={inputRef}
             id={inputId}
             className={[
-              "relative z-[1] h-full [min-height:inherit] w-full min-w-0 appearance-none border-0 bg-transparent p-0 text-[14px] leading-[1.5] tracking-[-0.01em] text-[var(--text)] caret-[var(--focus)] outline-none placeholder:text-[var(--text-secondary)] placeholder:opacity-100 [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+              "relative z-[1] h-full [min-height:inherit] w-full min-w-0 appearance-none border-0 bg-transparent p-0 [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] tracking-[-0.01em] text-[var(--text)] caret-[var(--focus)] outline-none placeholder:text-[var(--text-secondary)] placeholder:opacity-100 [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
               hasValue && "!text-transparent ![-webkit-text-fill-color:transparent] ![text-shadow:none]",
               isPassword && showPasswordToggle && "[&::-webkit-contacts-auto-fill-button]:pointer-events-none [&::-webkit-contacts-auto-fill-button]:invisible [&::-webkit-contacts-auto-fill-button]:absolute [&::-webkit-contacts-auto-fill-button]:right-0 [&::-webkit-credentials-auto-fill-button]:pointer-events-none [&::-webkit-credentials-auto-fill-button]:invisible [&::-webkit-credentials-auto-fill-button]:absolute [&::-webkit-credentials-auto-fill-button]:right-0",
             ].filter(Boolean).join(" ")}
@@ -379,9 +441,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
           </span>
         </div>
         {expandedContent ? (
-          <div className={["w-full min-h-0 shrink-0 basis-0 overflow-hidden transition-[flex-basis] duration-[var(--input-expanded-duration)] ease-[var(--input-expanded-ease)] motion-reduce:duration-[0.01ms]", expanded && "basis-[var(--input-expanded-height,300px)]"].filter(Boolean).join(" ")} aria-hidden={!expanded} inert={!expanded}>
+          <motion.div
+            ref={expandedContainerRef}
+            className="w-full shrink-0 overflow-hidden"
+            style={{ height: expandedHeight }}
+            aria-hidden={!expanded}
+            inert={!expanded}
+          >
             <div className="h-full min-h-0">{expandedContent}</div>
-          </div>
+          </motion.div>
         ) : null}
         </div>
         {externalTrailing ? <div className={[

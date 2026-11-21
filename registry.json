@@ -427,6 +427,16 @@
           "target": "components/rhoe/lib/motion-tokens.ts"
         },
         {
+          "path": "registry/components/lib/scroll-lock.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/scroll-lock.ts"
+        },
+        {
+          "path": "registry/components/lib/morph-overlay.tsx",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/morph-overlay.tsx"
+        },
+        {
           "path": "registry/components/button/button.tsx",
           "type": "registry:ui",
           "target": "components/rhoe/button/button.tsx"
@@ -866,6 +876,176 @@
       ]
     },
     {
+      "name": "wheel-clock",
+      "type": "registry:ui",
+      "title": "Wheel Clock",
+      "description": "A 3D vertical rolling wheel clock supporting 12h/24h cycles, range mode, clamping, and selectable value variants.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/wheel-clock/wheel-clock.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/wheel-clock/wheel-clock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "registry:ui",
+      "title": "Time Picker",
+      "description": "A form-ready time field that expands into a vertical rolling Wheel Clock.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/input/input.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/input/input.tsx"
+        },
+        {
+          "path": "registry/components/lib/date-field-popover.tsx",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/date-field-popover.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/wheel-clock/wheel-clock.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/wheel-clock/wheel-clock.tsx"
+        },
+        {
+          "path": "registry/components/time-picker/time-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/time-picker/time-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "time-range-picker",
+      "type": "registry:ui",
+      "title": "Time Range Picker",
+      "description": "A form-ready start and end time field with segmented Wheel Clock selection and boundary clamping.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/input/input.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/input/input.tsx"
+        },
+        {
+          "path": "registry/components/lib/date-field-popover.tsx",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/date-field-popover.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/wheel-clock/wheel-clock.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/wheel-clock/wheel-clock.tsx"
+        },
+        {
+          "path": "registry/components/time-range-picker/time-range-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/time-range-picker/time-range-picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "todo-calendar",
       "type": "registry:block",
       "title": "To-do Calendar",
@@ -1226,6 +1406,16 @@
           "path": "registry/components/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/lib/scroll-lock.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/scroll-lock.ts"
+        },
+        {
+          "path": "registry/components/lib/morph-overlay.tsx",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/morph-overlay.tsx"
         },
         {
           "path": "registry/components/button/button.tsx",
@@ -1812,6 +2002,16 @@
           "target": "components/rhoe/lib/motion-tokens.ts"
         },
         {
+          "path": "registry/components/lib/scroll-lock.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/scroll-lock.ts"
+        },
+        {
+          "path": "registry/components/lib/morph-overlay.tsx",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/morph-overlay.tsx"
+        },
+        {
           "path": "registry/components/modal/modal.tsx",
           "type": "registry:ui",
           "target": "components/rhoe/modal/modal.tsx"
@@ -1837,6 +2037,11 @@
           "path": "registry/components/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/lib/scroll-lock.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/scroll-lock.ts"
         },
         {
           "path": "registry/components/lib/overlay-panel.tsx",
@@ -1869,6 +2074,11 @@
           "path": "registry/components/lib/motion-tokens.ts",
           "type": "registry:lib",
           "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/lib/scroll-lock.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/scroll-lock.ts"
         },
         {
           "path": "registry/components/lib/overlay-panel.tsx",
@@ -2000,6 +2210,444 @@
           "path": "registry/special/hero/hanging-hero.tsx",
           "type": "registry:ui",
           "target": "components/rhoe/hanging-hero/hanging-hero.tsx"
+        }
+      ]
+    },
+    {
+      "name": "glowing-button",
+      "type": "registry:ui",
+      "title": "Glowing Button",
+      "description": "A solid RGB glowing button with cursor-following surface illumination and press-to-spread 2D shadow-casting radial light.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/special/interaction/glowing-button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/glowing-button/glowing-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "image-parallax",
+      "type": "registry:ui",
+      "title": "Image Parallax",
+      "description": "A scroll-driven hero field of scattered photographs rising at layered depths with cursor mirror parallax and a centered content stage.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "registry/special/hero/image-parallax.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/image-parallax/image-parallax.tsx"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "A compact single-choice pill switcher with a sliding spring indicator, optional icons or badges, and full radiogroup keyboard navigation.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/segmented-control/segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/segmented-control/segmented-control.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "A single-line tag input with per-character reveal animation, configurable top or bottom chip placement, wrap or horizontal scroll layout, delimiter splitting, and multi-value paste.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/text-reveal/text-reveal.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/text-reveal/text-reveal.tsx"
+        },
+        {
+          "path": "registry/components/tag-input/tag-input.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/tag-input/tag-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A tactile single-value or dual-thumb range slider with stepped snapping, optional marks, and an interactive value tooltip.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/slider/slider.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/slider/slider.tsx"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Minimalist single or multi-panel collapsible disclosure with smooth height transitions across flush, bordered, and separated variants.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/accordion/accordion.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/accordion/accordion.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Zero-layout-shift loading placeholder that automatically scans wrapped HTML elements and text lines, with primitive box, circle, pill, and multi-line fallback modes.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/skeleton/skeleton.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/skeleton/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "Structured zero-state panel with icon emblem, guidance copy, and primary or secondary actions across bordered, dashed, and subtle surfaces.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/empty-state/empty-state.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/empty-state/empty-state.tsx"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Inline status callout for neutral, info, success, warning, and danger messages with filled, bordered, and accent variants plus animated dismissal.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/alert/alert.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/alert/alert.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Linear and circular task progress indicator supporting determinate, buffered, and indeterminate modes with animated numeric percentages.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/progress/progress.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/progress/progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "title": "Breadcrumb",
+      "description": "Accessible hierarchy trail with chevron, slash, or dot separators and an animated dropdown menu for collapsed middle ancestors.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/text-reveal/text-reveal.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/text-reveal/text-reveal.tsx"
+        },
+        {
+          "path": "registry/components/breadcrumb/breadcrumb.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/breadcrumb/breadcrumb.tsx"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Page navigation controls with smart ellipsis range compression, compact mode, edge jumps, and a spring-animated active page indicator.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/pagination/pagination.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/pagination/pagination.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Horizontal and vertical multi-step progress tracker with animated connector fills, completion check transitions, error states, and optional clickable navigation.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/stepper/stepper.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/stepper/stepper.tsx"
+        }
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:ui",
+      "title": "Command Palette",
+      "description": "Keyboard-first ⌘K quick launcher with grouped actions, instant filtering, sliding active row highlight, shortcut keycaps, and scroll-locked modal overlay.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/lib/scroll-lock.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/scroll-lock.ts"
+        },
+        {
+          "path": "registry/components/command-palette/command-palette.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/command-palette/command-palette.tsx"
+        }
+      ]
+    },
+    {
+      "name": "avatar-group",
+      "type": "registry:ui",
+      "title": "Avatar Group",
+      "description": "Animated overlapping avatar stack with elastic hover parting, shared floating nameplate, RollingNumber overflow counter, and morph or roster scrollable member cards.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/avatar/avatar.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/avatar/avatar.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/avatar-group/avatar-group.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/avatar-group/avatar-group.tsx"
         }
       ]
     }

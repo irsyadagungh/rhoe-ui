@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { MorphingText } from "../morphing-text/morphing-text";
 import { RollingNumber } from "../rolling-number/rolling-number";
 import { Tabs } from "../tabs/tabs";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export interface LineChartDatum {
@@ -94,7 +94,8 @@ export function LineChart({
   const gradientId = useId().replaceAll(":", "");
   const spikeClipId = `${gradientId}-spike`;
   const plotClipId = `${gradientId}-plot`;
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [guideX, setGuideX] = useState(0);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
@@ -164,7 +165,7 @@ export function LineChart({
       {(title || description || ranges?.length) && (
         <figcaption className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            {title && <h3 className="text-lg font-[650] tracking-[-0.02em]">{title}</h3>}
+            {title && <h3 className="text-lg [font-weight:var(--font-weight-bold)] tracking-[-0.02em]">{title}</h3>}
             {description && <p className="mt-1 text-sm text-[var(--text-secondary)]">{description}</p>}
           </div>
           {ranges?.length ? (
@@ -376,7 +377,7 @@ export function LineChart({
 
           {activePoint && activeIndex !== null && data[resolvedIndex] && (
             <motion.div
-              className="pointer-events-none absolute top-0 z-10 min-w-24 rounded-xl bg-[var(--primary)] px-3 py-2 text-center text-xs text-[var(--primary-foreground)] shadow-[var(--shadow-floating)]"
+              className="pointer-events-none absolute top-0 z-10 min-w-24 rounded-[var(--radius-item)] bg-[var(--primary)] px-3 py-2 text-center text-xs text-[var(--primary-foreground)] shadow-[var(--shadow-floating)]"
               initial={false}
               animate={{ transform: `translate3d(${tooltipPosition.x}px, ${tooltipPosition.y - 58}px, 0px) translateX(-50%)` }}
               transition={reduceMotion ? { duration: 0 } : {
@@ -385,7 +386,7 @@ export function LineChart({
               }}
             >
               <MorphingText value={data[resolvedIndex].label} className="block opacity-70" />
-              <strong className="mt-0.5 block text-sm font-[650] tabular-nums">
+              <strong className="mt-0.5 block text-sm [font-weight:var(--font-weight-bold)] tabular-nums">
                 <RollingNumber value={data[resolvedIndex].value} locale={locale} format={format} />
               </strong>
             </motion.div>

@@ -12,7 +12,7 @@ import {
   useTransform,
 } from "motion/react";
 import type { AnimationPlaybackControls, MotionValue, PanInfo } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type CurvedCarouselItem = {
@@ -62,7 +62,7 @@ const defaultItems: CurvedCarouselItem[] = [
   },
 ];
 
-const ease = "[transition-timing-function:cubic-bezier(0.16,1,0.3,1)]";
+const ease = "[transition-timing-function:var(--ease-enter)]";
 
 /** How far side cards turn away. Higher means narrower side cards and a stronger taper. */
 const ANGLE = 70;
@@ -137,7 +137,7 @@ function CarouselCard({ item, index, total, active, position, onSelect, shouldIg
       <button
         type="button"
         tabIndex={-1}
-        className={`absolute inset-0 block h-full w-full overflow-hidden rounded-[28px] border-0 bg-transparent p-0 outline-none shadow-[0_20px_40px_rgb(0_0_0_/_0.2)] ${active ? "cursor-default" : "cursor-pointer"}`}
+        className={`absolute inset-0 block h-full w-full overflow-hidden rounded-[var(--radius-overlay)] border-0 bg-transparent p-0 outline-none shadow-[var(--shadow-floating)] ${active ? "cursor-default" : "cursor-pointer"}`}
         onClick={() => {
           if (!active && !shouldIgnoreClick()) onSelect(index);
         }}
@@ -163,7 +163,7 @@ function CarouselCard({ item, index, total, active, position, onSelect, shouldIg
             src={item.src}
             alt=""
             draggable={false}
-            className="block h-full w-full select-none rounded-[28px] object-cover [transform:scaleY(-1)] [mask-image:linear-gradient(to_bottom,black_0%,black_34%,transparent_56%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_34%,transparent_56%)]"
+            className="block h-full w-full select-none rounded-[var(--radius-overlay)] object-cover [transform:scaleY(-1)] [mask-image:linear-gradient(to_bottom,black_0%,black_34%,transparent_56%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_34%,transparent_56%)]"
           />
           <span
             className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_22%,black_48%,transparent_74%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_22%,black_48%,transparent_74%)]"
@@ -172,7 +172,7 @@ function CarouselCard({ item, index, total, active, position, onSelect, shouldIg
               src={item.src}
               alt=""
               draggable={false}
-              className="block h-full w-full select-none rounded-[28px] object-cover blur-[2px] [transform:scaleY(-1)_scale(1.02)]"
+              className="block h-full w-full select-none rounded-[var(--radius-overlay)] object-cover blur-[2px] [transform:scaleY(-1)_scale(1.02)]"
             />
           </span>
           <span
@@ -182,7 +182,7 @@ function CarouselCard({ item, index, total, active, position, onSelect, shouldIg
               src={item.src}
               alt=""
               draggable={false}
-              className="block h-full w-full select-none rounded-[28px] object-cover blur-[5px] [transform:scaleY(-1)_scale(1.04)]"
+              className="block h-full w-full select-none rounded-[var(--radius-overlay)] object-cover blur-[5px] [transform:scaleY(-1)_scale(1.04)]"
             />
           </span>
         </span>
@@ -197,7 +197,8 @@ export function CurvedCarousel({
   className = "",
 }: CurvedCarouselProps) {
   const total = items.length;
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
 
   const startIndex = normalizeIndex(Math.round(initialIndex), total);
   const position = useMotionValue(startIndex);
@@ -227,14 +228,11 @@ export function CurvedCarousel({
         return;
       }
       controlsRef.current = animate(position, next, {
-        type: "spring",
-        stiffness: 240,
-        damping: 30,
-        mass: 0.9,
+        ...motionTokens.spring.smooth,
         velocity,
       });
     },
-    [position, reduceMotion],
+    [motionTokens.spring.smooth, position, reduceMotion],
   );
 
   const goToItem = useCallback(
@@ -376,7 +374,7 @@ export function CurvedCarousel({
               className="pointer-events-none absolute bottom-[3.8rem] left-1/2 z-[200] w-full -translate-x-1/2 px-5 text-center"
               aria-live="polite"
             >
-              <p className="m-0 text-lg font-medium tracking-[-0.035em] text-[var(--text)] sm:text-2xl">
+              <p className="m-0 text-lg [font-weight:var(--font-weight-medium)] tracking-[-0.035em] text-[var(--text)] sm:text-2xl">
                 {activeItem.title ?? activeItem.alt}
               </p>
               {activeItem.description ? (
@@ -410,7 +408,7 @@ export function CurvedCarousel({
                     tabs?.[next]?.focus();
                   }}
                   onClick={() => goToItem(index)}
-                  className={`h-2.5 rounded-full transition-[width,background-color] duration-[480ms] ${ease} focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-4 ${selected ? "w-7 bg-[var(--text)]" : "w-2.5 bg-[var(--text-secondary)] opacity-50 hover:opacity-90"}`}
+                  className={`h-2.5 rounded-full transition-[width,background-color] duration-[var(--duration-considered)] ${ease} motion-reduce:duration-[0.01ms] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-4 ${selected ? "w-7 bg-[var(--text)]" : "w-2.5 bg-[var(--text-secondary)] opacity-50 hover:opacity-90"}`}
                 />
               );
             })}

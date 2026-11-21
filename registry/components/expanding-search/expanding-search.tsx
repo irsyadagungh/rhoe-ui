@@ -25,7 +25,7 @@ import {
 } from "../animated-list/animated-list";
 import { Button } from "../button/button";
 import { Input, type InputProps } from "../input/input";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type ExpandingSearchTrigger = "icon" | "icon-text" | "field";
@@ -103,6 +103,12 @@ export interface ExpandingSearchProps extends Omit<
   filterItems?: (items: ExpandingSearchItem[], query: string) => ExpandingSearchItem[];
   renderItem?: (item: ExpandingSearchItem, context: { query: string; select: () => void }) => ReactNode;
   onItemSelect?: (item: ExpandingSearchItem) => void;
+  /** Enables global Cmd+K / Ctrl+K toggling when this search instance is visible in the viewport. Defaults to false. */
+  shortcut?: boolean;
+  /** Key combined with Cmd / Ctrl when `shortcut` is enabled. Defaults to "k". */
+  shortcutKey?: string;
+  /** Keyboard hint shown in the trigger when `shortcut` is enabled. Pass `false` to hide. */
+  shortcutHint?: ReactNode | false;
 }
 
 function resolveAnchor(anchor: ExpandingSearchAnchor) {
@@ -157,6 +163,9 @@ export function ExpandingSearch({
   filterItems = defaultSearch,
   renderItem,
   onItemSelect,
+  shortcut = false,
+  shortcutKey = "k",
+  shortcutHint,
   variant = "filled",
   disabled,
   placeholder = "Search",
@@ -182,7 +191,12 @@ export function ExpandingSearch({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const expandedRef = useRef(false);
   const resultsId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
+  const motionTokensRef = useRef(motionTokens);
+  useLayoutEffect(() => {
+    motionTokensRef.current = motionTokens;
+  }, [motionTokens]);
   const query = value ?? internalValue;
   const expanded = open ?? internalOpen;
   const sourceItems = useMemo(() => items ?? defaultItems ?? [], [defaultItems, items]);
@@ -262,6 +276,42 @@ export function ExpandingSearch({
   }, [setExpanded, updatePortalPosition]);
 
   useEffect(() => {
+    if (!shortcut || disabled) return;
+    const targetKey = shortcutKey.toLowerCase();
+
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
+      const rootEl = rootRef.current;
+      if (!rootEl || rootEl.getClientRects().length === 0) return;
+
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === targetKey) {
+        event.preventDefault();
+        if (expandedRef.current) {
+          setExpanded(false);
+          if (trigger === "field") {
+            inputRef.current?.blur();
+          } else {
+            requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
+          }
+        } else {
+          openSearch();
+        }
+      } else if (event.key === "Escape" && expandedRef.current) {
+        event.preventDefault();
+        setExpanded(false);
+        if (trigger === "field") {
+          inputRef.current?.blur();
+        } else {
+          requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, [disabled, openSearch, setExpanded, shortcut, shortcutKey, trigger]);
+
+  useEffect(() => {
     if (!expanded || searchContentVisible) return;
     const frame = requestAnimationFrame(() => setSearchContentVisible(true));
     return () => cancelAnimationFrame(frame);
@@ -285,7 +335,7 @@ export function ExpandingSearch({
     const control = animate(
       surfaceWidth,
       targetWidth,
-      expanded ? motionTokens.spring.morph : motionTokens.spring.smooth,
+      expanded ? motionTokensRef.current.spring.morph : motionTokensRef.current.spring.smooth,
     );
 
     if (!expanded) {
@@ -358,7 +408,7 @@ export function ExpandingSearch({
 
     return (
       <AnimatedListItem
-        className="w-full rounded-xl"
+        className="w-full rounded-[var(--radius-item)]"
         {...resolvedItemProps}
         leading={item.icon ? <span className="grid shrink-0 place-items-center text-[var(--text-secondary)] [&>svg]:size-[17px]" aria-hidden="true">{item.icon}</span> : undefined}
         title={item.label}
@@ -390,11 +440,11 @@ export function ExpandingSearch({
 
       const heading = staticList ? (
         <li key={`${group.label}-heading`} className="min-w-0 list-none">
-          <p className="mx-2.5 mt-1 mb-0.5 text-[11px] leading-[1.3] font-[750] tracking-[0.08em] uppercase text-[var(--text-secondary)]">{group.label}</p>
+          <p className="mx-2.5 mt-1 mb-0.5 [font-size:calc(0.6875rem*var(--font-scale))] leading-[1.3] [font-weight:var(--font-weight-bold)] tracking-[0.08em] uppercase text-[var(--text-secondary)]">{group.label}</p>
         </li>
       ) : (
         <div key={`${group.label}-heading`} className="min-w-0">
-          <p className="mx-2.5 mt-1 mb-0.5 text-[11px] leading-[1.3] font-[750] tracking-[0.08em] uppercase text-[var(--text-secondary)]">{group.label}</p>
+          <p className="mx-2.5 mt-1 mb-0.5 [font-size:calc(0.6875rem*var(--font-scale))] leading-[1.3] [font-weight:var(--font-weight-bold)] tracking-[0.08em] uppercase text-[var(--text-secondary)]">{group.label}</p>
         </div>
       );
 
@@ -425,14 +475,34 @@ export function ExpandingSearch({
     medium: "w-[46px]",
     large: "w-[52px]",
   }[inputSize];
-  const triggerContent = <><Search aria-hidden="true" />{trigger !== "icon" ? <span>{triggerLabel}</span> : null}</>;
+  const resolvedShortcutHint =
+    shortcutHint === false
+      ? null
+      : shortcutHint ?? (shortcut ? `⌘${shortcutKey.toUpperCase()}` : null);
+
+  const shortcutChip = resolvedShortcutHint ? (
+    <kbd
+      aria-hidden="true"
+      className="pointer-events-none inline-flex shrink-0 items-center justify-center rounded-[var(--radius-subtle)] border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono [font-size:calc(0.65625rem*var(--font-scale))] leading-none [font-weight:var(--font-weight-medium)] tracking-[0.02em] text-[var(--text-secondary)]"
+    >
+      {resolvedShortcutHint}
+    </kbd>
+  ) : null;
+
+  const triggerContent = (
+    <>
+      <Search aria-hidden="true" />
+      {trigger !== "icon" ? <span>{triggerLabel}</span> : null}
+      {trigger === "icon-text" && shortcutChip ? shortcutChip : null}
+    </>
+  );
   const resultSurfaceClass = variant === "filled"
     ? "border-[color-mix(in_srgb,var(--border)_75%,transparent)] bg-[var(--surface-muted)]"
     : "border-[color-mix(in_srgb,var(--border)_75%,transparent)] bg-[var(--surface)]";
   const searchTrigger = () => isIconOnly ? (
     <Button
       ref={triggerRef}
-      className={["w-full justify-center rounded-[18px] !border-transparent !bg-transparent p-0 hover:!bg-transparent", controlHeightClass].join(" ")}
+      className={["w-full justify-center rounded-[var(--radius-control)] !border-transparent !bg-transparent p-0 hover:!bg-transparent", controlHeightClass].join(" ")}
       variant={variant}
       tone="secondary"
       size={inputSize}
@@ -448,7 +518,7 @@ export function ExpandingSearch({
   ) : (
     <Button
       ref={triggerRef}
-      className={["w-full justify-start rounded-[18px] !border-transparent !bg-transparent !px-3.5 !text-[14px] !leading-[1.5] !font-normal !tracking-[-0.01em] hover:!bg-transparent", controlHeightClass].join(" ")}
+      className={["w-full justify-start rounded-[var(--radius-control)] !border-transparent !bg-transparent !px-3.5 ![font-size:calc(0.875rem*var(--font-scale))] !leading-[1.5] ![font-weight:var(--font-weight-regular)] !tracking-[-0.01em] hover:!bg-transparent", controlHeightClass].join(" ")}
       variant={variant}
       tone="secondary"
       size={inputSize}
@@ -460,7 +530,10 @@ export function ExpandingSearch({
       disabled={disabled}
       onClick={openSearch}
     >
-      {triggerLabel}
+      <span className="inline-flex items-center gap-2">
+        <span>{triggerLabel}</span>
+        {shortcutChip}
+      </span>
     </Button>
   );
 
@@ -468,7 +541,7 @@ export function ExpandingSearch({
       <motion.div
         ref={surfaceRef}
         className={[
-          "absolute z-[1] top-0 left-[var(--expanding-search-anchor-position)] w-[var(--expanding-search-closed-width)] max-w-[calc(100vw-24px)] translate-x-[var(--expanding-search-anchor-shift)] origin-top rounded-[18px] border text-[var(--text)] transition-[left,background-color,border-color,opacity] duration-[var(--duration-standard)] ease-[var(--ease-standard)] will-change-[left,width] motion-reduce:duration-[0.01ms]",
+          "absolute z-[1] top-0 left-[var(--expanding-search-anchor-position)] w-[var(--expanding-search-closed-width)] max-w-[calc(100vw-24px)] translate-x-[var(--expanding-search-anchor-shift)] origin-top rounded-[var(--radius-control)] border text-[var(--text)] transition-[left,background-color,border-color,opacity] duration-[var(--duration-standard)] ease-[var(--ease-standard)] will-change-[left,width] motion-reduce:duration-[0.01ms]",
           variant === "filled"
             ? "border-transparent bg-[var(--surface-muted)]"
             : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))]",
@@ -496,10 +569,10 @@ export function ExpandingSearch({
                 ? { opacity: 1, filter: "blur(0px)" }
                 : { opacity: 0, filter: reduceMotion ? "blur(0px)" : `blur(${motionTokens.blur.subtle}px)` }}
               transition={reduceMotion
-                ? { duration: 0.1 }
+                ? { duration: 0 }
                 : expanded
-                  ? { duration: 0.18, delay: 0.08, ease: motionTokens.ease.enter }
-                  : { duration: 0.08 }}
+                  ? { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant, ease: motionTokens.ease.enter }
+                  : { duration: motionTokens.duration.instant }}
             >
               <Input
               {...inputProps}
@@ -511,6 +584,20 @@ export function ExpandingSearch({
               value={query}
               placeholder={placeholder}
               prefixIcon={<Search />}
+              suffixControl={
+                !query && shortcut ? (
+                  expanded ? (
+                    <kbd
+                      aria-hidden="true"
+                      className="pointer-events-none hidden shrink-0 items-center justify-center rounded-[var(--radius-subtle)] border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono [font-size:calc(0.625rem*var(--font-scale))] leading-none [font-weight:var(--font-weight-medium)] text-[var(--text-secondary)] sm:inline-flex"
+                    >
+                      ESC
+                    </kbd>
+                  ) : (
+                    shortcutChip
+                  )
+                ) : undefined
+              }
               tabIndex={expanded || trigger === "field" ? (inputProps.tabIndex ?? 0) : -1}
               aria-expanded={expanded}
               aria-controls={resultsId}
@@ -549,10 +636,10 @@ export function ExpandingSearch({
                     }
                   : { opacity: 1, scale: 1, filter: "blur(0px)" }}
                 transition={reduceMotion
-                  ? { duration: 0.1 }
+                  ? { duration: 0 }
                   : expanded
-                    ? { duration: 0.1 }
-                    : { duration: 0.18, delay: 0.08, ease: motionTokens.ease.enter }}
+                    ? { duration: motionTokens.duration.instant }
+                    : { duration: motionTokens.duration.fast, delay: motionTokens.duration.instant, ease: motionTokens.ease.enter }}
               >
                 {searchTrigger()}
               </motion.div>
@@ -568,10 +655,10 @@ export function ExpandingSearch({
                   : "translateY(-3px) scale(0.985)",
               }}
               transition={reduceMotion
-                ? { duration: 0.1 }
+                ? { duration: 0 }
                 : expanded
-                  ? { duration: 0.2, delay: 0.1, ease: motionTokens.ease.enter }
-                  : { duration: 0.08 }}
+                  ? { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: motionTokens.ease.enter }
+                  : { duration: motionTokens.duration.instant }}
               style={{ transformOrigin: `${anchorStyle.position} top` }}
               aria-hidden={!expanded}
               inert={!expanded}
@@ -581,7 +668,7 @@ export function ExpandingSearch({
                 id={resultsId}
                 data-expanding-search-results=""
                 className={[
-                  "m-0 grid max-h-[min(300px,calc(100dvh-84px))] w-full min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[18px] border p-1.5 list-none shadow-[var(--shadow-resting)] [&>li]:w-full [&>li]:min-w-0",
+                  "m-0 grid max-h-[min(300px,calc(100dvh-84px))] w-full min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--radius-control)] border p-1.5 list-none shadow-[var(--shadow-resting)] [&>li]:w-full [&>li]:min-w-0",
                   resultSurfaceClass,
                   expanded ? "pointer-events-auto" : "pointer-events-none",
                 ].filter(Boolean).join(" ")}
@@ -592,14 +679,14 @@ export function ExpandingSearch({
                 stagger={animatedListProps?.stagger ?? 0.04}
                 dense={animatedListProps?.dense ?? listDense}
               >
-                {hasCustomContent ? customContent : results.length ? renderResults() : <span className="grid min-h-[104px] place-items-center p-5 text-center text-[13px] text-[var(--text-secondary)]" role="status">{emptyState}</span>}
+                {hasCustomContent ? customContent : results.length ? renderResults() : <span className="grid min-h-[104px] place-items-center p-5 text-center [font-size:calc(0.8125rem*var(--font-scale))] text-[var(--text-secondary)]" role="status">{emptyState}</span>}
               </AnimatedList>
             ) : (
               <ul
                 id={resultsId}
                 data-expanding-search-results=""
                 className={[
-                  "m-0 grid max-h-[min(300px,calc(100dvh-84px))] w-full min-w-0 gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[18px] border p-1.5 list-none shadow-[var(--shadow-resting)] [&>li]:w-full [&>li]:min-w-0",
+                  "m-0 grid max-h-[min(300px,calc(100dvh-84px))] w-full min-w-0 gap-1.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-[var(--radius-control)] border p-1.5 list-none shadow-[var(--shadow-resting)] [&>li]:w-full [&>li]:min-w-0",
                   resultSurfaceClass,
                   expanded ? "pointer-events-auto" : "pointer-events-none",
                 ].filter(Boolean).join(" ")}
@@ -607,7 +694,7 @@ export function ExpandingSearch({
                 aria-hidden={!expanded}
                 data-dense={listDense || undefined}
               >
-                {hasCustomContent ? customContent : results.length ? renderResults(true) : <li className="grid min-h-[104px] place-items-center p-5 text-center text-[13px] text-[var(--text-secondary)]" role="status">{emptyState}</li>}
+                {hasCustomContent ? customContent : results.length ? renderResults(true) : <li className="grid min-h-[104px] place-items-center p-5 text-center [font-size:calc(0.8125rem*var(--font-scale))] text-[var(--text-secondary)]" role="status">{emptyState}</li>}
               </ul>
             )}
             </motion.div> : null}
@@ -628,7 +715,7 @@ export function ExpandingSearch({
       style={rootStyle}
     >
       <span ref={sizerRef} className={[
-        "pointer-events-none absolute inline-flex box-border items-center gap-2 px-3.5 text-[14px] leading-[1.5] font-normal tracking-[-0.01em] invisible whitespace-nowrap [&>svg]:size-[18px]",
+        "pointer-events-none absolute inline-flex box-border items-center gap-2 px-3.5 [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] [font-weight:var(--font-weight-regular)] tracking-[-0.01em] invisible whitespace-nowrap [&>svg]:size-[18px]",
         controlHeightClass,
         trigger === "icon" && iconWidthClass,
         trigger === "icon" && "justify-center p-0",
@@ -638,7 +725,7 @@ export function ExpandingSearch({
       </span>
       {backdrop && searchContentVisible && portalContainer ? createPortal(
         <button
-          className={["pointer-events-none fixed inset-0 z-[110] border-0 bg-black/35 p-0 opacity-0 backdrop-blur-none transition-[opacity,backdrop-filter] duration-[220ms] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]", expanded && "pointer-events-auto opacity-100 backdrop-blur-sm"].filter(Boolean).join(" ")}
+          className={["pointer-events-none fixed inset-0 z-[110] border-0 bg-[var(--backdrop)] p-0 opacity-0 backdrop-blur-none transition-[opacity,backdrop-filter] duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]", expanded && "pointer-events-auto opacity-100 backdrop-blur-[2px]"].filter(Boolean).join(" ")}
           type="button"
           tabIndex={-1}
           aria-label="Close search"

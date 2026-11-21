@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export interface VerificationCodeProps
@@ -57,7 +57,8 @@ export const VerificationCode = forwardRef<HTMLInputElement, VerificationCodePro
     const [internalValue, setInternalValue] = useState(() => digitsOnly(defaultValue, safeLength));
     const [focused, setFocused] = useState(false);
     const [caret, setCaret] = useState<number | null>(null);
-    const reduceMotion = useReducedMotion() ?? false;
+    const { preset, tokens: motionTokens } = useMotionSnapshot();
+    const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
     const currentValue = digitsOnly(value ?? internalValue, safeLength);
     const activeIndex = Math.min(caret ?? currentValue.length, safeLength - 1);
     const describedBy = [props["aria-describedby"], error ? errorId : hint ? hintId : undefined]
@@ -76,7 +77,7 @@ export const VerificationCode = forwardRef<HTMLInputElement, VerificationCodePro
     return (
       <div className={["w-full", className].filter(Boolean).join(" ")}>
         {label ? (
-          <label className="mb-2 block text-sm font-[650] text-[var(--text)]" htmlFor={inputId}>
+          <label className="mb-2 block text-sm [font-weight:var(--font-weight-bold)] text-[var(--text)]" htmlFor={inputId}>
             {label}{required ? <span aria-hidden="true"> *</span> : null}
           </label>
         ) : null}
@@ -120,7 +121,7 @@ export const VerificationCode = forwardRef<HTMLInputElement, VerificationCodePro
               <motion.span
                 aria-hidden="true"
                 className={[
-                  "relative grid aspect-square min-h-12 min-w-0 place-items-center overflow-hidden rounded-[18px] border text-xl font-[650] tabular-nums text-[var(--text)] transition-[border-color,background-color] duration-[var(--duration-standard)] ease-[var(--ease-standard)]",
+                  "relative grid aspect-square min-h-12 min-w-0 place-items-center overflow-hidden rounded-[var(--radius-control)] border text-xl [font-weight:var(--font-weight-bold)] tabular-nums text-[var(--text)] transition-[border-color,background-color] duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
                   active
                     ? "border-[var(--focus)] bg-[color-mix(in_srgb,var(--surface-muted)_78%,var(--primary))]"
                     : error
@@ -134,9 +135,9 @@ export const VerificationCode = forwardRef<HTMLInputElement, VerificationCodePro
                   {digit ? (
                     <motion.span
                       key={digit}
-                      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 7, filter: "blur(3px)" }}
+                      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 7, filter: `blur(${motionTokens.blur.soft}px)` }}
                       animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -7, filter: "blur(3px)" }}
+                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -7, filter: `blur(${motionTokens.blur.soft}px)` }}
                       transition={reduceMotion ? { duration: 0 } : {
                         duration: motionTokens.duration.standard,
                         ease: motionTokens.ease.standard,

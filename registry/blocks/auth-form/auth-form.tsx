@@ -20,7 +20,7 @@ import {
 import { Button } from "../../components/button/button";
 import { Checkbox } from "../../components/checkbox/checkbox";
 import { Input } from "../../components/input/input";
-import { motionTokens } from "../../components/lib/motion-tokens";
+import { useMotionSnapshot } from "../../components/lib/motion-tokens";
 import { MorphingText } from "../../components/morphing-text/morphing-text";
 import { VerificationCode } from "../../components/verification-code/verification-code";
 import "../../components/foundation.css";
@@ -188,7 +188,8 @@ export function AuthForm({
   const content = copy[mode];
   const providers = oauthProviders.slice(0, 4);
   const signingUp = mode === "sign-up";
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const emailLayoutId = `${useId()}-email`;
   const submitLayoutId = `${useId()}-submit`;
   const [step, setStep] = useState<AuthFormStep>("credentials");
@@ -426,9 +427,9 @@ export function AuthForm({
               className="col-start-1 row-start-1 w-full self-center"
               key={step}
               layout="position"
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.medium}px)` }}
               animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)" }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.medium}px)` }}
               transition={contentTransition}
             >
               {step === "credentials" ? (
@@ -500,7 +501,7 @@ export function AuthForm({
                       />
                       {!signingUp ? (
                         <button
-                          className="absolute top-0 right-0 text-xs leading-5 text-[var(--text-secondary)] underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2"
+                          className="absolute top-0 right-0 text-xs leading-5 text-[var(--text-secondary)] underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:text-[var(--text)] focus-visible:rounded-[var(--radius-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2 motion-reduce:duration-[0.01ms]"
                           type="button"
                           onClick={() => changeStep("forgot-password")}
                         >

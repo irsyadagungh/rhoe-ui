@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export interface TabsItem {
@@ -45,7 +45,12 @@ export function Tabs({
   onValueChange,
 }: TabsProps) {
   const id = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
+  const motionTokensRef = useRef(motionTokens);
+  useLayoutEffect(() => {
+    motionTokensRef.current = motionTokens;
+  }, [motionTokens]);
   const listRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<string, HTMLButtonElement>());
   const indicatorReady = useRef(false);
@@ -109,7 +114,7 @@ export function Tabs({
     const nextY = tabRect.top - listRect.top;
     const transition = reduceMotion
       ? { duration: 0 }
-      : motionTokens.spring.morph;
+      : motionTokensRef.current.spring.morph;
 
     if (!indicatorReady.current || reduceMotion) {
       indicatorX.jump(nextX);
@@ -153,7 +158,7 @@ export function Tabs({
       const controls = animate(
         panelHeight,
         nextHeight,
-        motionTokens.spring.smooth,
+        motionTokensRef.current.spring.smooth,
       );
       stopAnimation = () => controls.stop();
     };
@@ -177,7 +182,7 @@ export function Tabs({
       <div
         ref={listRef}
         className={[
-          variant === "grouped" ? "relative flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-[18px] border border-[var(--border)] bg-[var(--surface-muted)] p-[3px]" : "relative flex max-w-full gap-1 overflow-x-auto border-b border-[var(--border)]",
+          variant === "grouped" ? "relative flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-muted)] p-[3px]" : "relative flex max-w-full gap-1 overflow-x-auto border-b border-[var(--border)]",
           listClassName,
         ]
           .filter(Boolean)
@@ -188,7 +193,7 @@ export function Tabs({
         <motion.span
           className={
             variant === "grouped"
-              ? "pointer-events-none absolute top-0 left-0 rounded-[15px] bg-[var(--surface)] shadow-[0_1px_2px_rgb(20_28_23_/_8%)]"
+              ? "pointer-events-none absolute top-0 left-0 rounded-[max(0px,calc(var(--radius-control)_-_3px))] bg-[var(--surface)] shadow-[var(--shadow-control)]"
               : "pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-t-full bg-[var(--text)]"
           }
           style={{
@@ -209,7 +214,7 @@ export function Tabs({
                 if (element) tabRefs.current.set(item.value, element);
                 else tabRefs.current.delete(item.value);
               }}
-              className={["relative z-[1] inline-flex shrink-0 items-center justify-center gap-[7px] rounded-[15px] border-0 bg-transparent px-3 text-[13px] leading-none font-[560] whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2", variant === "grouped" ? "min-h-10" : "min-h-9", active && "text-[var(--text)]"].filter(Boolean).join(" ")}
+              className={["relative z-[1] inline-flex shrink-0 items-center justify-center gap-[7px] rounded-[max(0px,calc(var(--radius-control)_-_3px))] border-0 bg-transparent px-3 [font-size:calc(0.8125rem*var(--font-scale))] leading-none [font-weight:var(--font-weight-medium)] whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2", variant === "grouped" ? "min-h-10" : "min-h-9", active && "text-[var(--text)]"].filter(Boolean).join(" ")}
               id={`${id}-tab-${index}`}
               role="tab"
               type="button"

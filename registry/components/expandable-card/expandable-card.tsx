@@ -17,7 +17,7 @@ import {
   type HTMLMotionProps,
   type Transition,
 } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export interface ExpandableCardProps
@@ -49,7 +49,12 @@ export function ExpandableCard({
   const trackRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
+  const motionTokensRef = useRef(motionTokens);
+  useLayoutEffect(() => {
+    motionTokensRef.current = motionTokens;
+  }, [motionTokens]);
   const cardWidth = useMotionValue<number | string>("100%");
   const firstMeasurement = useRef(true);
 
@@ -78,9 +83,11 @@ export function ExpandableCard({
       cardWidth.jump(measuredWidth);
       return;
     }
+    const currentMotionTokens = motionTokensRef.current;
+    const widthSpring = expanded ? currentMotionTokens.spring.morph : currentMotionTokens.spring.smooth;
     const controls = animate(cardWidth, measuredWidth, {
-      ...(reduceMotion ? still : motionTokens.spring.smooth),
-      delay: expanded ? 0 : 0.06,
+      ...(reduceMotion ? still : widthSpring),
+      delay: reduceMotion || expanded ? 0 : currentMotionTokens.duration.instant / 2,
     });
     return () => controls.stop();
   }, [cardWidth, expanded, measuredWidth, reduceMotion]);
@@ -115,7 +122,7 @@ export function ExpandableCard({
           onClick={() => setExpanded((current) => !current)}
         >
           <span className="min-w-0">
-            <strong className="block text-sm font-[620] tracking-[-0.01em]">{title}</strong>
+            <strong className="block text-sm [font-weight:var(--font-weight-semibold)] tracking-[-0.01em]">{title}</strong>
             {description && <span className="mt-1 block text-xs leading-[1.5] text-[var(--text-secondary)]">{description}</span>}
           </span>
           <motion.span
@@ -123,7 +130,7 @@ export function ExpandableCard({
             aria-hidden="true"
             initial={false}
             animate={{ rotate: expanded ? 180 : 0 }}
-            transition={reduceMotion ? still : motionTokens.spring.smooth}
+            transition={reduceMotion ? still : motionTokens.spring.snappy}
           >
             <ChevronDown size={18} />
           </motion.span>
@@ -135,7 +142,11 @@ export function ExpandableCard({
           {...(!expanded ? { inert: true } : {})}
           initial={false}
           animate={{ height: expanded ? "auto" : 0 }}
-          transition={reduceMotion ? still : { ...motionTokens.spring.smooth, delay: expanded ? 0 : 0.06 }}
+          transition={reduceMotion
+            ? still
+            : expanded
+              ? motionTokens.spring.morph
+              : { ...motionTokens.spring.smooth, delay: motionTokens.duration.instant / 2 }}
         >
           <motion.div
             className="max-w-none px-5 pt-[18px] pb-5 text-sm leading-[1.65] text-[var(--text-secondary)]"
@@ -146,8 +157,8 @@ export function ExpandableCard({
               reduceMotion
                 ? still
                 : expanded
-                  ? { duration: motionTokens.duration.standard, ease: motionTokens.ease.standard, delay: 0.12 }
-                  : { duration: 0.1, ease: motionTokens.ease.standard }
+                  ? { duration: motionTokens.duration.standard, ease: motionTokens.ease.standard, delay: motionTokens.duration.instant }
+                  : { duration: motionTokens.duration.instant, ease: motionTokens.ease.standard }
             }
           >
             {children}

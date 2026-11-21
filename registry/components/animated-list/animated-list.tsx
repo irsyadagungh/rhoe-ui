@@ -18,7 +18,7 @@ import {
   useReducedMotion,
   type HTMLMotionProps,
 } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type AnimatedListReplay = "never" | "both" | "up" | "down";
@@ -145,7 +145,8 @@ function AnimatedListEntry({
   getScrollDirection: () => ScrollDirection;
 }) {
   const ref = useRef<HTMLLIElement>(null);
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [entryDirection, setEntryDirection] = useState<ScrollDirection>("down");
   const [revealed, setRevealed] = useState(false);
   const [canAnimate, setCanAnimate] = useState(false);
@@ -189,7 +190,7 @@ function AnimatedListEntry({
       }}
       transition={
         reduceMotion
-          ? { duration: motionTokens.duration.fast }
+          ? { duration: 0 }
           : revealed && canAnimate
             ? {
               opacity: {
@@ -214,7 +215,7 @@ function AnimatedListEntry({
             }
             : revealed
               ? { duration: 0 }
-              : { duration: 0.18, ease: motionTokens.ease.enter }
+              : { duration: motionTokens.duration.fast, ease: motionTokens.ease.enter }
       }
     >
       {children}
@@ -229,7 +230,7 @@ export function AnimatedList<Item>({
   getItemKey,
   replay = "never",
   amount = 0.25,
-  stagger = motionTokens.stagger.item,
+  stagger: staggerProp,
   dense = false,
   className,
   onPointerMove,
@@ -237,7 +238,9 @@ export function AnimatedList<Item>({
   ...props
 }: AnimatedListProps<Item>) {
   const scrollDirection = useScrollDirection();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const stagger = staggerProp ?? motionTokens.stagger.item;
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const listRef = useRef<HTMLUListElement>(null);
   const hoverTarget = useRef<HTMLElement | null>(null);
   const hoverX = useMotionValue(0);
@@ -342,7 +345,8 @@ function SwipeableListItem({
   actions: NonNullable<AnimatedListItemProps["swipeActions"]>;
   disabled: boolean;
 }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const leftWidth = actions.left ? 104 : 0;
   const rightWidth = actions.right ? 104 : 0;
   const x = useMotionValue(-leftWidth);
@@ -375,7 +379,7 @@ function SwipeableListItem({
   };
 
   const actionClassName = (side: "left" | "right", action: AnimatedListSwipeAction) => [
-    "rhoe-swipe-action inline-flex w-[104px] items-center justify-center gap-1.5 border-0 text-center text-xs leading-[1.2] font-bold transition-[border-radius] duration-[var(--duration-standard)] ease-[var(--ease-standard)] focus-visible:relative focus-visible:z-[1] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-[-4px]",
+    "rhoe-swipe-action inline-flex w-[104px] items-center justify-center gap-1.5 border-0 text-center text-xs leading-[1.2] [font-weight:var(--font-weight-bold)] transition-[border-radius] duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] focus-visible:relative focus-visible:z-[1] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-[-4px]",
     side === "left" ? "col-[1] bg-[var(--primary)] text-[var(--primary-foreground)]" : "col-[3] bg-[var(--primary)] text-[var(--primary-foreground)]",
     action.tone === "success" && "bg-[var(--success)] text-[var(--success-foreground)]",
     action.tone === "warning" && "bg-[var(--warning)] text-[var(--warning-foreground)]",
@@ -447,7 +451,7 @@ function SwipeableListItem({
             <span>{actions.left.label}</span>
           </button>
         ) : null}
-        <div className="rhoe-swipe-content col-[2] touch-pan-y [&_>:first-child]:transition-[border-radius] [&_>:first-child]:duration-[var(--duration-standard)] [&_>:first-child]:ease-[var(--ease-standard)]">{children}</div>
+        <div className="rhoe-swipe-content col-[2] touch-pan-y [&_>:first-child]:transition-[border-radius] [&_>:first-child]:duration-[var(--duration-standard)] [&_>:first-child]:ease-[var(--ease-standard)] motion-reduce:[&_>:first-child]:duration-[0.01ms]">{children}</div>
         {actions.right ? (
           <button
             ref={rightActionRef}
@@ -491,7 +495,7 @@ export function AnimatedListItem({
       {leading ? <span className="grid shrink-0 place-items-center text-[var(--text-secondary)]">{leading}</span> : null}
       {title || description ? (
         <span className={descriptionPlacement === "inline" ? "flex min-w-0 items-baseline gap-0 [&_.rhoe-list-title]:min-w-0 [&_.rhoe-list-description]:min-w-0 [&_.rhoe-list-description]:before:mr-2 [&_.rhoe-list-description]:before:text-[var(--border)] [&_.rhoe-list-description]:before:content-['·']" : "rhoe-list-copy grid min-w-0 gap-[3px]"}>
-          {title ? <span className="rhoe-list-title overflow-hidden text-sm font-[650] text-ellipsis whitespace-nowrap">{title}</span> : null}
+          {title ? <span className="rhoe-list-title overflow-hidden text-sm [font-weight:var(--font-weight-bold)] text-ellipsis whitespace-nowrap">{title}</span> : null}
           {description ? <span className="rhoe-list-description overflow-hidden text-xs leading-[1.45] text-ellipsis whitespace-nowrap text-[var(--text-secondary)]">{description}</span> : null}
         </span>
       ) : null}

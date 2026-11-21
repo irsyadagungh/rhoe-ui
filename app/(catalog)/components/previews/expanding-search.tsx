@@ -11,6 +11,7 @@ import {
   type ExpandingSearchTrigger,
 } from "@/registry/components/expanding-search/expanding-search";
 import { Tabs } from "@/registry/components/tabs/tabs";
+import { useMotionPreset } from "@/registry/components/lib/motion-tokens";
 import type { ButtonSize } from "@/registry/components/button/button";
 import type { InputVariant } from "@/registry/components/input/input";
 import type { AnimatedListDescriptionPlacement, AnimatedListItemVariant } from "@/registry/components/animated-list/animated-list";
@@ -33,7 +34,8 @@ export function ExpandingSearchSandbox() {
   const [descriptionPlacement, setDescriptionPlacement] = useState<AnimatedListDescriptionPlacement>("below");
   const [listDense, setListDense] = useState(true);
   const [open, setOpen] = useState(false);
-  const reduceMotion = useReducedMotion() ?? false;
+  const motionPreset = useMotionPreset();
+  const reduceMotion = (useReducedMotion() ?? false) || motionPreset === "none";
   const placement = anchor === "start" ? styles.left : anchor === "end" ? styles.right : styles.center;
 
   return (

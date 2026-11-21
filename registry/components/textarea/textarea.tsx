@@ -13,7 +13,9 @@ import {
   type ReactNode,
 } from "react";
 import { X } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import { Button } from "../button/button";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type TextareaVariant = "filled" | "bordered";
@@ -82,6 +84,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const errorId = `${textareaId}-error`;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const { preset } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [caretOffset, setCaretOffset] = useState(0);
   const [visualScrollTop, setVisualScrollTop] = useState(0);
@@ -153,8 +157,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         items.push({
           id: nextId,
           value: nextCharacters[nextIndex],
-          isNew: true,
-          delay: insertionIndex * 25,
+          isNew: !reduceMotion,
+          delay: reduceMotion ? 0 : insertionIndex * 25,
         });
         nextId += 1;
         nextIndex += 1;
@@ -258,11 +262,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 
   return (
     <div className={["grid w-full gap-2", className].filter(Boolean).join(" ")}>
-      {label ? <label className="text-[13px] leading-[1.4] font-[620] text-[var(--text)]" htmlFor={textareaId}>{label}{required ? <span aria-hidden="true"> *</span> : null}</label> : null}
+      {label ? <label className="[font-size:calc(0.8125rem*var(--font-scale))] leading-[1.4] [font-weight:var(--font-weight-semibold)] text-[var(--text)]" htmlFor={textareaId}>{label}{required ? <span aria-hidden="true"> *</span> : null}</label> : null}
       <div className={`grid min-w-0 items-start ${clearable && !disabled ? "grid-cols-[minmax(0,1fr)_40px] gap-1" : "grid-cols-[minmax(0,1fr)]"}`}>
         <div
           className={[
-            "relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-[18px] border text-[var(--text)] transition-[background-color,border-color,opacity] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
+            "relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-[var(--radius-control)] border text-[var(--text)] transition-[background-color,border-color,opacity] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
             "p-3.5",
             appearanceClass,
             disabled && "cursor-not-allowed opacity-[0.52]",
@@ -275,14 +279,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           <div className="relative col-start-2 min-h-[24px] min-w-0 overflow-hidden">
             <div
               ref={overlayRef}
-              className="pointer-events-none absolute inset-0 z-[1] overflow-hidden whitespace-pre-wrap break-words text-[14px] leading-[1.5] tracking-[-0.01em] text-[var(--text)] [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none"
+              className="pointer-events-none absolute inset-0 z-[1] overflow-hidden whitespace-pre-wrap break-words [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] tracking-[-0.01em] text-[var(--text)] [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none"
               aria-hidden="true"
             >
               <span className="block will-change-transform" style={{ transform: `translateY(${-visualScrollTop}px)` }}>
                 {hasAnimatingCharacters
                   ? characterState.items.map((item) => (
                       <span
-                        className={item.isNew ? "inline-block animate-[rhoe-input-character-reveal_var(--textarea-character-duration,600ms)_cubic-bezier(0.16,1,0.3,1)_both] will-change-[transform,opacity] motion-reduce:inline motion-reduce:animate-none motion-reduce:transform-none motion-reduce:will-change-auto" : undefined}
+                        className={item.isNew ? "inline-block animate-[rhoe-input-character-reveal_var(--textarea-character-duration,var(--duration-reveal))_var(--ease-enter)_both] will-change-[transform,opacity] motion-reduce:inline motion-reduce:animate-none motion-reduce:transform-none motion-reduce:will-change-auto" : undefined}
                         key={item.id}
                         onAnimationEnd={() => settleCharacter(item.id)}
                         style={{ animationDelay: item.delay ? `${item.delay}ms` : undefined }}
@@ -298,7 +302,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
               ref={textareaRef}
               id={textareaId}
               className={[
-                "relative z-[2] min-h-[24px] w-full min-w-0 border-0 bg-transparent p-0 text-[14px] leading-[1.5] tracking-[-0.01em] text-[var(--text)] caret-[var(--focus)] outline-none placeholder:text-[var(--text-secondary)] placeholder:opacity-100 [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] disabled:cursor-not-allowed",
+                "relative z-[2] min-h-[24px] w-full min-w-0 border-0 bg-transparent p-0 [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] tracking-[-0.01em] text-[var(--text)] caret-[var(--focus)] outline-none placeholder:text-[var(--text-secondary)] placeholder:opacity-100 [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] disabled:cursor-not-allowed",
                 hasValue && "!text-transparent ![-webkit-text-fill-color:transparent] ![text-shadow:none]",
                 autoResize ? "resize-none overflow-hidden" : resize === "both" ? "resize" : resize === "vertical" ? "resize-y" : "resize-none",
               ].filter(Boolean).join(" ")}
@@ -351,7 +355,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         </div>
         {clearable && hasValue && !disabled ? (
           <Button
-            className="size-10 p-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-standard)]"
+            className="size-10 p-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]"
             style={{ transform: `translateY(${caretOffset}px)` }}
             variant="text"
             tone="secondary"

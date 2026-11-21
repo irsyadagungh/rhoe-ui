@@ -20,7 +20,8 @@ import { Modal } from "../modal/modal";
 import { IconMorph } from "../icon-morph/icon-morph";
 import { RollingNumber } from "../rolling-number/rolling-number";
 import { Tooltip } from "../tooltip/tooltip";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
+import { useScrollLock } from "../lib/scroll-lock";
 import "../foundation.css";
 
 export type UploadStatus = "pending" | "uploading" | "uploaded" | "error" | "canceled";
@@ -93,7 +94,7 @@ export function UploadManager({
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const [openingSurface, setOpeningSurface] = useState<DOMRect | null>(null);
   const [closingSurface, setClosingSurface] = useState<{ from: DOMRect; to: DOMRect } | null>(null);
-  const [preview, setPreview] = useState<{ file: File; url: string; origin: DOMRect; trigger: HTMLElement } | null>(null);
+  const [preview, setPreview] = useState<{ file: File; url: string; origin: DOMRect; radius: number; trigger: HTMLElement } | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
   const previewLayerRef = useRef<HTMLDivElement>(null);
@@ -121,7 +122,8 @@ export function UploadManager({
   const pendingFiles = useRef(new Map<string, File>());
   const nextId = useRef(0);
   const dragDepth = useRef(0);
-  const reducedMotion = useReducedMotion();
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reducedMotion = (useReducedMotion() ?? false) || preset === "none";
   const transition = reducedMotion
     ? { duration: 0 }
     : { ...motionTokens.spring.smooth };
@@ -163,14 +165,13 @@ export function UploadManager({
     if (!preview) return;
     return () => URL.revokeObjectURL(preview.url);
   }, [preview]);
+  useScrollLock(Boolean(preview && previewOpen));
   useEffect(() => {
     if (!preview || !previewOpen) return;
     const layer = previewLayerRef.current;
     const siblings = Array.from(document.body.children).filter((node) => node !== layer && node instanceof HTMLElement) as HTMLElement[];
     const previous = siblings.map((node) => ({ node, inert: node.inert }));
     previous.forEach(({ node }) => { node.inert = true; });
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const frame = requestAnimationFrame(() => previewRef.current?.focus({ preventScroll: true }));
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -186,7 +187,7 @@ export function UploadManager({
       }
     };
     document.addEventListener("keydown", handleKey, true);
-    return () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", handleKey, true); previous.forEach(({ node, inert }) => { node.inert = inert; }); document.body.style.overflow = previousOverflow; };
+    return () => { cancelAnimationFrame(frame); document.removeEventListener("keydown", handleKey, true); previous.forEach(({ node, inert }) => { node.inert = inert; }); };
   }, [preview, previewOpen]);
   useEffect(() => {
     const node = listRef.current;
@@ -321,7 +322,13 @@ export function UploadManager({
   const openPreview = (item: UploadItem, trigger: HTMLElement) => {
     const row = trigger.closest("li");
     if (!row) return;
-    setPreview({ file: item.file, url: URL.createObjectURL(item.file), origin: row.getBoundingClientRect(), trigger });
+    const radiusSource =
+      row.querySelector<HTMLElement>('[class*="radius-control"]') ??
+      row.firstElementChild ??
+      row;
+    const parsedRadius = Number.parseFloat(getComputedStyle(radiusSource).borderTopLeftRadius);
+    const radius = Number.isFinite(parsedRadius) ? parsedRadius : 18;
+    setPreview({ file: item.file, url: URL.createObjectURL(item.file), origin: row.getBoundingClientRect(), radius, trigger });
     setPreviewOpen(true);
   };
   const drop = (event: DragEvent<HTMLElement>) => {
@@ -450,18 +457,18 @@ export function UploadManager({
               exit={{ opacity: 0, height: 0 }}
               transition={{ height: heightTransition, opacity: heightTransition, transform: heightTransition, backgroundColor: heightTransition, layout: transition }}
               onAnimationComplete={() => setMorphingItem((current) => current === item.id ? null : current)}
-              className="overflow-hidden rounded-[18px] bg-[var(--surface-muted)]"
+              className="overflow-hidden rounded-[var(--radius-control)] bg-[var(--surface-muted)]"
             >
               <div className="px-4 py-3 text-[var(--text)]">
                 <div className="flex items-center gap-3">
-                  <button type="button" disabled={!previewEnabled} onClick={(event) => openPreview(item, event.currentTarget)} aria-label={`Preview ${item.file.name}, ${item.status}${item.error ? `, ${item.error}` : ""}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:cursor-default">
+                  <button type="button" disabled={!previewEnabled} onClick={(event) => openPreview(item, event.currentTarget)} aria-label={`Preview ${item.file.name}, ${item.status}${item.error ? `, ${item.error}` : ""}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-[var(--radius-subtle)] text-left focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:cursor-default">
                   <File
                     size={18}
                     aria-hidden="true"
                     className="shrink-0 text-[var(--text-secondary)]"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="m-0 truncate text-sm font-medium">
+                    <p className="m-0 truncate text-sm [font-weight:var(--font-weight-medium)]">
                       {item.file.name}
                     </p>
                     <p className="m-0 mt-1 text-xs text-[var(--text-secondary)]">
@@ -554,7 +561,7 @@ export function UploadManager({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className={`grid min-h-[160px] w-full place-items-center gap-2 rounded-[18px] border border-dashed p-6 text-center text-[var(--text)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--focus)] ${dragging ? "border-[var(--focus)] bg-[var(--surface-muted)]" : "border-[var(--border)] bg-[var(--surface)]"}`}
+              className={`grid min-h-[160px] w-full place-items-center gap-2 rounded-[var(--radius-control)] border border-dashed p-6 text-center text-[var(--text)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] motion-reduce:duration-[0.01ms] ${dragging ? "border-[var(--focus)] bg-[var(--surface-muted)]" : "border-[var(--border)] bg-[var(--surface)]"}`}
             >
               <span className="grid justify-items-center gap-2"><Upload size={24} aria-hidden="true" /><strong className="text-sm">Drop files here or choose files</strong><span className="text-xs text-[var(--text-secondary)]">{multiple ? "Select one or more files" : "Select one file"}</span></span>
             </button>
@@ -576,7 +583,7 @@ export function UploadManager({
               type="button"
               ref={triggerRef}
               onClick={captureTrigger}
-              className="grid min-h-[112px] w-full place-content-center justify-items-center gap-2 rounded-[18px] border border-dashed border-[var(--border)] bg-[var(--surface)] p-4 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-[var(--focus)]"
+              className="grid min-h-[112px] w-full place-content-center justify-items-center gap-2 rounded-[var(--radius-control)] border border-dashed border-[var(--border)] bg-[var(--surface)] p-4 text-sm [font-weight:var(--font-weight-medium)] text-[var(--text)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] motion-reduce:duration-[0.01ms]"
             >
               <Upload size={20} aria-hidden="true" />
               {label}
@@ -628,7 +635,7 @@ export function UploadManager({
                 type="button"
                 ref={dropzoneRef}
                 onClick={() => inputRef.current?.click()}
-                className={`grid min-h-[160px] w-full place-items-center gap-2 rounded-[18px] border border-dashed p-6 text-center text-[var(--text)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--focus)] ${dragging ? "border-[var(--focus)] bg-[var(--surface-muted)]" : "border-[var(--border)] bg-[var(--surface)]"}`}
+                className={`grid min-h-[160px] w-full place-items-center gap-2 rounded-[var(--radius-control)] border border-dashed p-6 text-center text-[var(--text)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] motion-reduce:duration-[0.01ms] ${dragging ? "border-[var(--focus)] bg-[var(--surface-muted)]" : "border-[var(--border)] bg-[var(--surface)]"}`}
               >
                 <span className="grid justify-items-center gap-2">
                   <Upload size={24} aria-hidden="true" />
@@ -663,15 +670,15 @@ export function UploadManager({
         {openingSurface && open && createPortal(
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none fixed z-[232] grid place-items-center overflow-hidden rounded-[18px] border border-dashed border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--text)]"
-            initial={{ left: openingSurface.left, top: openingSurface.top, width: openingSurface.width, height: openingSurface.height }}
+            className="pointer-events-none fixed z-[232] grid place-items-center overflow-hidden rounded-[var(--radius-control)] border border-dashed border-[var(--border)] bg-[var(--surface)] text-sm [font-weight:var(--font-weight-medium)] text-[var(--text)]"
+            initial={reducedMotion ? false : { left: openingSurface.left, top: openingSurface.top, width: openingSurface.width, height: openingSurface.height }}
             animate={{
               left: Math.max(16, (window.innerWidth - Math.min(560, window.innerWidth - 32)) / 2) + 24,
               top: Math.max(16, (window.innerHeight - Math.min(Math.min(720, Math.max(430, overlayListHeight + 330)), window.innerHeight - 32)) / 2) + 24 + 32 + 16,
               width: Math.max(0, Math.min(560, window.innerWidth - 32) - 48),
               height: 160,
             }}
-            transition={motionTokens.spring.morph}
+            transition={reducedMotion ? { duration: 0 } : motionTokens.spring.morph}
             onAnimationComplete={() => setOpeningSurface(null)}
           >
             <span className="grid justify-items-center gap-2 whitespace-nowrap">
@@ -686,10 +693,10 @@ export function UploadManager({
         {closingSurface && !open && createPortal(
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none fixed z-[232] grid place-items-center overflow-hidden rounded-[18px] border border-dashed border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--text)]"
-            initial={{ left: closingSurface.from.left, top: closingSurface.from.top, width: closingSurface.from.width, height: closingSurface.from.height }}
+            className="pointer-events-none fixed z-[232] grid place-items-center overflow-hidden rounded-[var(--radius-control)] border border-dashed border-[var(--border)] bg-[var(--surface)] text-sm [font-weight:var(--font-weight-medium)] text-[var(--text)]"
+            initial={reducedMotion ? false : { left: closingSurface.from.left, top: closingSurface.from.top, width: closingSurface.from.width, height: closingSurface.from.height }}
             animate={{ left: closingSurface.to.left, top: closingSurface.to.top, width: closingSurface.to.width, height: closingSurface.to.height }}
-            transition={motionTokens.spring.morph}
+            transition={reducedMotion ? { duration: 0 } : motionTokens.spring.morph}
             onAnimationComplete={() => setClosingSurface(null)}
           >
             <span className={`flex items-center gap-2 whitespace-nowrap ${triggerVariant === "panel" ? "flex-col" : "flex-row"}`}><Upload size={20} aria-hidden="true" />{label}</span>
@@ -697,7 +704,7 @@ export function UploadManager({
         )}
         {preview && createPortal(
           <div ref={previewLayerRef}>
-            <motion.div aria-hidden="true" className="fixed inset-0 z-[270] bg-black/60" initial={{ opacity: 0 }} animate={{ opacity: previewOpen ? 1 : 0 }} transition={heightTransition} />
+            <motion.div aria-hidden="true" className="fixed inset-0 z-[270] bg-[var(--backdrop)]" initial={{ opacity: 0 }} animate={{ opacity: previewOpen ? 1 : 0 }} transition={heightTransition} />
             <motion.div
               ref={previewRef}
               role="dialog"
@@ -705,8 +712,8 @@ export function UploadManager({
               aria-label={`Preview ${preview.file.name}`}
               tabIndex={-1}
               className="fixed z-[271] flex flex-col overflow-hidden bg-[var(--surface)] text-[var(--text)] outline-none"
-              initial={reducedMotion ? false : { left: preview.origin.left, top: preview.origin.top, width: preview.origin.width, height: preview.origin.height, borderRadius: 18 }}
-              animate={previewOpen ? { left: 0, top: 0, width: "100vw", height: "100dvh", borderRadius: 0 } : { left: preview.origin.left, top: preview.origin.top, width: preview.origin.width, height: preview.origin.height, borderRadius: 18 }}
+              initial={reducedMotion ? false : { left: preview.origin.left, top: preview.origin.top, width: preview.origin.width, height: preview.origin.height, borderRadius: preview.radius }}
+              animate={previewOpen ? { left: 0, top: 0, width: "100vw", height: "100dvh", borderRadius: 0 } : { left: preview.origin.left, top: preview.origin.top, width: preview.origin.width, height: preview.origin.height, borderRadius: preview.radius }}
               transition={reducedMotion ? { duration: 0 } : motionTokens.spring.smooth}
               onAnimationComplete={() => {
                 if (!previewOpen) {
@@ -716,9 +723,9 @@ export function UploadManager({
                 }
               }}
             >
-              <motion.div className="flex min-h-0 flex-1 flex-col" initial={{ opacity: 0 }} animate={{ opacity: previewOpen ? 1 : 0 }} transition={{ duration: motionTokens.duration.fast }}>
+              <motion.div className="flex min-h-0 flex-1 flex-col" initial={{ opacity: 0 }} animate={{ opacity: previewOpen ? 1 : 0 }} transition={reducedMotion ? { duration: 0 } : { duration: motionTokens.duration.fast, ease: motionTokens.ease.standard }}>
                 <header className="flex shrink-0 items-center gap-4 px-5 py-4">
-                  <span className="min-w-0 flex-1 truncate font-medium">{preview.file.name}</span>
+                  <span className="min-w-0 flex-1 truncate [font-weight:var(--font-weight-medium)]">{preview.file.name}</span>
                   {preview.file.type === "application/pdf" && <a href={preview.url} target="_blank" rel="noopener noreferrer" className="text-sm underline">Open PDF in new tab</a>}
                   <Button type="button" variant="text" icon={<X />} aria-label="Close preview" onClick={() => setPreviewOpen(false)} />
                 </header>

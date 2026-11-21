@@ -10,6 +10,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { RollingNumber } from "../rolling-number/rolling-number";
 import { MorphingText } from "../morphing-text/morphing-text";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type MeterVariant = "linear" | "circle";
@@ -61,17 +62,17 @@ export interface MeterProps extends Omit<ComponentPropsWithoutRef<"div">, "child
 }
 
 const linearSizeMap: Record<MeterSize, { height: string; radius: string; padding: string; text: string }> = {
-  "2xs": { height: "h-1.5", radius: "rounded-full", padding: "px-0", text: "text-[10px]" },
-  xs: { height: "h-8", radius: "rounded-[14px]", padding: "px-3", text: "text-xs" },
-  s: { height: "h-10", radius: "rounded-[18px]", padding: "px-3.5", text: "text-xs" },
-  m: { height: "h-[46px]", radius: "rounded-[18px]", padding: "px-4", text: "text-[13px]" },
-  lg: { height: "h-[52px]", radius: "rounded-[18px]", padding: "px-4.5", text: "text-sm" },
-  xl: { height: "h-[60px]", radius: "rounded-[20px]", padding: "px-5", text: "text-base" },
+  "2xs": { height: "h-1.5", radius: "rounded-full", padding: "px-0", text: "[font-size:calc(0.625rem*var(--font-scale))]" },
+  xs: { height: "h-8", radius: "rounded-[var(--radius-panel)]", padding: "px-3", text: "text-xs" },
+  s: { height: "h-10", radius: "rounded-[var(--radius-control)]", padding: "px-3.5", text: "text-xs" },
+  m: { height: "h-[46px]", radius: "rounded-[var(--radius-control)]", padding: "px-4", text: "[font-size:calc(0.8125rem*var(--font-scale))]" },
+  lg: { height: "h-[52px]", radius: "rounded-[var(--radius-control)]", padding: "px-4.5", text: "text-sm" },
+  xl: { height: "h-[60px]", radius: "rounded-[calc(var(--radius-surface)*1.11)]", padding: "px-5", text: "text-base" },
 };
 
 const circleSizeMap: Record<MeterSize, { diameter: number; strokeWidth: number; text: string }> = {
-  "2xs": { diameter: 20, strokeWidth: 2.5, text: "text-[9px]" },
-  xs: { diameter: 32, strokeWidth: 3.5, text: "text-[10px]" },
+  "2xs": { diameter: 20, strokeWidth: 2.5, text: "[font-size:calc(0.5625rem*var(--font-scale))]" },
+  xs: { diameter: 32, strokeWidth: 3.5, text: "[font-size:calc(0.625rem*var(--font-scale))]" },
   s: { diameter: 40, strokeWidth: 4, text: "text-xs" },
   m: { diameter: 46, strokeWidth: 4.5, text: "text-xs" },
   lg: { diameter: 52, strokeWidth: 5, text: "text-sm" },
@@ -138,7 +139,8 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(
   },
   ref
 ) {
-  const reducedMotion = useReducedMotion();
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reducedMotion = (useReducedMotion() ?? false) || preset === "none";
   const [mountedValue, setMountedValue] = useState(0);
 
   useEffect(() => {
@@ -167,9 +169,16 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(
 
   const renderedValueText = valueText ?? (showValue ? defaultAnimatedPercentage : null);
 
+  const monotonicEase: [number, number, number, number] = [
+    motionTokens.ease.emphasized[0],
+    Math.max(0, Math.min(1, motionTokens.ease.emphasized[1])),
+    motionTokens.ease.emphasized[2],
+    Math.max(0, Math.min(1, motionTokens.ease.emphasized[3])),
+  ];
+
   const easeInOutTransition = reducedMotion
     ? { duration: 0 }
-    : { duration: 0.8, ease: [0.65, 0, 0.35, 1] as const };
+    : { duration: motionTokens.duration.expand, ease: monotonicEase };
 
   const innerContent =
     typeof children === "function"
@@ -197,7 +206,7 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(
         aria-valuetext={ariaValueText ?? defaultFormattedValue}
         aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
         className={[
-          "relative inline-flex items-center justify-center select-none font-[650]",
+          "relative inline-flex items-center justify-center select-none [font-weight:var(--font-weight-bold)]",
           className,
         ]
           .filter(Boolean)
@@ -271,14 +280,14 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(
       aria-valuemax={max}
       aria-valuetext={ariaValueText ?? defaultFormattedValue}
       aria-label={ariaLabel ?? (typeof label === "string" ? label : undefined)}
-      className={["w-full flex flex-col gap-2 font-[650]", className]
+      className={["w-full flex flex-col gap-2 [font-weight:var(--font-weight-bold)]", className]
         .filter(Boolean)
         .join(" ")}
       {...props}
     >
       {/* Optional Top Label Header */}
       {(!isInside || isHairline) && (label || renderedValueText) && (
-        <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-[620]">
+        <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] [font-weight:var(--font-weight-semibold)]">
           {label && <span className="text-[var(--text)]">{renderTextWithMorph(label)}</span>}
           {renderedValueText && <span className="tabular-nums ml-auto">{renderedValueText}</span>}
         </div>
@@ -328,8 +337,8 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(
                 <div className="w-full">{innerContent}</div>
               ) : (
                 <>
-                  <span className="font-[650]">{renderTextWithMorph(label)}</span>
-                  <span className="font-[650] ml-auto">{renderedValueText}</span>
+                  <span className="[font-weight:var(--font-weight-bold)]">{renderTextWithMorph(label)}</span>
+                  <span className="[font-weight:var(--font-weight-bold)] ml-auto">{renderedValueText}</span>
                 </>
               )}
             </div>
@@ -353,8 +362,8 @@ export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(
                 <div className="w-full">{innerContent}</div>
               ) : (
                 <>
-                  <span className="font-[650]">{renderTextWithMorph(label)}</span>
-                  <span className="font-[650] ml-auto">{renderedValueText}</span>
+                  <span className="[font-weight:var(--font-weight-bold)]">{renderTextWithMorph(label)}</span>
+                  <span className="[font-weight:var(--font-weight-bold)] ml-auto">{renderedValueText}</span>
                 </>
               )}
             </motion.div>

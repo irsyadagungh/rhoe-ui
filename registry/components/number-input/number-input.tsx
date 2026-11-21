@@ -233,7 +233,7 @@ export function NumberInput({
   const stepControls = (controlVariant: "filled" | "bordered" | "text") => (
     <>
       <Button
-        className="shrink-0 rounded-xl"
+        className="shrink-0 rounded-[var(--radius-item)]"
         variant={controlVariant}
         tone="secondary"
         size={controlSize}
@@ -243,7 +243,7 @@ export function NumberInput({
         onClick={() => stepValue(currentValue - safeStep)}
       />
       <Button
-        className="shrink-0 rounded-xl"
+        className="shrink-0 rounded-[var(--radius-item)]"
         variant={controlVariant}
         tone="secondary"
         size={controlSize}
@@ -259,10 +259,10 @@ export function NumberInput({
       <Input
       {...inputProps}
       className={[
-        "w-full [--number-input-control-size:46px] [--number-input-controls-width:96px] [&_.rhoe-number-controls]:w-max [&_.rhoe-number-controls_button]:size-[var(--number-input-control-size)] [&_.rhoe-number-controls_button]:min-h-[var(--number-input-control-size)] [&_.rhoe-number-controls_button]:min-w-[var(--number-input-control-size)] [&_.rhoe-number-controls_button]:rounded-[18px]",
+        "w-full [--number-input-control-size:46px] [--number-input-controls-width:96px] [&_.rhoe-number-controls]:w-max [&_.rhoe-number-controls_button]:size-[var(--number-input-control-size)] [&_.rhoe-number-controls_button]:min-h-[var(--number-input-control-size)] [&_.rhoe-number-controls_button]:min-w-[var(--number-input-control-size)] [&_.rhoe-number-controls_button]:rounded-[var(--radius-control)]",
         controlSize === "small" && "[--number-input-control-size:40px] [--number-input-controls-width:84px]",
         controlSize === "large" && "[--number-input-control-size:52px] [--number-input-controls-width:108px]",
-        hoverable && "[--input-external-width:0px] [--input-external-gap:0px] hover:[--input-external-width:var(--number-input-controls-width)] hover:[--input-external-gap:4px] focus-within:[--input-external-width:var(--number-input-controls-width)] focus-within:[--input-external-gap:4px] [&:has(.rhoe-number-controls)>div]:duration-[560ms] [&:has(.rhoe-number-controls)>div]:ease-[cubic-bezier(0.16,1,0.3,1)] [&_.rhoe-number-controls_button]:pointer-events-none [&_.rhoe-number-controls_button]:scale-[0.92] [&_.rhoe-number-controls_button]:opacity-0 [&_.rhoe-number-controls_button]:transition-[opacity,transform,background-color,border-color,color] [&_.rhoe-number-controls_button]:duration-[260ms,var(--duration-fast),var(--duration-fast),var(--duration-fast)] [&_.rhoe-number-controls_button]:ease-[cubic-bezier(0.16,1,0.3,1)] hover:[&_.rhoe-number-controls_button]:pointer-events-auto hover:[&_.rhoe-number-controls_button]:scale-100 hover:[&_.rhoe-number-controls_button]:opacity-100 focus-within:[&_.rhoe-number-controls_button]:pointer-events-auto focus-within:[&_.rhoe-number-controls_button]:scale-100 focus-within:[&_.rhoe-number-controls_button]:opacity-100 hover:[&_.rhoe-number-controls_button:first-child]:delay-[140ms] focus-within:[&_.rhoe-number-controls_button:first-child]:delay-[140ms] hover:[&_.rhoe-number-controls_button:last-child]:delay-[180ms] focus-within:[&_.rhoe-number-controls_button:last-child]:delay-[180ms] motion-reduce:[&_.rhoe-number-controls_button]:duration-[0.01ms]",
+        hoverable && "[--input-external-width:0px] [--input-external-gap:0px] hover:[--input-external-width:var(--number-input-controls-width)] hover:[--input-external-gap:4px] focus-within:[--input-external-width:var(--number-input-controls-width)] focus-within:[--input-external-gap:4px] [&:has(.rhoe-number-controls)>div]:duration-[var(--duration-reveal)] [&:has(.rhoe-number-controls)>div]:ease-[var(--ease-enter)] [&_.rhoe-number-controls_button]:pointer-events-none [&_.rhoe-number-controls_button]:scale-[0.92] [&_.rhoe-number-controls_button]:opacity-0 [&_.rhoe-number-controls_button]:transition-[opacity,transform,background-color,border-color,color] [&_.rhoe-number-controls_button]:[transition-duration:var(--duration-standard),var(--duration-fast),var(--duration-fast),var(--duration-fast)] [&_.rhoe-number-controls_button]:ease-[var(--ease-enter)] hover:[&_.rhoe-number-controls_button]:pointer-events-auto hover:[&_.rhoe-number-controls_button]:scale-100 hover:[&_.rhoe-number-controls_button]:opacity-100 focus-within:[&_.rhoe-number-controls_button]:pointer-events-auto focus-within:[&_.rhoe-number-controls_button]:scale-100 focus-within:[&_.rhoe-number-controls_button]:opacity-100 hover:[&_.rhoe-number-controls_button:first-child]:delay-[var(--duration-instant)] focus-within:[&_.rhoe-number-controls_button:first-child]:delay-[var(--duration-instant)] hover:[&_.rhoe-number-controls_button:last-child]:delay-[var(--duration-fast)] focus-within:[&_.rhoe-number-controls_button:last-child]:delay-[var(--duration-fast)] motion-reduce:[&_.rhoe-number-controls_button]:duration-[0.01ms]",
         inputProps.className,
       ].filter(Boolean).join(" ")}
       disabled={disabled}

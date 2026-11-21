@@ -5,7 +5,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, ChevronUp, Copy, FileCode2 } from "lucide-react";
 import { Button } from "../button/button";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 interface CodeBlockViewProps {
@@ -32,11 +32,12 @@ export function CodeBlockView({
   const [contentHeight, setContentHeight] = useState<number>();
   const sourceRef = useRef<HTMLDivElement>(null);
   const sourceId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const remainingLines = Math.max(lineCount - previewLines, 0);
   const canExpand = remainingLines > 0;
   const classes = [
-    "mt-3 overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--surface-muted)]",
+    "mt-3 overflow-hidden rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--surface-muted)]",
     variant === "embedded" && "mt-0 rounded-none border-0",
     className,
   ].filter(Boolean).join(" ");
@@ -84,7 +85,7 @@ export function CodeBlockView({
   return (
     <div className={classes}>
       <div className="flex min-h-[42px] items-center border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden px-3.5 py-2.5 font-mono text-[11px] leading-[17px] text-ellipsis whitespace-nowrap text-[var(--text-secondary)] [&>span]:overflow-hidden [&>span]:text-ellipsis">
+        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden px-3.5 py-2.5 font-mono [font-size:calc(0.6875rem*var(--font-scale))] leading-[17px] text-ellipsis whitespace-nowrap text-[var(--text-secondary)] [&>span]:overflow-hidden [&>span]:text-ellipsis">
           <FileCode2 aria-hidden="true" size={16} />
           <span>{filename ?? "Code"}</span>
         </div>
@@ -108,8 +109,10 @@ export function CodeBlockView({
         initial={false}
         animate={{ height: canExpand ? expanded ? contentHeight ?? "auto" : collapsedHeight : "auto" }}
         transition={reduceMotion
-          ? { duration: 0.01 }
-          : { duration: motionTokens.duration.standard, ease: motionTokens.ease.standard }}
+          ? { duration: 0 }
+          : expanded
+            ? motionTokens.spring.morph
+            : motionTokens.spring.smooth}
         dangerouslySetInnerHTML={{ __html: html }}
       />
       {canExpand ? (

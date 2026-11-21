@@ -11,7 +11,7 @@ import {
 } from "react";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { Button, type ButtonSize } from "../button/button";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 const MotionButton = motion.create(Button);
@@ -84,7 +84,12 @@ export function Popover({
   const height = useMotionValue(46);
   const rootWidth = useMotionValue(46);
   const panelId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
+  const motionTokensRef = useRef(motionTokens);
+  useLayoutEffect(() => {
+    motionTokensRef.current = motionTokens;
+  }, [motionTokens]);
   const isOpen = open ?? internalOpen;
   const tooltipTrigger = trigger === "tooltip";
   const showIcon = Boolean(icon);
@@ -129,12 +134,13 @@ export function Popover({
             height.jump(openHeight);
           }
         } else {
-          if (widthChanged) animate(rootWidth, closedWidth, motionTokens.spring.smooth);
-          if (!isOpen && widthChanged) animate(width, closedWidth, motionTokens.spring.smooth);
-          if (!isOpen && heightChanged) animate(height, closedHeight, motionTokens.spring.smooth);
+          const { smooth } = motionTokensRef.current.spring;
+          if (widthChanged) animate(rootWidth, closedWidth, smooth);
+          if (!isOpen && widthChanged) animate(width, closedWidth, smooth);
+          if (!isOpen && heightChanged) animate(height, closedHeight, smooth);
           if (isOpen && openSizeChanged) {
-            animate(width, openWidth, motionTokens.spring.smooth);
-            animate(height, openHeight, motionTokens.spring.smooth);
+            animate(width, openWidth, smooth);
+            animate(height, openHeight, smooth);
           }
         }
       }
@@ -155,8 +161,9 @@ export function Popover({
       height.jump(targetHeight);
       return;
     }
-    const widthControl = animate(width, targetWidth, isOpen ? motionTokens.spring.morph : motionTokens.spring.smooth);
-    const heightControl = animate(height, targetHeight, isOpen ? motionTokens.spring.morph : motionTokens.spring.smooth);
+    const { morph, smooth } = motionTokensRef.current.spring;
+    const widthControl = animate(width, targetWidth, isOpen ? morph : smooth);
+    const heightControl = animate(height, targetHeight, isOpen ? morph : smooth);
     return () => {
       widthControl.stop();
       heightControl.stop();
@@ -166,11 +173,14 @@ export function Popover({
   useEffect(() => {
     if (!isOpen) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) {
+        if (open === undefined) setInternalOpen(false);
+        onOpenChange?.(false);
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  });
+  }, [isOpen, onOpenChange, open]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -197,7 +207,7 @@ export function Popover({
       <span
         ref={sizerRef}
         className={[
-          "invisible absolute inline-flex items-center gap-2 px-5 text-[13px] leading-none font-[650] whitespace-nowrap",
+          "invisible absolute inline-flex items-center gap-2 px-5 [font-size:calc(0.8125rem*var(--font-scale))] leading-none [font-weight:var(--font-weight-bold)] whitespace-nowrap",
           triggerSizeClass,
           tooltipTrigger && "gap-1.5 px-3 text-xs",
         ].filter(Boolean).join(" ")}
@@ -208,7 +218,7 @@ export function Popover({
       </span>
       <motion.div
         className={[
-          "absolute z-30 min-w-full overflow-hidden rounded-[18px] border text-[var(--text)] shadow-[var(--shadow-resting)] transition-[border-radius] duration-[320ms] ease-[var(--ease-standard)] data-[open]:rounded-[var(--radius-surface)] data-[open]:border-[color-mix(in_srgb,var(--border)_75%,transparent)] data-[open]:shadow-[var(--shadow-floating)]",
+          "absolute z-30 min-w-full overflow-hidden rounded-[var(--radius-control)] border text-[var(--text)] shadow-[var(--shadow-resting)] transition-[border-radius] duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] data-[open]:rounded-[var(--radius-surface)] data-[open]:border-[color-mix(in_srgb,var(--border)_75%,transparent)] data-[open]:shadow-[var(--shadow-floating)]",
           tooltipTrigger && "rounded-full",
           variant === "filled" ? "border-transparent bg-[var(--surface-muted)]" : "border-[var(--border)] bg-[var(--surface)]",
           activePosition.surface,
@@ -223,7 +233,7 @@ export function Popover({
           variant="text"
           tone="primary"
           size={tooltipTrigger ? "small" : size}
-          className={["absolute z-20 flex h-[var(--popover-closed-height)] w-[var(--popover-closed-width)] items-center justify-center gap-2 border-0 bg-transparent px-5 text-[13px] whitespace-nowrap hover:bg-[var(--surface-muted)]", tooltipTrigger && "!min-h-0 gap-1.5 rounded-full px-3 text-xs", activePosition.trigger, activePosition[align]].join(" ")}
+          className={["absolute z-20 flex h-[var(--popover-closed-height)] w-[var(--popover-closed-width)] items-center justify-center gap-2 border-0 bg-transparent px-5 [font-size:calc(0.8125rem*var(--font-scale))] whitespace-nowrap hover:bg-[var(--surface-muted)]", tooltipTrigger && "!min-h-0 gap-1.5 rounded-full px-3 text-xs", activePosition.trigger, activePosition[align]].join(" ")}
           aria-label={!showLabel ? ariaLabel ?? (typeof label === "string" ? label : undefined) : undefined}
           aria-controls={isOpen ? panelId : undefined}
           aria-expanded={isOpen}
@@ -231,7 +241,7 @@ export function Popover({
           {...(isOpen ? { inert: true } : {})}
           initial={false}
           animate={isOpen ? hiddenTrigger : { opacity: 1, scale: 1, filter: "blur(0px)" }}
-          transition={reduceMotion ? { duration: 0.01 } : isOpen ? { duration: motionTokens.duration.fast } : { delay: 0.1, duration: motionTokens.duration.standard, ease: motionTokens.ease.enter }}
+          transition={reduceMotion ? { duration: 0 } : isOpen ? { duration: motionTokens.duration.fast } : { delay: motionTokens.duration.instant, duration: motionTokens.duration.standard, ease: motionTokens.ease.enter }}
           onClick={() => setOpen(true)}
         >
           {showIcon ? <span className={["grid shrink-0 place-items-center", tooltipTrigger ? "[&>svg]:size-[14px]" : "[&>svg]:size-[17px]"].join(" ")} aria-hidden="true">{icon}</span> : null}
@@ -247,7 +257,7 @@ export function Popover({
           className={["absolute z-10 inline-block w-max max-w-[min(26rem,calc(100vw-32px))]", activePosition.content, activePosition[align], contentClassName].filter(Boolean).join(" ")}
           initial={false}
           animate={isOpen ? { opacity: 1, scale: 1, filter: "blur(0px)" } : { opacity: 0, scale: reduceMotion ? 1 : 0.97, filter: reduceMotion ? "blur(0px)" : `blur(${motionTokens.blur.subtle}px)` }}
-          transition={reduceMotion ? { duration: 0.01 } : isOpen ? { delay: 0.1, duration: motionTokens.duration.standard, ease: motionTokens.ease.enter } : { duration: motionTokens.duration.fast }}
+          transition={reduceMotion ? { duration: 0 } : isOpen ? { delay: motionTokens.duration.instant, duration: motionTokens.duration.standard, ease: motionTokens.ease.enter } : { duration: motionTokens.duration.fast }}
         >
           {children}
         </motion.div>

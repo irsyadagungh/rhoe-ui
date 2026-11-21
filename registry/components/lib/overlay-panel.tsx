@@ -13,7 +13,8 @@ import {
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { motionTokens } from "./motion-tokens";
+import { useMotionSnapshot } from "./motion-tokens";
+import { acquireScrollLock } from "./scroll-lock";
 import "../foundation.css";
 
 export type OverlayPanelPlacement = "left" | "right" | "bottom";
@@ -74,7 +75,8 @@ export function OverlayPanel({
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const dragY = useMotionValue(0);
   const dragStateRef = useRef<{
     pointerId: number;
@@ -99,8 +101,12 @@ export function OverlayPanel({
       close();
       return;
     }
-    animate(dragY, 0, { type: "spring", stiffness: 420, damping: 38 });
-  }, [close, dragY]);
+    if (reduceMotion) {
+      dragY.set(0);
+      return;
+    }
+    animate(dragY, 0, motionTokens.spring.settle);
+  }, [close, dragY, motionTokens.spring.settle, reduceMotion]);
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!canDragToDismiss) return;
@@ -144,12 +150,11 @@ export function OverlayPanel({
     if (!expanded) return;
     dragY.set(0);
     if (!restoreFocusRef.current && document.activeElement instanceof HTMLElement) restoreFocusRef.current = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = acquireScrollLock();
     const frame = requestAnimationFrame(() => panelRef.current?.focus({ preventScroll: true }));
     return () => {
       cancelAnimationFrame(frame);
-      document.body.style.overflow = previousOverflow;
+      releaseScrollLock();
     };
   }, [dragY, expanded]);
 
@@ -201,11 +206,11 @@ export function OverlayPanel({
                 key="backdrop"
                 type="button"
                 aria-label={`Close ${placement === "bottom" ? "bottom sheet" : "app drawer"}`}
-                className="fixed inset-0 z-[240] cursor-default bg-black/45 backdrop-blur-[2px]"
+                className="fixed inset-0 z-[240] cursor-default bg-[var(--backdrop)] backdrop-blur-[2px]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: reduceMotion ? 0.1 : motionTokens.duration.standard, ease: motionTokens.ease.enter }}
+                transition={{ duration: reduceMotion ? 0 : motionTokens.duration.standard, ease: motionTokens.ease.enter }}
                 onClick={blocking ? undefined : close}
                 tabIndex={-1}
               />
@@ -222,11 +227,17 @@ export function OverlayPanel({
                   ? { width: panelSize ?? "min(28rem, calc(100vw - 16px))" }
                   : { height: panelSize, width: "100%" }}
                 initial={{ opacity: reduceMotion ? 0 : 1, ...(reduceMotion ? { x: 0, y: 0 } : closedPosition(placement)) }}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                exit={{ opacity: reduceMotion ? 0 : 1, ...(reduceMotion ? { x: 0, y: 0 } : closedPosition(placement)) }}
-                transition={reduceMotion
-                  ? { duration: 0.1 }
-                  : { duration: 0.48, ease: [0.32, 0.72, 0, 1] }}
+                animate={{
+                  opacity: 1,
+                  x: 0,
+                  y: 0,
+                  transition: reduceMotion ? { duration: 0 } : motionTokens.spring.morph,
+                }}
+                exit={{
+                  opacity: reduceMotion ? 0 : 1,
+                  ...(reduceMotion ? { x: 0, y: 0 } : closedPosition(placement)),
+                  transition: reduceMotion ? { duration: 0 } : motionTokens.spring.smooth,
+                }}
               >
                 <motion.div
                   ref={panelRef}
@@ -237,47 +248,59 @@ export function OverlayPanel({
                   aria-describedby={description ? descriptionId : undefined}
                   tabIndex={-1}
                   className={[
-                    "box-border flex h-full w-full flex-col overflow-hidden bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-floating)] outline-none",
-                    placement === "left" && "rounded-r-[28px]",
-                    placement === "right" && "rounded-l-[28px]",
-                    placement === "bottom" && "rounded-t-[28px]",
+                    "relative box-border flex h-full w-full flex-col bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-floating)] outline-none",
+                    placement === "left" && "rounded-r-[var(--radius-overlay)]",
+                    placement === "right" && "rounded-l-[var(--radius-overlay)]",
+                    placement === "bottom" && "rounded-t-[var(--radius-overlay)]",
                     className,
                   ].filter(Boolean).join(" ")}
                   style={canDragToDismiss ? { y: dragY } : undefined}
                 >
-                  {placement === "bottom" && dragToDismiss ? (
-                    <div
-                      className="grid h-9 shrink-0 touch-none cursor-grab place-items-center active:cursor-grabbing"
-                      aria-hidden="true"
-                      onPointerDown={startDrag}
-                      onPointerMove={updateDrag}
-                      onPointerUp={endDrag}
-                      onPointerCancel={endDrag}
-                    >
-                      <span className="h-1 w-10 rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_38%,transparent)]" />
-                    </div>
-                  ) : null}
-                  <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5 sm:p-6">
-                    {title || description || showCloseButton ? (
-                      <header className="mb-5 flex shrink-0 items-start justify-between gap-4">
-                        <div className="min-w-0 flex-1">
-                          {title ? <h2 id={titleId} className="text-lg font-bold leading-6">{title}</h2> : null}
-                          {description ? <p id={descriptionId} className="mt-1.5 text-sm leading-5 text-[var(--text-secondary)]">{description}</p> : null}
-                        </div>
-                        {showCloseButton ? (
-                          <button
-                            type="button"
-                            aria-label="Close"
-                            onClick={close}
-                            className="-mr-1 -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)]"
-                          >
-                            <X className="size-4" aria-hidden="true" />
-                          </button>
-                        ) : null}
-                      </header>
+                  {/* Edge bleed seals the anchored viewport edge during spring overshoot and drag rebound. */}
+                  <span
+                    aria-hidden="true"
+                    className={[
+                      "pointer-events-none absolute bg-inherit",
+                      placement === "left" && "inset-y-0 right-[calc(100%-1px)] w-36",
+                      placement === "right" && "inset-y-0 left-[calc(100%-1px)] w-36",
+                      placement === "bottom" && "inset-x-0 top-[calc(100%-1px)] h-36",
+                    ].filter(Boolean).join(" ")}
+                  />
+                  <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
+                    {placement === "bottom" && dragToDismiss ? (
+                      <div
+                        className="grid h-9 shrink-0 touch-none cursor-grab place-items-center active:cursor-grabbing"
+                        aria-hidden="true"
+                        onPointerDown={startDrag}
+                        onPointerMove={updateDrag}
+                        onPointerUp={endDrag}
+                        onPointerCancel={endDrag}
+                      >
+                        <span className="h-1 w-10 rounded-full bg-[color-mix(in_srgb,var(--text-secondary)_38%,transparent)]" />
+                      </div>
                     ) : null}
-                    <div className="min-h-0 flex-1">
-                      {typeof children === "function" ? children({ close }) : children}
+                    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5 sm:p-6">
+                      {title || description || showCloseButton ? (
+                        <header className="mb-5 flex shrink-0 items-start justify-between gap-4">
+                          <div className="min-w-0 flex-1">
+                            {title ? <h2 id={titleId} className="text-lg [font-weight:var(--font-weight-bold)] leading-6">{title}</h2> : null}
+                            {description ? <p id={descriptionId} className="mt-1.5 text-sm leading-5 text-[var(--text-secondary)]">{description}</p> : null}
+                          </div>
+                          {showCloseButton ? (
+                            <button
+                              type="button"
+                              aria-label="Close"
+                              onClick={close}
+                              className="-mr-1 -mt-1 grid size-9 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] motion-reduce:duration-[0.01ms]"
+                            >
+                              <X className="size-4" aria-hidden="true" />
+                            </button>
+                          ) : null}
+                        </header>
+                      ) : null}
+                      <div className="min-h-0 flex-1">
+                        {typeof children === "function" ? children({ close }) : children}
+                      </div>
                     </div>
                   </div>
                 </motion.div>

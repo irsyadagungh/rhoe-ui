@@ -11,7 +11,7 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createPortal } from "react-dom";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type TooltipVariant = "filled" | "bordered";
@@ -73,7 +73,8 @@ export const Tooltip = forwardRef<HTMLButtonElement, TooltipProps>(function Tool
   ...props
 }, ref) {
   const tooltipId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const anchorRef = useRef<HTMLSpanElement>(null);
   const [anchor, setAnchor] = useState<{ left: number; top: number; right: number; bottom: number } | null>(null);
@@ -100,6 +101,49 @@ export const Tooltip = forwardRef<HTMLButtonElement, TooltipProps>(function Tool
     onOpenChange?.(nextOpen);
   };
 
+  const directionalOffset = side === "top"
+    ? { y: 3, x: 0 }
+    : side === "bottom"
+      ? { y: -3, x: 0 }
+      : side === "left"
+        ? { x: 3, y: 0 }
+        : { x: -3, y: 0 };
+
+  const tooltipBubble = (
+    <motion.span
+      id={tooltipId}
+      role="tooltip"
+      className="block w-max max-w-64 rounded-[var(--radius-compact)] bg-[var(--text)] px-2.5 py-1.5 text-xs leading-[1.35] [font-weight:var(--font-weight-medium)] text-[var(--surface)] shadow-[var(--shadow-floating)]"
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92, ...directionalOffset }}
+      animate={{
+        opacity: 1,
+        scale: 1,
+        x: 0,
+        y: 0,
+        transition: reduceMotion
+          ? { duration: 0 }
+          : {
+              scale: motionTokens.spring.snappy,
+              x: motionTokens.spring.snappy,
+              y: motionTokens.spring.snappy,
+              opacity: { duration: motionTokens.duration.fast, ease: motionTokens.ease.enter },
+            },
+      }}
+      exit={reduceMotion
+        ? { opacity: 0, transition: { duration: 0 } }
+        : {
+            opacity: 0,
+            scale: 0.96,
+            transition: {
+              scale: motionTokens.spring.smooth,
+              opacity: { duration: motionTokens.duration.fast, ease: motionTokens.ease.standard },
+            },
+          }}
+    >
+      {content}
+    </motion.span>
+  );
+
   return (
     <span ref={anchorRef} className="relative inline-flex" onPointerLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) setOpen(false); }}>
       <button
@@ -109,7 +153,7 @@ export const Tooltip = forwardRef<HTMLButtonElement, TooltipProps>(function Tool
         type={props.type ?? "button"}
         disabled={disabled}
         className={[
-          "inline-grid shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-standard)] [webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-[0.48] active:not-disabled:translate-y-px",
+          "inline-grid shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] [webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-[0.48] active:not-disabled:translate-y-px",
           triggerSizeClass[size],
           triggerAppearanceClass[variant],
           className,
@@ -143,26 +187,14 @@ export const Tooltip = forwardRef<HTMLButtonElement, TooltipProps>(function Tool
         <AnimatePresence>
           {isOpen && <span className="pointer-events-none fixed z-[260]" style={{ left: side === "left" ? anchor.left : side === "right" ? anchor.right : (anchor.left + anchor.right) / 2, top: side === "top" ? anchor.top : side === "bottom" ? anchor.bottom : (anchor.top + anchor.bottom) / 2 }}>
             <span className={["absolute", panelPositionClass[side]].join(" ")}>
-              <motion.span id={tooltipId} role="tooltip" className="block w-max max-w-64 rounded-[10px] bg-[var(--text)] px-2.5 py-1.5 text-xs leading-[1.35] font-[560] text-[var(--surface)] shadow-[var(--shadow-floating)]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={reduceMotion ? { duration: 0 } : { duration: motionTokens.duration.fast }}>
-                {content}
-              </motion.span>
+              {tooltipBubble}
             </span>
           </span>}
         </AnimatePresence>, document.body,
       ) : !portal && <AnimatePresence>
         {isOpen ? (
           <span className={["absolute z-50", panelPositionClass[side]].join(" ")}>
-            <motion.span
-              className="block w-max max-w-64 rounded-[10px] bg-[var(--text)] px-2.5 py-1.5 text-xs leading-[1.35] font-[560] text-[var(--surface)] shadow-[var(--shadow-floating)]"
-              id={tooltipId}
-              role="tooltip"
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: side === "top" ? 3 : side === "bottom" ? -3 : 0, x: side === "left" ? 3 : side === "right" ? -3 : 0 }}
-              animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-              transition={reduceMotion ? { duration: 0.01 } : motionTokens.spring.smooth}
-            >
-              {content}
-            </motion.span>
+            {tooltipBubble}
           </span>
         ) : null}
       </AnimatePresence>}

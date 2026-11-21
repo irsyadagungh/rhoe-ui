@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export interface IconMorphPaths {
@@ -66,7 +66,8 @@ export function IconMorph({
   className,
   style,
 }: IconMorphProps) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const canMorph = pathsCanMorph(paths);
   const rootStyle = {
     ...style,

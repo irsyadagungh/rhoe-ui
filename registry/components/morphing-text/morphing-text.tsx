@@ -8,7 +8,7 @@ import {
   useReducedMotion,
   type HTMLMotionProps,
 } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 type SpanProps = Omit<HTMLMotionProps<"span">, "children">;
@@ -66,7 +66,12 @@ export function MorphingText({
   const [change, setChange] = useState({ previous: value, current: value });
   const measureRef = useRef<HTMLSpanElement>(null);
   const firstMeasurement = useRef(true);
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
+  const motionTokensRef = useRef(motionTokens);
+  useLayoutEffect(() => {
+    motionTokensRef.current = motionTokens;
+  }, [motionTokens]);
   const width = useMotionValue(0);
 
   if (change.current !== value) {
@@ -92,7 +97,7 @@ export function MorphingText({
         return;
       }
 
-      const controls = animate(width, nextWidth, motionTokens.spring.smooth);
+      const controls = animate(width, nextWidth, motionTokensRef.current.spring.smooth);
       stopAnimation = () => controls.stop();
     };
 

@@ -1,31 +1,49 @@
-/* Import after foundation.css. Maps common Tailwind and shadcn semantic tokens. */
-:root {
-  --rhoe-canvas: var(--background, #eef1ed);
-  --rhoe-surface: var(--card, var(--background, #fcfdfb));
-  --rhoe-surface-muted: var(--muted, var(--card, #e2e6e1));
-  --rhoe-text: var(--foreground, #191b19);
-  --rhoe-text-secondary: var(--muted-foreground, #59605b);
-  --rhoe-border: var(--border, #d9ddd9);
-  --rhoe-primary: var(--primary, #252725);
-  --rhoe-primary-hover: var(--accent, var(--primary, #343734));
-  --rhoe-primary-foreground: var(--primary-foreground, #f8faf8);
-  --rhoe-success: var(--status-success, #18794e);
-  --rhoe-success-foreground: var(--status-success-foreground, #ffffff);
-  --rhoe-success-surface: var(--status-success-surface, #e7f6ec);
-  --rhoe-success-surface-foreground: var(--status-success-surface-foreground, #17653f);
-  --rhoe-warning: var(--status-warning, #946200);
-  --rhoe-warning-foreground: var(--status-warning-foreground, #ffffff);
-  --rhoe-warning-surface: var(--status-warning-surface, #fff3d6);
-  --rhoe-warning-surface-foreground: var(--status-warning-surface-foreground, #6b4600);
-  --rhoe-danger: var(--status-danger, var(--destructive, #b42318));
-  --rhoe-danger-foreground: var(--status-danger-foreground, var(--destructive-foreground, #ffffff));
-  --rhoe-danger-surface: var(--status-danger-surface, #fce8e6);
-  --rhoe-danger-surface-foreground: var(--status-danger-surface-foreground, #8f1d14);
-  --rhoe-focus: var(--ring, var(--primary, #3f6652));
-}
+/* Import after foundation.css. Maps common Tailwind and shadcn semantic color tokens. */
+@layer base {
+  :where(:root, html[data-theme="dark"], .dark) {
+    --rhoe-canvas: var(--background, var(--color-background, var(--_canvas)));
+    --rhoe-surface: var(--card, var(--color-card, var(--background, var(--color-background, var(--_surface)))));
+    --rhoe-surface-muted: var(--muted, var(--color-muted, var(--card, var(--color-card, var(--_surface-muted)))));
+    --rhoe-text: var(--foreground, var(--color-foreground, var(--_text)));
+    --rhoe-text-secondary: var(--muted-foreground, var(--color-muted-foreground, var(--_text-secondary)));
+    --rhoe-border: var(--color-border, var(--input, var(--color-input)));
+    --rhoe-primary: var(--color-primary);
+    --rhoe-primary-hover: color-mix(in srgb, var(--primary) 88%, var(--surface));
+    --rhoe-primary-foreground: var(--color-primary-foreground);
+    --rhoe-success: var(--status-success, #18794e);
+    --rhoe-success-foreground: var(--status-success-foreground, #ffffff);
+    --rhoe-success-surface: var(--status-success-surface, #e7f6ec);
+    --rhoe-success-surface-foreground: var(--status-success-surface-foreground, #17653f);
+    --rhoe-warning: var(--status-warning, #946200);
+    --rhoe-warning-foreground: var(--status-warning-foreground, #ffffff);
+    --rhoe-warning-surface: var(--status-warning-surface, #fff3d6);
+    --rhoe-warning-surface-foreground: var(--status-warning-surface-foreground, #6b4600);
+    --rhoe-danger: var(--status-danger, var(--destructive, var(--color-destructive, #b42318)));
+    --rhoe-danger-foreground: var(--status-danger-foreground, var(--destructive-foreground, var(--color-destructive-foreground, #ffffff)));
+    --rhoe-danger-surface: var(--status-danger-surface, color-mix(in srgb, var(--danger) 12%, var(--surface)));
+    --rhoe-danger-surface-foreground: var(--status-danger-surface-foreground, color-mix(in srgb, var(--danger) 82%, var(--text)));
+    --rhoe-focus: var(--ring, var(--color-ring, var(--primary, var(--_accent-focus))));
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  @media (prefers-color-scheme: dark) {
+    :where(:root:not([data-theme]):not(.light)) {
+      --rhoe-success: var(--status-success, #62c98f);
+      --rhoe-success-foreground: var(--status-success-foreground, #092416);
+      --rhoe-success-surface: var(--status-success-surface, #173526);
+      --rhoe-success-surface-foreground: var(--status-success-surface-foreground, #8ee0ae);
+      --rhoe-warning: var(--status-warning, #e9ad45);
+      --rhoe-warning-foreground: var(--status-warning-foreground, #291900);
+      --rhoe-warning-surface: var(--status-warning-surface, #3b2b12);
+      --rhoe-warning-surface-foreground: var(--status-warning-surface-foreground, #f2c66f);
+      --rhoe-danger: var(--status-danger, var(--destructive, var(--color-destructive, #ff716b)));
+      --rhoe-danger-foreground: var(--status-danger-foreground, var(--destructive-foreground, var(--color-destructive-foreground, #260503)));
+      --rhoe-danger-surface: var(--status-danger-surface, color-mix(in srgb, var(--danger) 18%, var(--surface)));
+      --rhoe-danger-surface-foreground: var(--status-danger-surface-foreground, color-mix(in srgb, var(--danger) 76%, var(--text)));
+      --rhoe-focus: var(--ring, var(--color-ring, var(--primary, var(--_accent-focus))));
+    }
+  }
+
+  :where(html[data-theme="dark"], .dark) {
     --rhoe-success: var(--status-success, #62c98f);
     --rhoe-success-foreground: var(--status-success-foreground, #092416);
     --rhoe-success-surface: var(--status-success-surface, #173526);
@@ -34,27 +52,10 @@
     --rhoe-warning-foreground: var(--status-warning-foreground, #291900);
     --rhoe-warning-surface: var(--status-warning-surface, #3b2b12);
     --rhoe-warning-surface-foreground: var(--status-warning-surface-foreground, #f2c66f);
-    --rhoe-danger: var(--status-danger, var(--destructive, #ff716b));
-    --rhoe-danger-foreground: var(--status-danger-foreground, var(--destructive-foreground, #260503));
-    --rhoe-danger-surface: var(--status-danger-surface, #3d1d1c);
-    --rhoe-danger-surface-foreground: var(--status-danger-surface-foreground, #ffaaa5);
-    --rhoe-focus: var(--ring, var(--primary, #93b7a2));
+    --rhoe-danger: var(--status-danger, var(--destructive, var(--color-destructive, #ff716b)));
+    --rhoe-danger-foreground: var(--status-danger-foreground, var(--destructive-foreground, var(--color-destructive-foreground, #260503)));
+    --rhoe-danger-surface: var(--status-danger-surface, color-mix(in srgb, var(--danger) 18%, var(--surface)));
+    --rhoe-danger-surface-foreground: var(--status-danger-surface-foreground, color-mix(in srgb, var(--danger) 76%, var(--text)));
+    --rhoe-focus: var(--ring, var(--color-ring, var(--primary, var(--_accent-focus))));
   }
-}
-
-html[data-theme="dark"],
-.dark {
-  --rhoe-success: var(--status-success, #62c98f);
-  --rhoe-success-foreground: var(--status-success-foreground, #092416);
-  --rhoe-success-surface: var(--status-success-surface, #173526);
-  --rhoe-success-surface-foreground: var(--status-success-surface-foreground, #8ee0ae);
-  --rhoe-warning: var(--status-warning, #e9ad45);
-  --rhoe-warning-foreground: var(--status-warning-foreground, #291900);
-  --rhoe-warning-surface: var(--status-warning-surface, #3b2b12);
-  --rhoe-warning-surface-foreground: var(--status-warning-surface-foreground, #f2c66f);
-  --rhoe-danger: var(--status-danger, var(--destructive, #ff716b));
-  --rhoe-danger-foreground: var(--status-danger-foreground, var(--destructive-foreground, #260503));
-  --rhoe-danger-surface: var(--status-danger-surface, #3d1d1c);
-  --rhoe-danger-surface-foreground: var(--status-danger-surface-foreground, #ffaaa5);
-  --rhoe-focus: var(--ring, var(--primary, #93b7a2));
 }

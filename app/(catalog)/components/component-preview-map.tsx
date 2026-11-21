@@ -11,6 +11,9 @@ import { AppDrawerSandbox } from "./previews/app-drawer";
 import { BottomSheetSandbox } from "./previews/bottom-sheet";
 import { DatePickerSandbox } from "./previews/date-picker";
 import { DateRangePickerSandbox } from "./previews/date-range-picker";
+import { TimePickerSandbox } from "./previews/time-picker";
+import { TimeRangePickerSandbox } from "./previews/time-range-picker";
+import { WheelClockSandbox } from "./previews/wheel-clock";
 import { CheckboxSandbox } from "./previews/checkbox";
 import { CurrencyInputExample } from "./previews/currency-input";
 import { CurvedCarouselExample } from "./previews/curved-carousel";
@@ -39,6 +42,19 @@ import { TextAnimationExample } from "./previews/text-animation";
 import { ToastSandbox } from "./previews/toast";
 import { TooltipExample } from "./previews/tooltip";
 import { VerificationCodeExample } from "./previews/verification-code";
+import { SegmentedControlSandbox } from "./previews/segmented-control";
+import { TagInputSandbox } from "./previews/tag-input";
+import { SliderSandbox } from "./previews/slider";
+import { AccordionSandbox } from "./previews/accordion";
+import { SkeletonSandbox } from "./previews/skeleton";
+import { EmptyStateSandbox } from "./previews/empty-state";
+import { AlertSandbox } from "./previews/alert";
+import { ProgressSandbox } from "./previews/progress";
+import { BreadcrumbSandbox } from "./previews/breadcrumb";
+import { PaginationSandbox } from "./previews/pagination";
+import { StepperSandbox } from "./previews/stepper";
+import { CommandPaletteSandbox } from "./previews/command-palette";
+import { AvatarGroupSandbox } from "./previews/avatar-group";
 import { TodoCalendarSandbox } from "../blocks/previews/todo-calendar";
 import { AuthFormExample } from "../blocks/previews/auth-form";
 import { RealtimeLineChartExample } from "../blocks/previews/realtime-line-chart";
@@ -112,6 +128,9 @@ export function getComponentPreview(name: string): PreviewDefinition {
     case "bottom-sheet": return { sandbox: <BottomSheetSandbox />, showReplay: false };
     case "date-picker": return { sandbox: <DatePickerSandbox />, showReplay: false };
     case "date-range-picker": return { sandbox: <DateRangePickerSandbox />, showReplay: false };
+    case "wheel-clock": return { sandbox: <WheelClockSandbox />, showReplay: false };
+    case "time-picker": return { sandbox: <TimePickerSandbox />, showReplay: false };
+    case "time-range-picker": return { sandbox: <TimeRangePickerSandbox />, showReplay: false };
     case "line-chart": return { preview: <LineChartExample />, showReplay: false };
     case "bar-chart": return { showReplay: false, variants: [
       { value: "vertical", label: "Vertical", preview: <BarChartExample orientation="vertical" /> },
@@ -191,6 +210,19 @@ export function getComponentPreview(name: string): PreviewDefinition {
       { value: "without-tabs-bordered", label: "Without tabs · Bordered", preview: <PricingCardExample tabMode="without-tabs" variant="bordered" /> },
       { value: "without-tabs-filled", label: "Without tabs · Filled", preview: <PricingCardExample tabMode="without-tabs" variant="filled" /> },
     ] };
+    case "segmented-control": return { sandbox: <SegmentedControlSandbox />, showReplay: false };
+    case "tag-input": return { sandbox: <TagInputSandbox />, showReplay: false };
+    case "slider": return { sandbox: <SliderSandbox />, showReplay: false };
+    case "accordion": return { sandbox: <AccordionSandbox />, showReplay: false };
+    case "skeleton": return { sandbox: <SkeletonSandbox />, showReplay: false };
+    case "empty-state": return { sandbox: <EmptyStateSandbox />, showReplay: false };
+    case "alert": return { sandbox: <AlertSandbox />, showReplay: false };
+    case "progress": return { sandbox: <ProgressSandbox />, showReplay: false };
+    case "breadcrumb": return { sandbox: <BreadcrumbSandbox />, showReplay: false };
+    case "pagination": return { sandbox: <PaginationSandbox />, showReplay: false };
+    case "stepper": return { sandbox: <StepperSandbox />, showReplay: false };
+    case "command-palette": return { sandbox: <CommandPaletteSandbox />, showReplay: false };
+    case "avatar-group": return { sandbox: <AvatarGroupSandbox />, showReplay: false };
     default: return {};
   }
 }

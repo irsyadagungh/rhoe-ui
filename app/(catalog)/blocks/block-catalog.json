@@ -34,9 +34,9 @@
             "Use the Calendar primitive when the interface only needs date selection."
           ],
           "behavior": [
-            "The collapsed state shows the selected week and task markers for all seven days.",
+            "The collapsed state shows the selected week and task markers for all seven days, and can be swiped or stepped horizontally one full week at a time.",
             "Opening the calendar keeps the active week alive while surrounding weeks expand around it; a second-week strip therefore moves into the second calendar row.",
-            "Agenda items appear between the selected-date header and the week or month surface.",
+            "Agenda items appear below the calendar so its height and position stay steady.",
             "Date, hover, and selection indicators use the shared motion tokens and respect reduced-motion preferences."
           ],
           "accessibility": [

@@ -15,7 +15,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export interface SidebarNavigationItem {
@@ -61,7 +61,7 @@ interface VisibleItem {
 
 const rowHeight = 35;
 const still = { duration: 0 } as const;
-const parentButtonClass = "relative my-px flex h-[33px] w-full min-w-0 items-center justify-between border-0 bg-transparent px-[7px] text-left leading-[1.35] font-[560] text-[var(--text)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2";
+const parentButtonClass = "relative my-px flex h-[33px] w-full min-w-0 items-center justify-between border-0 bg-transparent px-[7px] text-left leading-[1.35] [font-weight:var(--font-weight-medium)] text-[var(--text)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2";
 const pathOnly = (href: string) => href.split("#")[0];
 const itemId = (item: SidebarNavigationItem, parent = "") =>
   `${parent}/${item.href ?? item.label}`;
@@ -121,7 +121,12 @@ export function SidebarNavigation({
   renderLink,
 }: SidebarNavigationProps) {
   const LinkComponent = renderLink ?? "a";
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
+  const motionTokensRef = useRef(motionTokens);
+  useLayoutEffect(() => {
+    motionTokensRef.current = motionTokens;
+  }, [motionTokens]);
   const navigationRef = useRef<HTMLElement>(null);
   const selectedReady = useRef(false);
   const hoverVisible = useRef(false);
@@ -206,12 +211,12 @@ export function SidebarNavigation({
       animate(hoverHeight, target.height, transition);
     }
     hoverVisible.current = true;
-    animate(hoverOpacity, 1, { duration: reduceMotion ? 0 : 0.08 });
+    animate(hoverOpacity, 1, { duration: reduceMotion ? 0 : motionTokens.duration.instant });
   };
 
   const hideHover = () => {
     hoverVisible.current = false;
-    animate(hoverOpacity, 0, { duration: reduceMotion ? 0 : 0.08 });
+    animate(hoverOpacity, 0, { duration: reduceMotion ? 0 : motionTokens.duration.instant });
   };
 
   useLayoutEffect(() => {
@@ -254,7 +259,7 @@ export function SidebarNavigation({
 
     const target = measure(selected);
     if (!target) return;
-    const transition = reduceMotion ? still : motionTokens.spring.morph;
+    const transition = reduceMotion ? still : motionTokensRef.current.spring.morph;
 
     if (!selectedReady.current || reduceMotion) {
       selectedX.jump(target.x);
@@ -279,7 +284,7 @@ export function SidebarNavigation({
       onPointerLeave={hideHover}
     >
       <motion.span
-        className="pointer-events-none absolute top-0 left-0 z-0 rounded-[7px] bg-[color-mix(in_srgb,var(--surface-muted)_72%,transparent)]"
+        className="pointer-events-none absolute top-0 left-0 z-0 rounded-[var(--radius-subtle)] bg-[color-mix(in_srgb,var(--surface-muted)_72%,transparent)]"
         style={{
           x: hoverX,
           y: hoverY,
@@ -290,7 +295,7 @@ export function SidebarNavigation({
         aria-hidden="true"
       />
       <motion.span
-        className="pointer-events-none absolute top-0 left-0 z-0 rounded-[7px] bg-[color-mix(in_srgb,var(--text)_7%,var(--surface-muted))]"
+        className="pointer-events-none absolute top-0 left-0 z-0 rounded-[var(--radius-subtle)] bg-[color-mix(in_srgb,var(--focus)_14%,var(--surface-muted))] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--focus)_26%,transparent)]"
         style={{
           x: selectedX,
           y: selectedY,
@@ -310,7 +315,7 @@ export function SidebarNavigation({
           return (
             <section className="relative z-[1] min-w-0" key={group.label}>
               <button
-                className={`${parentButtonClass} text-[11px] tracking-[0.055em] uppercase`}
+                className={`${parentButtonClass} [font-size:calc(0.6875rem*var(--font-scale))] tracking-[0.055em] uppercase`}
                 type="button"
                 aria-expanded={groupOpen}
                 aria-controls={panelId}
@@ -319,7 +324,7 @@ export function SidebarNavigation({
                 <span className="relative z-[1] min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{group.label}</span>
                 <span className="relative z-[1] inline-flex min-w-0 items-center gap-[7px]">
                   {group.count !== undefined ? (
-                    <span className="text-[11px] leading-none font-[560] tabular-nums text-[var(--text-secondary)]">{group.count}</span>
+                    <span className="[font-size:calc(0.6875rem*var(--font-scale))] leading-none [font-weight:var(--font-weight-medium)] tabular-nums text-[var(--text-secondary)]">{group.count}</span>
                   ) : null}
                   <motion.span
                     className="grid h-4 w-[13px] shrink-0 basis-[13px] place-items-center text-[var(--text-secondary)]"
@@ -405,7 +410,7 @@ export function SidebarNavigation({
                         ) : null}
                         {hasChildren ? (
                           <button
-                            className={`${parentButtonClass} text-[13px]`}
+                            className={`${parentButtonClass} [font-size:calc(0.8125rem*var(--font-scale))]`}
                             type="button"
                             aria-expanded={itemOpen}
                             onClick={() => toggleItem(id)}
@@ -413,7 +418,7 @@ export function SidebarNavigation({
                             <span className="relative z-[1] min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{item.label}</span>
                             <span className="relative z-[1] inline-flex min-w-0 items-center gap-[7px]">
                               {item.count !== undefined ? (
-                                <span className="text-[11px] leading-none font-[560] tabular-nums text-[var(--text-secondary)]">{item.count}</span>
+                                <span className="[font-size:calc(0.6875rem*var(--font-scale))] leading-none [font-weight:var(--font-weight-medium)] tabular-nums text-[var(--text-secondary)]">{item.count}</span>
                               ) : null}
                               <motion.span
                                 className="grid h-4 w-[13px] shrink-0 basis-[13px] place-items-center text-[var(--text-secondary)]"
@@ -430,7 +435,12 @@ export function SidebarNavigation({
                           </button>
                         ) : item.href ? (
                           <LinkComponent
-                            className={["relative my-px ml-5 flex h-[33px] min-w-0 items-center rounded-[7px] px-[9px] text-[13px] leading-[1.35] no-underline transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2", active ? "text-[var(--text)]" : "text-[var(--text-secondary)]"].join(" ")}
+                            className={[
+                              "relative my-px ml-5 flex h-[33px] min-w-0 items-center rounded-[var(--radius-subtle)] px-[9px] [font-size:calc(0.8125rem*var(--font-scale))] leading-[1.35] no-underline transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2",
+                              active
+                                ? "[font-weight:var(--font-weight-medium)] text-[color-mix(in_srgb,var(--focus)_78%,var(--text))]"
+                                : "text-[var(--text-secondary)] hover:text-[var(--text)]",
+                            ].join(" ")}
                             href={item.href}
                             aria-current={active ? "page" : undefined}
                             onClick={() => onActiveHrefChange?.(item.href!)}

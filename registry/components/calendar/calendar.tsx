@@ -17,7 +17,7 @@ import {
   useIsPresent,
   useReducedMotion,
 } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import { MorphingText } from "../morphing-text/morphing-text";
 import "../foundation.css";
 
@@ -59,7 +59,6 @@ type Zoom =
 
 const FADE: Zoom = { kind: "fade" };
 const LEVEL: Record<CalendarView, number> = { days: 0, months: 1, years: 2 };
-const ZOOM_EASE = [0.32, 0.72, 0, 1] as const;
 const ZOOM_IN_FROM = 0.5;
 const ZOOM_OUT_TO = 1.8;
 
@@ -210,7 +209,8 @@ export function Calendar({
   const [zoom, setZoom] = useState<Zoom>(FADE);
   const [height, setHeight] = useState<number | undefined>(undefined);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const calendarId = useId();
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const [dayHoverVisible, setDayHoverVisible] = useState(false);
@@ -371,8 +371,8 @@ export function Calendar({
   // Wrapper padding is 4px on each side (see className below), so add 8px to the measured page.
   const handleHeight = useCallback((measured: number) => setHeight(measured + 8), []);
 
-  const zoomTransition = reduceMotion ? { duration: 0 } : { duration: 0.6, ease: ZOOM_EASE };
-  const heightTransition = reduceMotion ? { duration: 0 } : { duration: 0.55, ease: ZOOM_EASE };
+  const zoomTransition = reduceMotion ? { duration: 0 } : { duration: motionTokens.duration.reveal, ease: motionTokens.ease.overlay };
+  const heightTransition = reduceMotion ? { duration: 0 } : { duration: motionTokens.duration.reveal, ease: motionTokens.ease.overlay };
 
   /** Pose of a page that is "zoomed away": either shrunk into a mini calendar or blown up around it. */
   const zoomedPose = (z: Zoom, role: "enter" | "exit") => {
@@ -383,6 +383,8 @@ export function Calendar({
       const growing = (z.dir === 1) === (role === "exit");
       return { opacity: 0, scale: growing ? ZOOM_OUT_TO : ZOOM_IN_FROM, transformOrigin: z.origin };
     }
+
+    if (z.width <= 0 || z.rect.w <= 0) return { opacity: 0 };
 
     // Shared element zoom. "small" pose: the whole days page shrunk into the mini calendar's rect.
     // "big" pose: the whole months page enlarged so the mini calendar fills the days page.
@@ -409,7 +411,7 @@ export function Calendar({
             x: zoomTransition,
             y: zoomTransition,
             scale: zoomTransition,
-            opacity: { duration: 0.35, delay: 0.1, ease: "easeOut" as const },
+            opacity: { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: motionTokens.ease.standard },
           },
     },
     exit: (z: Zoom) => ({
@@ -420,7 +422,7 @@ export function Calendar({
             x: zoomTransition,
             y: zoomTransition,
             scale: zoomTransition,
-            opacity: { duration: 0.3, delay: 0.04, ease: "easeIn" as const },
+            opacity: { duration: motionTokens.duration.standard, delay: motionTokens.stagger.item, ease: motionTokens.ease.enter },
             transformOrigin: { duration: 0 },
           },
     }),
@@ -454,7 +456,7 @@ export function Calendar({
 
     return (
       <div
-        className="rounded-2xl"
+        className="rounded-[var(--radius-panel)]"
         role="grid"
         aria-label={`${monthFormatter.format(month)} ${month.getFullYear()}`}
       >
@@ -462,7 +464,7 @@ export function Calendar({
           {weekdays.map((weekday) => (
             <span
               key={weekday}
-              className="grid h-8 place-items-center text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]"
+              className="grid h-8 place-items-center text-[0.68rem] [font-weight:var(--font-weight-semibold)] uppercase tracking-[0.08em] text-[var(--text-secondary)]"
               role="columnheader"
               aria-label={weekday}
             >
@@ -532,7 +534,7 @@ export function Calendar({
                   setDayHoverVisible(true);
                 }}
                 className={cx(
-                  "relative z-[1] grid aspect-square min-h-9 place-items-center rounded-full text-sm font-medium outline-none transition-colors duration-[var(--duration-fast)]",
+                  "relative z-[1] grid aspect-square min-h-9 place-items-center rounded-full text-sm [font-weight:var(--font-weight-medium)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
                   "focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]",
                   outside && "text-[color-mix(in_srgb,var(--text-secondary)_48%,transparent)]",
                   selected && "text-[var(--primary-foreground)]",
@@ -556,7 +558,7 @@ export function Calendar({
                   <motion.span
                     layoutId={selectionMode === "single" ? `${calendarId}-selected-day` : undefined}
                     className="pointer-events-none absolute inset-0 rounded-full bg-[var(--primary)]"
-                    transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}
+                    transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}
                     aria-hidden="true"
                   />
                 ) : null}
@@ -589,7 +591,7 @@ export function Calendar({
                   setView("days");
                 }}
                 className={cx(
-                  "min-h-12 rounded-xl px-2 text-sm font-medium outline-none transition-colors hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]",
+                  "min-h-12 rounded-[var(--radius-item)] px-2 text-sm [font-weight:var(--font-weight-medium)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]",
                   active && "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]",
                 )}
               >
@@ -639,15 +641,15 @@ export function Calendar({
                 setView("days");
               }}
               className={cx(
-                "block rounded-2xl p-3 text-left outline-none transition-colors hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]",
+                "block rounded-[var(--radius-panel)] p-3 text-left outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]",
                 active && "bg-[var(--surface-muted)]",
               )}
             >
-              <span className={cx("mb-2 block text-sm font-semibold", active && "text-[var(--focus)]")}>{label}</span>
+              <span className={cx("mb-2 block text-sm [font-weight:var(--font-weight-semibold)]", active && "text-[var(--focus)]")}>{label}</span>
               <span data-mini-grid className="block" aria-hidden="true">
                 <span className="grid grid-cols-7 items-center" style={{ aspectRatio: `${MINI_HEADER_RATIO} / 1` }}>
                   {weekdays.map((weekday) => (
-                    <span key={weekday} className="text-center text-[0.5rem] font-semibold leading-none text-[var(--text-secondary)]">
+                    <span key={weekday} className="text-center text-[0.5rem] [font-weight:var(--font-weight-semibold)] leading-none text-[var(--text-secondary)]">
                       {weekday.slice(0, 1)}
                     </span>
                   ))}
@@ -666,7 +668,7 @@ export function Calendar({
                       <span
                         key={dateKey(date)}
                         className={cx(
-                          "grid aspect-square place-items-center rounded-full text-[0.58rem] font-medium leading-none",
+                          "grid aspect-square place-items-center rounded-full text-[0.58rem] [font-weight:var(--font-weight-medium)] leading-none",
                           outside && "text-[color-mix(in_srgb,var(--text-secondary)_48%,transparent)]",
                           rangeMiddle && "bg-[color-mix(in_srgb,var(--focus)_16%,var(--surface-muted))]",
                           selected && "bg-[var(--primary)] text-[var(--primary-foreground)]",
@@ -701,7 +703,7 @@ export function Calendar({
               setView("months");
             }}
             className={cx(
-              "min-h-12 rounded-xl px-2 text-sm font-medium outline-none transition-colors hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]",
+              "min-h-12 rounded-[var(--radius-item)] px-2 text-sm [font-weight:var(--font-weight-medium)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]",
               active && "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]",
             )}
           >
@@ -728,14 +730,14 @@ export function Calendar({
       aria-label={ariaLabel}
       data-rhoe-calendar
       className={cx(
-        "w-full overflow-hidden rounded-[calc(var(--radius-surface)+6px)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-resting)]",
+        "w-full overflow-hidden rounded-[var(--radius-shell)] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-resting)]",
         variant === "compact" ? "max-w-[23rem] p-4" : "max-w-[64rem] p-5 sm:p-6",
         className,
       )}
     >
       {showSelectedDate && <header className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 border-b border-[var(--border)] pb-4">
         <div className="min-w-0 overflow-hidden">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+          <p className="mb-1 text-xs [font-weight:var(--font-weight-semibold)] uppercase tracking-[0.12em] text-[var(--text-secondary)]">
             {selectionMode === "range" ? "Selected range" : "Selected date"}
           </p>
           <MorphingText
@@ -747,7 +749,7 @@ export function Calendar({
                 : "Select a date range"
               : selectedFormatter.format(selectedDate)}
             className={cx(
-              "max-w-full font-semibold",
+              "max-w-full [font-weight:var(--font-weight-semibold)]",
               variant === "compact" ? "text-base sm:text-lg" : "text-lg sm:text-xl",
             )}
           />
@@ -755,7 +757,7 @@ export function Calendar({
         <button
           type="button"
           onClick={goToToday}
-          className="min-h-9 shrink-0 rounded-full px-3 text-sm font-semibold text-[var(--text-secondary)] outline-none transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+          className="min-h-9 shrink-0 rounded-full px-3 text-sm [font-weight:var(--font-weight-semibold)] text-[var(--text-secondary)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]"
         >
           Today
         </button>
@@ -767,7 +769,7 @@ export function Calendar({
             type="button"
             onClick={() => changeView("months")}
             aria-pressed={view === "months"}
-            className="truncate rounded-lg px-2 py-1 text-base font-semibold outline-none transition-colors hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+            className="truncate rounded-[var(--radius-compact)] px-2 py-1 text-base [font-weight:var(--font-weight-semibold)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]"
           >
             {monthFormatter.format(cursorMonth)}
           </button>
@@ -775,15 +777,15 @@ export function Calendar({
             type="button"
             onClick={() => changeView("years")}
             aria-pressed={view === "years"}
-            className="rounded-lg px-2 py-1 text-base font-semibold text-[var(--text-secondary)] outline-none transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+            className="rounded-[var(--radius-compact)] px-2 py-1 text-base [font-weight:var(--font-weight-semibold)] text-[var(--text-secondary)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]"
           >
             {view === "years" ? `${yearPageStart}–${yearPageStart + 11}` : cursorMonth.getFullYear()}
           </button>
-          {!showSelectedDate && <button type="button" onClick={goToToday} className="min-h-9 shrink-0 rounded-full px-2 text-sm font-semibold text-[var(--text-secondary)] outline-none transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]">Today</button>}
+          {!showSelectedDate && <button type="button" onClick={goToToday} className="min-h-9 shrink-0 rounded-full px-2 text-sm [font-weight:var(--font-weight-semibold)] text-[var(--text-secondary)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]">Today</button>}
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <button type="button" aria-label="Previous" onClick={() => navigate(-1)} className="grid size-9 place-items-center rounded-full text-[var(--text-secondary)] outline-none transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]"><ChevronLeft size={18} aria-hidden="true" /></button>
-          <button type="button" aria-label="Next" onClick={() => navigate(1)} className="grid size-9 place-items-center rounded-full text-[var(--text-secondary)] outline-none transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)]"><ChevronRight size={18} aria-hidden="true" /></button>
+          <button type="button" aria-label="Previous" onClick={() => navigate(-1)} className="grid size-9 place-items-center rounded-full text-[var(--text-secondary)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]"><ChevronLeft size={18} aria-hidden="true" /></button>
+          <button type="button" aria-label="Next" onClick={() => navigate(1)} className="grid size-9 place-items-center rounded-full text-[var(--text-secondary)] outline-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:ring-2 focus-visible:ring-[var(--focus)] motion-reduce:duration-[0.01ms]"><ChevronRight size={18} aria-hidden="true" /></button>
         </div>
       </div>
 

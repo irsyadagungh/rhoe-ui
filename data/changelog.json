@@ -2,10 +2,437 @@
   "schemaVersion": 1,
   "releases": [
     {
-      "date": "2026-10-29",
-      "title": "Date Picker Refinements",
-      "summary": "Refined date selection surfaces and fixed expandable input and loading indicator markup.",
+      "date": "2026-11-21",
+      "title": "13 New Free Primitives, Image Parallax, Typography Tokens, 10-Category Catalog & Accessibility Pass",
+      "summary": "Expanded the Free core registry with thirteen new components—Skeleton, Empty State, Alert, Progress, Breadcrumb, Pagination, Stepper, Command Palette, Avatar Group, Segmented Control, Tag Input, Slider, and Accordion—plus the Free Image Parallax special component, host-adaptive registry typography tokens, Switzer typography, a 10-category catalog structure, ⌘K search, White theme contrast improvements, Rolling Number fixes, and a full WCAG/WAI-ARIA accessibility pass.",
       "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "text": "Added Skeleton (automatic DOM-scanning wrapper with Range line measurement plus primitive box, circle, pill, multi-line, and decorative fallbacks), Empty State (configurable heading level, bordered/dashed/subtle surfaces), Alert (semantic --info tokens, Morphing Text titles, and animated dismissal), and Progress (linear, buffered, circular, and indeterminate modes with Rolling Number and Morphing Text) to the Feedback category.",
+              "components": [
+                "Skeleton",
+                "Empty State",
+                "Alert",
+                "Progress"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Added Breadcrumb (chevron, slash, and dot separators, optional initial Text Reveal with automatic reveal for newly appended crumbs, smooth exit animations, and keyboard-navigable collapsed ancestor menu), Pagination (bordered, filled, and ghost surfaces across full, compact, and minimal inline jump modes with a sliding spring active indicator), Stepper (horizontal and vertical layouts with GPU-animated connector fills, single tab-stop steps, and status transitions), and Command Palette (keyboard-first ⌘K quick launcher with modal focus trap, grouped filtering, and scroll lock) to the Navigation category.",
+              "components": [
+                "Breadcrumb",
+                "Pagination",
+                "Stepper",
+                "Command Palette"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Added Avatar Group to the Data & Display category with elastic hover parting, a shared sliding floating nameplate, Rolling Number overflow counter, persistent-geometry morph and roster scrollable member cards, and +N to close icon morphing.",
+              "components": [
+                "Avatar Group"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Added Segmented Control, Tag Input, Slider (single & dual-thumb range with Rolling Number tooltip), and Accordion to the Free core registry.",
+              "components": [
+                "Segmented Control",
+                "Tag Input",
+                "Slider",
+                "Accordion"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Added Image Parallax, a Free hero special component featuring organically scattered photographs rising strictly on scroll across layered depth planes, inner window parallax, mirror cursor parallax, inward 3D perspective tilt, flexible background styling, and a centered content stage.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [
+                "Image Parallax"
+              ],
+              "proSpecialComponents": []
+            }
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            {
+              "text": "Added host-adaptive typography tokens (--font-weight-regular/medium/semibold/bold and --font-scale via --rhoe-font-* overrides) to foundation.css and migrated all 50 core registry components so installed components inherit host project weights and rem scaling automatically; migrated the Rhoe UI website to self-hosted Switzer Variable typography.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Reorganized the 62 Free components into 10 balanced categories (Actions, Overlays, Inputs, Selection, Date & Time, Navigation, Feedback, Data & Display, Layout, and Text Animation) by splitting Forms into Inputs, Selection, and Date & Time and separating Overlays.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Added built-in global keyboard shortcut support (shortcut, shortcutKey, and shortcutHint props) to Expanding Search with viewport-visibility guards, and enabled ⌘K / Ctrl+K in the documentation search bar.",
+              "components": [
+                "Expanding Search"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Refined the White light-surface theme tokens (--_surface-muted, --_border, --_text-secondary, --_mono-primary, and hairline control shadows) alongside semantic --info tokens in foundation.css for crisper contrast across tracks, skeletons, and neutral controls.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "text": "Fixed Rolling Number so unchanged leading digits stay stationary instead of spinning full ±10 cycles, and fixed React Strict Mode / mid-flight animation cancellations that could leave newly added leading digits (such as 90 to 190) stuck at 0.",
+              "components": [
+                "Rolling Number"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Hardened WCAG 2.1 AA and WAI-ARIA compliance across all new primitives: modal focus trapping and combobox semantics in Command Palette, unified single-button step triggers with screen-reader statuses in Stepper, Arrow/Home/End menu navigation and Escape focus restoration in Breadcrumb, region semantics and presence announcements in Avatar Group, aria-labelledby and de-duplicated live ticks in Progress, and polite page announcements in Pagination.",
+              "components": [
+                "Command Palette",
+                "Stepper",
+                "Breadcrumb",
+                "Avatar Group",
+                "Progress",
+                "Pagination"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-12",
+      "title": "Wheel Clock, Time Pickers, Dynamic Motion Presets & New Special Components",
+      "summary": "Added Wheel Clock, Time Picker, and Time Range Picker to the core Free registry alongside the Theme Preferences Drawer, five live motion presets (spring, bounce, snappy, smooth, none), three new editorial accent palettes, and three new Special Components: Glowing Button (Free), Locker Queue (Pro), and Square Tunnel (Pro).",
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "text": "Added Wheel Clock, Time Picker, and Time Range Picker to the Free core registry with 3D cylindrical rolling drums, 12h/24h cycles, seconds support, string/object/date value representations, boundary clamping, overnight range support, and expandable field popovers.",
+              "components": [
+                "Wheel Clock",
+                "Time Picker",
+                "Time Range Picker"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Published Glowing Button, a Free interaction special component featuring a solid 18px rounded surface, dim idle RGB halo, cursor-following surface illumination on hover, and press/hold radial RGB light emission that casts soft-penumbra 2D shadows and rim highlights across nearby elements.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [
+                "Glowing Button"
+              ],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Published Locker Queue, a Pro hero special component featuring an endless 16-slot 3D depth-stacked card road, continuous idle marquee flow, direct hover-peek on the nearest five cards, and a quadratic Bézier flight trajectory into a 2/5 + 3/5 split story overlay.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": [
+                "Locker Queue"
+              ]
+            },
+            {
+              "text": "Published Square Tunnel, a Pro hero special component featuring an endless 4-walled 3D square wireframe tunnel with cursor-bending horizon, sparse image and autoplaying video wall stickers (minimum 2-grid radius spacing), progressive depth-of-field blur, left/right sticker-peel story overlays with 3D cursor press-back tilt, and configurable isManualScrolled scroll passthrough.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": [
+                "Square Tunnel"
+              ]
+            },
+            {
+              "text": "Introduced the Theme Preferences Drawer and dynamic motion token system (useMotionSnapshot) supporting live switching across five motion presets (spring, bounce, snappy, smooth, none) and nine accent palettes (including Sky, Terracotta, and Rosewood).",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            }
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            {
+              "text": "Unified overlay scroll locking across Modal, Dialog, Bottom Sheet, App Drawer, and Upload Manager with reference-counted scrollbar compensation (useScrollLock), and connected all 48 core components and blocks to live motion preset tokens.",
+              "components": [
+                "Modal",
+                "Dialog",
+                "Bottom Sheet",
+                "App Drawer",
+                "Upload Manager"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-09",
+      "title": "Special Components Gallery and Rhoe Pro Registry",
+      "summary": "Introduced Special Components—standalone, self-styled interactive experiences decoupled from the core Rhoe UI foundation—launching with Hanging Hero (Free) and ten physics-driven Pro special components across Hero, Cursor, Interaction, Transition, and Display categories.",
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "text": "Added Hanging Hero, a standalone free special component featuring flexible cords and suspended typography that swings with pointer movement and drag.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [
+                "Hanging Hero"
+              ],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Published four Pro hero and scrollytelling special components: Elastic Showcase with cylinder scroll deformation and full-screen story covers, Video Drift with 3D inward tilt and grab-and-throw parallax walls, Film Strip with velocity-bent horizontal scroll corridors, and Letter Assembly with spring-chasing kinetic typography and cursor repulsion.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": [
+                "Elastic Showcase",
+                "Video Drift",
+                "Film Strip",
+                "Letter Assembly"
+              ]
+            },
+            {
+              "text": "Published two Pro cursor special components: Cursor Trail with ballistic gravity arcs and progressive floor pixel-melting, and Smooth Cursor with difference-blend exponential smoothing and automatic trigger morphing.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": [
+                "Cursor Trail",
+                "Smooth Cursor"
+              ]
+            },
+            {
+              "text": "Published Wave Slider, a tactile Pro interaction special component whose signal bars form a two-layer damped-spring wave around the thumb with raised and centered variants, hover-wake previews, and a peak-riding value tooltip.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": [
+                "Wave Slider"
+              ]
+            },
+            {
+              "text": "Published two Pro transition special components: Door Navigation with a 3D hinged page swing and counter-rotating nested menu, and Ink Transition with automated SVG silhouette sweep paths and four-act draw, flood, swap, and erase choreography.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": [
+                "Door Navigation",
+                "Ink Transition"
+              ]
+            },
+            {
+              "text": "Published Split-Flap Board, a mechanical Pro display special component with two-phase gravity flap physics, shortest-arc belt walks, a live real-time clock row, and wall-clock countdown mode.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": [
+                "Split-Flap Board"
+              ]
+            },
+            {
+              "text": "Launched the Special Components gallery (/special) for standalone self-styled experiences with category filtering, video hover previews, full-screen interactive stages, per-field usage notes, component feedback widget, and authenticated @rhoe-pro registry distribution.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            }
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            {
+              "text": "Expanded Hanging Hero documentation with Experience and Customization guidance covering cord spacing, pointer and drag physics, and currentColor styling.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [
+                "Hanging Hero"
+              ],
+              "proSpecialComponents": []
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "text": "Hidden empty Experience and Customization sections on special component detail pages when an entry omits those optional documentation fields.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Aligned Pro runtime build-time license verification with tier-based subscription entitlements and forwarded proxy origins during checkout and registry tarball installs.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-11-02",
+      "title": "Pricing Card, Dropdown Portal, and Motion Primitives",
+      "summary": "Added accessible Pricing Card with rolling numbers and morphing text, ported Dropdown Menu surface to React portal to fix overlay clipping, and refined mechanical odometer transitions.",
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "text": "Added an accessible pricing card with dynamic billing cycle tabs, rolling odometer counters, morphing benefit text, semantic article landmarks, and bordered or filled surface variants with customizable border accents.",
+              "components": [
+                "Pricing Card"
+              ],
+              "blocks": []
+            }
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            {
+              "text": "Enhanced Rolling Number with full 360-degree odometer revolutions when ending on identical digits and automatic mount animations for newly added digit columns.",
+              "components": [
+                "Rolling Number"
+              ],
+              "blocks": []
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "text": "Rendered the dropdown menu surface inside a React portal to resolve overlay clipping and positioning issues caused by parent overflow constraints and nested stacking contexts.",
+              "components": [
+                "Dropdown Menu"
+              ],
+              "blocks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-10-29",
+      "title": "Uploads and Form Refinements",
+      "summary": "Added upload and dynamic list inputs, refined date selection, and improved expandable forms.",
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "text": "Added an upload manager with inline and overlay layouts, direct or local file handling, progress, cancellation, and local file previews.",
+              "components": ["Upload Manager"],
+              "blocks": []
+            },
+            {
+              "text": "Added an editable dynamic list input with animated insertion and removal, and inside or outside actions.",
+              "components": ["Dynamic List Input"],
+              "blocks": []
+            }
+          ]
+        },
         {
           "type": "changed",
           "items": [
@@ -24,6 +451,11 @@
         {
           "type": "fixed",
           "items": [
+            {
+              "text": "Adjusted Select panel height to fit its choices and constrained long lists to a scrollable area.",
+              "components": ["Select", "Input"],
+              "blocks": []
+            },
             {
               "text": "Fixed expandable input positioning so the panel overlays nearby fields without shifting them.",
               "components": ["Input", "Date Picker", "Date Range Picker"],

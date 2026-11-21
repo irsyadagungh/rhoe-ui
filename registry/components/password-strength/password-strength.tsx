@@ -52,7 +52,7 @@ export function PasswordStrength({
       />
 
       <div className="grid gap-2.5" id={descriptionId}>
-        <div className="flex items-center justify-between text-xs leading-[1.4] font-[620] text-[var(--text-secondary)] [&>span:last-child]:tabular-nums" aria-live="polite">
+        <div className="flex items-center justify-between text-xs leading-[1.4] [font-weight:var(--font-weight-semibold)] text-[var(--text-secondary)] [&>span:last-child]:tabular-nums" aria-live="polite">
           <span>{level}</span>
           <span>{percentage}%</span>
         </div>
@@ -65,13 +65,13 @@ export function PasswordStrength({
           aria-valuenow={percentage}
           aria-valuetext={`${level}, ${percentage}%`}
         >
-          <span className="block h-full rounded-[inherit] bg-[var(--text-secondary)] transition-[width,background-color] duration-[420ms,220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:duration-[0.01ms] group-data-[level=1]:bg-[var(--danger-surface-foreground)] group-data-[level=2]:bg-[var(--warning-surface-foreground)] group-data-[level=3]:bg-[var(--success-surface-foreground)] group-data-[level=4]:bg-[var(--success-surface-foreground)]" style={{ width: `${percentage}%` }} />
+          <span className="block h-full rounded-[inherit] bg-[var(--text-secondary)] transition-[width,background-color] [transition-duration:var(--duration-considered),var(--duration-standard)] ease-[var(--ease-enter)] motion-reduce:duration-[0.01ms] group-data-[level=1]:bg-[var(--danger-surface-foreground)] group-data-[level=2]:bg-[var(--warning-surface-foreground)] group-data-[level=3]:bg-[var(--success-surface-foreground)] group-data-[level=4]:bg-[var(--success-surface-foreground)]" style={{ width: `${percentage}%` }} />
         </div>
 
         <ul className="m-0 mt-0.5 grid list-none grid-cols-2 gap-x-4 gap-y-2 p-0 max-[520px]:grid-cols-1" aria-label="Password requirements">
           {requirements.map((requirement) => (
-            <li className={["flex min-w-0 items-center gap-[7px] text-xs leading-[1.45] text-[var(--text-secondary)] transition-colors duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:duration-[0.01ms]", requirement.met && "text-[var(--success-surface-foreground)] [&>span]:bg-[var(--success-surface)]"].filter(Boolean).join(" ")} key={requirement.label}>
-              <span className="grid size-4 shrink-0 place-items-center rounded-md bg-[var(--surface-muted)] transition-colors duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:duration-[0.01ms] [&>svg]:size-[11px] [&>svg]:stroke-[2.25]" aria-hidden="true">
+            <li className={["flex min-w-0 items-center gap-[7px] text-xs leading-[1.45] text-[var(--text-secondary)] transition-colors duration-[var(--duration-standard)] ease-[var(--ease-enter)] motion-reduce:duration-[0.01ms]", requirement.met && "text-[var(--success-surface-foreground)] [&>span]:bg-[var(--success-surface)]"].filter(Boolean).join(" ")} key={requirement.label}>
+              <span className="grid size-4 shrink-0 place-items-center rounded-[var(--radius-subtle)] bg-[var(--surface-muted)] transition-colors duration-[var(--duration-standard)] ease-[var(--ease-enter)] motion-reduce:duration-[0.01ms] [&>svg]:size-[11px] [&>svg]:stroke-[2.25]" aria-hidden="true">
                 {requirement.met ? <Check /> : <X />}
               </span>
               {requirement.label}

@@ -8,7 +8,7 @@ import {
   type MouseEvent,
 } from "react";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export interface TableOfContentsItem {
@@ -36,7 +36,12 @@ export function TableOfContents({
   const railReady = useRef(false);
   const clickedIdRef = useRef<string>("");
   const clickLockTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
+  const motionTokensRef = useRef(motionTokens);
+  useLayoutEffect(() => {
+    motionTokensRef.current = motionTokens;
+  }, [motionTokens]);
   const railY = useMotionValue(0);
   const railHeight = useMotionValue(0);
   const railOpacity = useMotionValue(0);
@@ -139,7 +144,7 @@ export function TableOfContents({
     const nextY = itemRect.top - listRect.top;
     const transition = reduceMotion
       ? { duration: 0 }
-      : motionTokens.spring.morph;
+      : motionTokensRef.current.spring.morph;
 
     if (!railReady.current || reduceMotion) {
       railY.jump(nextY);
@@ -157,11 +162,11 @@ export function TableOfContents({
 
   return (
     <nav className="min-w-0" aria-label={ariaLabel}>
-      <p className="text-xs font-[650] text-[var(--text)]">{title}</p>
+      <p className="text-xs [font-weight:var(--font-weight-bold)] text-[var(--text)]">{title}</p>
       <div className="relative mt-3.5">
         <span className="pointer-events-none absolute top-0 bottom-0 left-0 w-px bg-[var(--border)]" aria-hidden="true" />
         <motion.span
-          className="pointer-events-none absolute top-0 left-0 z-[1] w-0.5 rounded-full bg-[var(--text)]"
+          className="pointer-events-none absolute top-0 left-0 z-[1] w-0.5 rounded-full bg-[var(--focus)]"
           style={{ y: railY, height: railHeight, opacity: railOpacity }}
           aria-hidden="true"
         />
@@ -176,7 +181,9 @@ export function TableOfContents({
             >
               <a
                 className={
-                  activeId === item.id ? "block rounded-md px-0.5 py-[5px] text-xs leading-[1.35] no-underline text-[var(--text)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2" : "block rounded-md px-0.5 py-[5px] text-xs leading-[1.35] no-underline text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2"
+                  activeId === item.id
+                    ? "block rounded-[var(--radius-subtle)] px-0.5 py-[5px] text-xs [font-weight:var(--font-weight-medium)] leading-[1.35] no-underline text-[color-mix(in_srgb,var(--focus)_78%,var(--text))] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2"
+                    : "block rounded-[var(--radius-subtle)] px-0.5 py-[5px] text-xs leading-[1.35] no-underline text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2"
                 }
                 href={`#${item.id}`}
                 aria-current={activeId === item.id ? "location" : undefined}

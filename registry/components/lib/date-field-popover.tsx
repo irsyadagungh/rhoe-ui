@@ -10,14 +10,16 @@ import {
   type ReactNode,
 } from "react";
 import { CalendarDays, ChevronDown } from "lucide-react";
+import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { Button } from "../button/button";
 import { Input } from "../input/input";
-import { motionTokens } from "./motion-tokens";
+import { useMotionSnapshot } from "./motion-tokens";
 import "../foundation.css";
 
 export interface DateFieldPopoverProps {
   label?: ReactNode;
   valueText?: string;
+  valueDisplay?: ReactNode;
   placeholder: string;
   ariaLabel?: string;
   disabled?: boolean;
@@ -28,12 +30,19 @@ export interface DateFieldPopoverProps {
   onOpenChange?: (open: boolean) => void;
   className?: string;
   calendarWidth?: "full" | "three-quarter" | number;
+  panelWidth?: "full" | "three-quarter" | number;
+  prefixIcon?: ReactNode;
+  openLabel?: string;
+  closeLabel?: string;
+  dialogLabel?: string;
+  scaleBaseWidth?: number | false;
   children: ReactNode | ((helpers: { close: () => void }) => ReactNode);
 }
 
 export function DateFieldPopover({
   label,
   valueText,
+  valueDisplay,
   placeholder,
   ariaLabel,
   disabled = false,
@@ -44,9 +53,17 @@ export function DateFieldPopover({
   onOpenChange,
   className,
   calendarWidth = "full",
+  panelWidth: panelWidthProp,
+  prefixIcon,
+  openLabel = "Open calendar",
+  closeLabel = "Close calendar",
+  dialogLabel,
+  scaleBaseWidth = 320,
   children,
 }: DateFieldPopoverProps) {
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [contentHeight, setContentHeight] = useState(432);
   const [panelWidth, setPanelWidth] = useState(320);
   const [fieldWidth, setFieldWidth] = useState(320);
@@ -58,6 +75,12 @@ export function DateFieldPopover({
   const labelId = useId();
   const contentId = useId();
   const expanded = open ?? internalOpen;
+  const panelHeightMotion = useMotionValue(0);
+  const panelOpacityMotion = useMotionValue(0);
+  const animControlsRef = useRef<Array<ReturnType<typeof animate>>>([]);
+  const prevAnimExpandedRef = useRef(expanded);
+  const openingUntilRef = useRef(0);
+  const lastTargetHeightRef = useRef<number | null>(null);
 
   const setExpanded = useCallback((next: boolean) => {
     if (open === undefined) setInternalOpen(next);
@@ -127,7 +150,60 @@ export function DateFieldPopover({
     if (!disabled) setExpanded(!expanded);
   };
   const narrower = panelWidth < fieldWidth - 1;
+  const resolvedPanelWidth = panelWidthProp ?? calendarWidth;
+  const scaleFactor = scaleBaseWidth === false
+    ? 1
+    : Math.min(Math.max(panelWidth / scaleBaseWidth, 0.01), 1);
   const surface = variant === "filled" ? "var(--surface-muted)" : "color-mix(in srgb, var(--surface-muted) 58%, var(--surface))";
+  const targetHeight = expanded ? contentHeight * scaleFactor : 0;
+
+  useLayoutEffect(() => {
+    const targetOpacity = expanded ? 1 : 0;
+
+    if (lastTargetHeightRef.current === null) {
+      lastTargetHeightRef.current = targetHeight;
+      prevAnimExpandedRef.current = expanded;
+      panelHeightMotion.jump(targetHeight);
+      panelOpacityMotion.jump(targetOpacity);
+      return;
+    }
+
+    if (prevAnimExpandedRef.current === expanded && lastTargetHeightRef.current === targetHeight) {
+      return;
+    }
+
+    const transitioningOpen = expanded && !prevAnimExpandedRef.current;
+    const now = performance.now();
+    if (transitioningOpen) openingUntilRef.current = now + 80;
+    else if (!expanded) openingUntilRef.current = 0;
+
+    prevAnimExpandedRef.current = expanded;
+    lastTargetHeightRef.current = targetHeight;
+    animControlsRef.current.forEach((control) => control.stop());
+    animControlsRef.current = [];
+
+    if (reduceMotion) {
+      openingUntilRef.current = 0;
+      panelHeightMotion.jump(targetHeight);
+      panelOpacityMotion.jump(targetOpacity);
+      return;
+    }
+
+    const useMorph = expanded && (transitioningOpen || now <= openingUntilRef.current);
+    const heightTransition = useMorph ? motionTokens.spring.morph : motionTokens.spring.smooth;
+    const opacityTransition = expanded
+      ? { duration: motionTokens.duration.fast, ease: motionTokens.ease.enter }
+      : { duration: motionTokens.duration.standard, ease: motionTokens.ease.standard };
+
+    animControlsRef.current = [
+      animate(panelHeightMotion, targetHeight, heightTransition),
+      animate(panelOpacityMotion, targetOpacity, opacityTransition),
+    ];
+  }, [expanded, motionTokens, panelHeightMotion, panelOpacityMotion, reduceMotion, targetHeight]);
+
+  useEffect(() => () => {
+    animControlsRef.current.forEach((control) => control.stop());
+  }, []);
 
   return (
     <div
@@ -136,17 +212,18 @@ export function DateFieldPopover({
       data-open={expanded || undefined}
     >
       {label && typeof label !== "string" ? (
-        <span id={labelId} className="mb-2 block text-[13px] font-[620] leading-[1.4] text-[var(--text)]">{label}</span>
+        <span id={labelId} className="mb-2 block [font-size:calc(0.8125rem*var(--font-scale))] [font-weight:var(--font-weight-semibold)] leading-[1.4] text-[var(--text)]">{label}</span>
       ) : null}
       <Input
         ref={inputRef}
         className={[
-          "[&_input]:cursor-pointer [&_input:focus-visible]:!outline-2 [&_input:focus-visible]:!outline-[var(--focus)] [&_input:focus-visible]:!outline-offset-[-2px] [&>div>div:first-child]:transition-[border-radius,border-color] [&>div>div:first-child]:duration-[var(--duration-standard)]",
+          "[&_input]:cursor-pointer [&_input:focus-visible]:!outline-2 [&_input:focus-visible]:!outline-[var(--focus)] [&_input:focus-visible]:!outline-offset-[-2px] [&>div>div:first-child]:transition-[border-radius,border-color] [&>div>div:first-child]:duration-[var(--duration-standard)] [&>div>div:first-child]:ease-[var(--ease-standard)] motion-reduce:[&>div>div:first-child]:duration-[0.01ms]",
           expanded && "[&>div>div:first-child]:!rounded-bl-none [&>div>div:first-child]:!border-[color-mix(in_srgb,var(--border)_75%,transparent)] [&>div>div:first-child]:!border-b-transparent [&>div>div:first-child]:focus-within:!border-[color-mix(in_srgb,var(--border)_75%,transparent)] [&>div>div:first-child]:focus-within:!border-b-transparent",
           expanded && !narrower && "[&>div>div:first-child]:!rounded-br-none",
         ].filter(Boolean).join(" ")}
         label={typeof label === "string" ? label : undefined}
         value={valueText ?? ""}
+        valueDisplay={valueDisplay}
         placeholder={placeholder}
         variant={variant}
         disabled={disabled}
@@ -158,16 +235,25 @@ export function DateFieldPopover({
         aria-haspopup="dialog"
         aria-expanded={expanded}
         aria-controls={contentId}
-        prefixIcon={<CalendarDays />}
+        prefixIcon={prefixIcon ?? <CalendarDays />}
         suffixControl={(
           <Button
-            className="min-h-[34px] w-[34px] shrink-0 basis-[34px] rounded-full p-0 [&_svg]:size-3.5 [&_svg]:transition-[rotate] [&_svg]:duration-[var(--duration-standard)] [&_svg]:ease-[var(--ease-standard)] motion-reduce:[&_svg]:duration-[0.01ms] group-data-[open]:[&_svg]:rotate-180"
+            className="min-h-[34px] w-[34px] shrink-0 basis-[34px] rounded-full p-0 [&_svg]:size-3.5"
             variant="text"
             tone="secondary"
             size="small"
             disabled={disabled}
-            icon={<ChevronDown />}
-            aria-label={expanded ? "Close calendar" : "Open calendar"}
+            icon={(
+              <motion.span
+                className="grid place-items-center"
+                initial={false}
+                animate={{ rotate: expanded ? 180 : 0 }}
+                transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}
+              >
+                <ChevronDown />
+              </motion.span>
+            )}
+            aria-label={expanded ? closeLabel : openLabel}
             aria-expanded={expanded}
             onClick={toggle}
           />
@@ -180,29 +266,36 @@ export function DateFieldPopover({
           }
         }}
       />
-      <div
+      <motion.div
         ref={panelRef}
         id={contentId}
         role="dialog"
-        aria-label={ariaLabel ?? "Choose date"}
+        aria-label={dialogLabel ?? ariaLabel ?? "Choose date"}
         aria-hidden={!expanded}
         {...(!expanded ? { inert: true } : {})}
-        className="absolute left-0 top-full z-[120] max-w-full transition-[height,opacity] motion-reduce:!duration-0"
+        className="absolute left-0 top-full z-[120] max-w-full"
         style={{
-          width: calendarWidth === "full" ? "100%" : calendarWidth === "three-quarter" ? "75%" : Number.isFinite(calendarWidth) ? `${Math.max(1, calendarWidth)}px` : "100%",
-          height: expanded ? contentHeight * Math.min(panelWidth / 320, 1) : 0,
-          opacity: expanded ? 1 : 0,
-          transitionDuration: `${motionTokens.duration.expand}s`,
-          transitionTimingFunction: `cubic-bezier(${motionTokens.ease.enter.join(", ")})`,
+          width: resolvedPanelWidth === "full" ? "100%" : resolvedPanelWidth === "three-quarter" ? "75%" : Number.isFinite(resolvedPanelWidth) ? `${Math.max(1, resolvedPanelWidth)}px` : "100%",
+          height: panelHeightMotion,
+          opacity: panelOpacityMotion,
         }}
       >
-        {narrower && <span aria-hidden="true" className="pointer-events-none absolute left-full top-0 h-[18px] w-[18px]" style={{ background: `radial-gradient(circle at 100% 100%, transparent 18px, ${surface} 18.5px)` }} />}
-        <div className="h-full overflow-hidden rounded-b-[var(--radius-surface)]" style={{ background: surface, boxShadow: expanded ? "inset 1px 0 color-mix(in srgb, var(--border) 75%, transparent), inset -1px 0 color-mix(in srgb, var(--border) 75%, transparent), inset 0 -1px color-mix(in srgb, var(--border) 75%, transparent), 0 14px 28px rgb(0 0 0 / 16%)" : undefined }}>
-          <div ref={contentRef} style={{ width: `${100 / Math.min(Math.max(panelWidth / 320, 0.01), 1)}%`, transform: `scale(${Math.min(Math.max(panelWidth / 320, 0.01), 1)})`, transformOrigin: "top left" }}>
+        {narrower && <span aria-hidden="true" className="pointer-events-none absolute left-full top-0 h-[var(--radius-surface)] w-[var(--radius-surface)]" style={{ background: `radial-gradient(circle at 100% 100%, transparent var(--radius-surface), ${surface} calc(var(--radius-surface) + 0.5px))` }} />}
+        <div className="h-full overflow-hidden rounded-b-[var(--radius-surface)]" style={{ background: surface, boxShadow: expanded ? "inset 1px 0 color-mix(in srgb, var(--border) 75%, transparent), inset -1px 0 color-mix(in srgb, var(--border) 75%, transparent), inset 0 -1px color-mix(in srgb, var(--border) 75%, transparent), var(--shadow-floating)" : undefined }}>
+          <div
+            ref={contentRef}
+            style={scaleBaseWidth === false
+              ? undefined
+              : {
+                  width: `${100 / scaleFactor}%`,
+                  transform: `scale(${scaleFactor})`,
+                  transformOrigin: "top left",
+                }}
+          >
             {typeof children === "function" ? children({ close }) : children}
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

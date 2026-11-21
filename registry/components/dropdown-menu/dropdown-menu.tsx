@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { Button } from "../button/button";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 const MotionButton = motion.create(Button);
@@ -43,7 +43,12 @@ export function DropdownMenu({ label, ariaLabel, icon, triggerContent = "icon-te
   const height = useMotionValue(46);
   const rootWidth = useMotionValue(46);
   const menuId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
+  const motionTokensRef = useRef(motionTokens);
+  useLayoutEffect(() => {
+    motionTokensRef.current = motionTokens;
+  }, [motionTokens]);
 
   useLayoutEffect(() => {
     const root = rootRef.current, sizer = sizerRef.current;
@@ -67,8 +72,9 @@ export function DropdownMenu({ label, ariaLabel, icon, triggerContent = "icon-te
           rootWidth.jump(closedWidth);
           if (!openRef.current) width.jump(closedWidth);
         } else {
-          animate(rootWidth, closedWidth, motionTokens.spring.smooth);
-          if (!openRef.current) animate(width, closedWidth, motionTokens.spring.smooth);
+          const { smooth } = motionTokensRef.current.spring;
+          animate(rootWidth, closedWidth, smooth);
+          if (!openRef.current) animate(width, closedWidth, smooth);
         }
       }
     };
@@ -108,10 +114,14 @@ export function DropdownMenu({ label, ariaLabel, icon, triggerContent = "icon-te
     const nextHeight = open ? target.openHeight : target.closedHeight;
     if (reduceMotion) {
       width.jump(nextWidth); height.jump(nextHeight);
-      if (!open) setPresent(false);
+      if (!open) {
+        queueMicrotask(() => {
+          if (!openRef.current) setPresent(false);
+        });
+      }
       return;
     }
-    const spring = open ? motionTokens.spring.morph : motionTokens.spring.smooth;
+    const spring = open ? motionTokensRef.current.spring.morph : motionTokensRef.current.spring.smooth;
     const widthControl = animate(width, nextWidth, spring);
     const heightControl = animate(height, nextHeight, spring);
     if (!open) {
@@ -167,15 +177,15 @@ export function DropdownMenu({ label, ariaLabel, icon, triggerContent = "icon-te
   const openMenu = () => { setPresent(true); setOpen(true); };
 
   const renderSurface = (inPortal: boolean) => <motion.div className={[
-    "absolute top-0 z-30 min-w-full overflow-hidden rounded-[18px] border text-[var(--text)] shadow-[var(--shadow-resting)] transition-[border-radius] duration-[320ms] ease-[var(--ease-standard)] data-[open]:rounded-[var(--radius-surface)] data-[open]:border-[color-mix(in_srgb,var(--border)_75%,transparent)] data-[open]:shadow-[var(--shadow-floating)]",
+    "absolute top-0 z-30 min-w-full overflow-hidden rounded-[var(--radius-control)] border text-[var(--text)] shadow-[var(--shadow-resting)] transition-[border-radius] duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] data-[open]:rounded-[var(--radius-surface)] data-[open]:border-[color-mix(in_srgb,var(--border)_75%,transparent)] data-[open]:shadow-[var(--shadow-floating)]",
     variant === "filled" ? "border-transparent bg-[var(--surface-muted)]" : "border-[var(--border)] bg-[var(--surface)]",
     inPortal && "pointer-events-auto",
     position.surface,
   ].filter(Boolean).join(" ")} data-open={open || undefined} data-variant={variant} style={{ width, height }}>
-    <MotionButton ref={triggerRef} type="button" variant="text" tone="primary" size="medium" className={["absolute top-0 flex h-[var(--dropdown-closed-height)] w-[var(--dropdown-closed-width)] items-center justify-center gap-2 border-0 bg-transparent px-[19px] text-[13px] whitespace-nowrap [transform-origin:inherit] hover:bg-[var(--surface-muted)]", position.trigger].join(" ")} aria-expanded={open} aria-controls={menuId} {...(open ? { inert: true } : {})}
+    <MotionButton ref={triggerRef} type="button" variant="text" tone="primary" size="medium" className={["absolute top-0 flex h-[var(--dropdown-closed-height)] w-[var(--dropdown-closed-width)] items-center justify-center gap-2 border-0 bg-transparent px-[19px] [font-size:calc(0.8125rem*var(--font-scale))] whitespace-nowrap [transform-origin:inherit] hover:bg-[var(--surface-muted)]", position.trigger].join(" ")} aria-expanded={open} aria-controls={menuId} {...(open ? { inert: true } : {})}
       aria-label={iconOnly ? ariaLabel ?? (typeof label === "string" ? label : undefined) : undefined}
       initial={inPortal ? triggerShown : false} animate={open ? triggerHidden : triggerShown}
-      transition={reduceMotion ? { duration: .1 } : open ? { duration: .1 } : { duration: .18, ease: motionTokens.ease.enter, delay: .08 }}
+      transition={reduceMotion ? { duration: 0 } : open ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.fast, ease: motionTokens.ease.enter, delay: motionTokens.duration.instant }}
       onClick={openMenu}>
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
@@ -184,7 +194,7 @@ export function DropdownMenu({ label, ariaLabel, icon, triggerContent = "icon-te
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: "scale(0.96)", filter: `blur(${motionTokens.blur.subtle}px)` }}
           animate={{ opacity: 1, transform: "scale(1)", filter: "blur(0px)" }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: "scale(0.96)", filter: `blur(${motionTokens.blur.subtle}px)` }}
-          transition={{ duration: reduceMotion ? .08 : .18, ease: motionTokens.ease.enter }}
+          transition={{ duration: reduceMotion ? 0 : motionTokens.duration.fast, ease: motionTokens.ease.enter }}
         >
           {showIcon ? <span className="grid shrink-0 place-items-center [&>svg]:size-[17px]" aria-hidden="true">{icon}</span> : null}{showLabel ? <span>{label}</span> : null}
         </motion.span>
@@ -192,9 +202,9 @@ export function DropdownMenu({ label, ariaLabel, icon, triggerContent = "icon-te
     </MotionButton>
     {inPortal ? <motion.div ref={menuRef} id={menuId} role="menu" className={["absolute top-0 grid w-[var(--dropdown-open-width)] [transform-origin:inherit]", position.menu].join(" ")} {...(!open ? { inert: true } : {})} aria-label={typeof label === "string" ? label : "Menu"} onKeyDown={onMenuKeyDown}
       initial={menuHidden} animate={open ? menuShown : menuHidden}
-      transition={reduceMotion ? { duration: .1 } : open ? { duration: .2, ease: motionTokens.ease.enter, delay: .1 } : { duration: .08 }}>
+      transition={reduceMotion ? { duration: 0 } : open ? { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter, delay: motionTokens.duration.instant } : { duration: motionTokens.duration.instant }}>
       {items.map((item, index) => <button ref={node => { itemRefs.current[index] = node; }} key={item.value} type="button" role="menuitem" className={[
-        "flex min-h-[46px] items-center gap-2.5 border-0 bg-transparent px-6 py-2.5 text-left text-[13px] text-[var(--text)] outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-[var(--focus)] first:rounded-t-[calc(var(--radius-surface)-1px)] last:rounded-b-[calc(var(--radius-surface)-1px)] only:rounded-[calc(var(--radius-surface)-1px)] disabled:cursor-not-allowed disabled:opacity-45",
+        "flex min-h-[46px] items-center gap-2.5 border-0 bg-transparent px-6 py-2.5 text-left [font-size:calc(0.8125rem*var(--font-scale))] text-[var(--text)] outline-offset-[-2px] focus-visible:outline-2 focus-visible:outline-[var(--focus)] first:rounded-t-[max(0px,calc(var(--radius-surface)_-_1px))] last:rounded-b-[max(0px,calc(var(--radius-surface)_-_1px))] only:rounded-[max(0px,calc(var(--radius-surface)_-_1px))] disabled:cursor-not-allowed disabled:opacity-45",
         variant === "filled" ? "hover:bg-[var(--surface)]" : "hover:bg-[var(--surface-muted)]",
         item.danger && "text-[var(--danger-surface-foreground)] hover:bg-[var(--danger-surface)]",
       ].filter(Boolean).join(" ")} disabled={item.disabled}

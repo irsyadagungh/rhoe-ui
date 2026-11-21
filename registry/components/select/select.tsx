@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,7 +15,7 @@ import { animate, motion, useMotionValue, useReducedMotion } from "motion/react"
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { Button } from "../button/button";
 import { Input, type InputProps } from "../input/input";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import { TextReveal } from "../text-reveal/text-reveal";
 import "../foundation.css";
 
@@ -91,7 +92,8 @@ export function Select({
   const hoverWidth = useMotionValue(0);
   const hoverHeight = useMotionValue(0);
   const hoverOpacity = useMotionValue(0);
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const listId = `${useId()}-options`;
   const currentValue = value !== undefined ? value : internalValue;
   const selectedValues = toValues(currentValue, multiple);
@@ -119,7 +121,7 @@ export function Select({
     onOpenChange?.(nextOpen);
   }, [disabled, onOpenChange]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open || !listRef.current || !panelRef.current) return;
     const list = listRef.current;
     const panel = panelRef.current;
@@ -219,7 +221,7 @@ export function Select({
   const selectedValueDisplay = multiple && selectedItems.length ? (
     <span className="inline-flex max-w-full items-center gap-1.5 overflow-hidden pr-1">
       {selectedItems.map((item) => (
-        <span key={item.value} className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-muted)] py-0.5 pr-1 pl-2 text-xs leading-none font-[620] text-[var(--text)]">
+        <span key={item.value} className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-muted)] py-0.5 pr-1 pl-2 text-xs leading-none [font-weight:var(--font-weight-semibold)] text-[var(--text)]">
           <span className="max-w-28 overflow-hidden text-ellipsis whitespace-nowrap">
             {typeof item.label === "string" ? (
               <TextReveal key={item.value} by="word">{item.label}</TextReveal>
@@ -227,7 +229,7 @@ export function Select({
           </span>
           <button
             type="button"
-            className="grid size-4 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] hover:bg-[var(--surface)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)]"
+            className="grid size-4 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] motion-reduce:duration-[0.01ms]"
             aria-label={`Remove ${typeof item.label === "string" ? item.label : item.value}`}
             onClick={(event) => {
               event.stopPropagation();
@@ -275,7 +277,7 @@ export function Select({
         aria-controls={listId}
         suffixControl={(
           <Button
-            className="min-h-[34px] w-[34px] p-0 [&_svg]:size-4 [&_svg]:transition-[rotate] [&_svg]:duration-[220ms] [&_svg]:ease-[var(--ease-standard)] motion-reduce:[&_svg]:duration-[0.01ms] group-data-[open]:[&_svg]:rotate-180"
+            className="min-h-[34px] w-[34px] p-0 [&_svg]:size-4"
             variant="text"
             tone="secondary"
             size="small"
@@ -283,7 +285,16 @@ export function Select({
             aria-label={open ? "Close select" : "Open select"}
             aria-expanded={open}
             aria-controls={listId}
-            icon={<ChevronDown />}
+            icon={(
+              <motion.span
+                className="grid place-items-center"
+                initial={false}
+                animate={{ rotate: open ? 180 : 0 }}
+                transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}
+              >
+                <ChevronDown />
+              </motion.span>
+            )}
             onClick={() => setExpanded(!open)}
           />
         )}
@@ -307,7 +318,7 @@ export function Select({
             {searchable ? (
               <Input
                 ref={searchRef}
-                className="[&_input]:text-[13px]"
+                className="[&_input]:[font-size:calc(0.8125rem*var(--font-scale))]"
                 size="small"
                 variant="bordered"
                 aria-label="Search options"
@@ -360,7 +371,7 @@ export function Select({
                     >
                       {item.leading ? <span className="grid shrink-0 place-items-center text-[var(--text-secondary)] [&>svg]:size-[18px]">{item.leading}</span> : null}
                       <span className="min-w-0">
-                        <span className="block overflow-hidden text-ellipsis whitespace-nowrap font-[620] text-[var(--text)]">{item.label}</span>
+                        <span className="block overflow-hidden text-ellipsis whitespace-nowrap [font-weight:var(--font-weight-semibold)] text-[var(--text)]">{item.label}</span>
                         {item.description ? <span className="block overflow-hidden text-ellipsis whitespace-nowrap text-xs text-[var(--text-secondary)]">{item.description}</span> : null}
                       </span>
                       {selected ? <Check className="text-[var(--success-surface-foreground)]" aria-hidden="true" /> : null}
@@ -368,7 +379,7 @@ export function Select({
                   </li>
                 );
               }) : (
-                <li className="grid place-items-center p-5 text-center text-[13px] text-[var(--text-secondary)]" role="status">{emptyState}</li>
+                <li className="grid place-items-center p-5 text-center [font-size:calc(0.8125rem*var(--font-scale))] text-[var(--text-secondary)]" role="status">{emptyState}</li>
               )}
             </ul>
           </div>

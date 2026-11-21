@@ -10,7 +10,7 @@ import {
 } from "react";
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { Checkbox } from "../checkbox/checkbox";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export type TableHeaderVariant = "docked" | "floating";
@@ -95,7 +95,8 @@ function compareValues(left: string | number, right: string | number) {
 }
 
 function SelectionColumnContent({ open, children }: { open: boolean; children: ReactNode }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const ref = useRef<HTMLDivElement>(null);
 
   // Set through the DOM property so it behaves the same on React 18 and 19.
@@ -140,7 +141,8 @@ export function Table<Row>({
   emptyState = "No data available.",
   className,
 }: TableProps<Row>) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const contentRef = useRef<HTMLDivElement>(null);
   const activeHoverRow = useRef<HTMLElement | null>(null);
   const hoverY = useMotionValue(0);
@@ -247,14 +249,14 @@ export function Table<Row>({
   };
 
   const headerCell = [
-    "border-b border-[var(--border)] text-[11px] font-[650] uppercase tracking-[0.04em] text-[var(--text-secondary)]",
+    "border-b border-[var(--border)] [font-size:calc(0.6875rem*var(--font-scale))] [font-weight:var(--font-weight-bold)] uppercase tracking-[0.04em] text-[var(--text-secondary)]",
     "bg-[var(--surface-muted)]",
   ].filter(Boolean).join(" ");
 
   return (
     <div
       className={[
-        "relative w-full overflow-auto rounded-[18px] bg-[var(--surface)] text-[var(--text)]",
+        "relative w-full overflow-auto rounded-[var(--radius-control)] bg-[var(--surface)] text-[var(--text)]",
         !isFloating && "border border-[var(--border)]",
         className,
       ].filter(Boolean).join(" ")}
@@ -284,7 +286,7 @@ export function Table<Row>({
                     headerCell,
                     "py-3 text-center",
                     showRowNumbers ? "w-14 px-4" : "w-0 px-0",
-                    isFloating && "first:rounded-l-[14px]",
+                    isFloating && "first:rounded-l-[var(--radius-panel)]",
                   ].filter(Boolean).join(" ")}
                 >
                   {!showRowNumbers ? (
@@ -314,8 +316,8 @@ export function Table<Row>({
                       headerCell,
                       "px-4 py-3",
                       alignment[column.align ?? "start"],
-                      isFloating && index === 0 && !hasVisibleLeadingColumn && "rounded-l-[14px]",
-                      isFloating && index === columns.length - 1 && "rounded-r-[14px]",
+                      isFloating && index === 0 && !hasVisibleLeadingColumn && "rounded-l-[var(--radius-panel)]",
+                      isFloating && index === columns.length - 1 && "rounded-r-[var(--radius-panel)]",
                     ].filter(Boolean).join(" ")}
                     style={{ width: column.width }}
                   >
@@ -323,7 +325,7 @@ export function Table<Row>({
                       <button
                         type="button"
                         className={[
-                          "inline-flex min-h-6 items-center gap-1.5 rounded-[7px] border-0 bg-transparent px-1 text-[11px] font-[650] uppercase tracking-[0.04em] text-inherit transition-colors duration-[var(--duration-fast)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2",
+                          "inline-flex min-h-6 items-center gap-1.5 rounded-[var(--radius-subtle)] border-0 bg-transparent px-1 [font-size:calc(0.6875rem*var(--font-scale))] [font-weight:var(--font-weight-bold)] uppercase tracking-[0.04em] text-inherit transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2 motion-reduce:duration-[0.01ms]",
                           column.align === "end" && "ml-auto",
                           column.align === "center" && "mx-auto",
                         ].filter(Boolean).join(" ")}

@@ -7,7 +7,7 @@ import {
   useReducedMotion,
   type HTMLMotionProps,
 } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 type SpanProps = Omit<HTMLMotionProps<"span">, "children">;
@@ -25,14 +25,20 @@ const scrambleFrameInterval = 1000 / 24;
 export function ScrambleText({
   value,
   characters = defaultCharacters,
-  duration = motionTokens.duration.lineReveal * 1000,
+  duration: durationProp,
   once = true,
   className,
   ...props
 }: ScrambleTextProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const visible = useInView(ref, { once, amount: 0.6 });
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const duration = durationProp ?? motionTokens.duration.lineReveal * 1000;
+  const durationRef = useRef(duration);
+  useEffect(() => {
+    durationRef.current = duration;
+  }, [duration]);
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [display, setDisplay] = useState(value);
   const [resolvedCharacters, setResolvedCharacters] = useState(0);
   const source = Array.from(value);
@@ -45,7 +51,7 @@ export function ScrambleText({
 
     let frame = 0;
     const startedAt = performance.now();
-    const total = Math.max(1, duration);
+    const total = Math.max(1, durationRef.current);
     const source = Array.from(value);
     const characterSet = Array.from(characters);
     const resolvableCount = source.filter((character) => !/\s/.test(character)).length;
@@ -83,7 +89,7 @@ export function ScrambleText({
 
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [characters, duration, reduceMotion, value, visible]);
+  }, [characters, durationProp, reduceMotion, value, visible]);
 
   return (
     <motion.span {...props} ref={ref} className={className} aria-label={value}>

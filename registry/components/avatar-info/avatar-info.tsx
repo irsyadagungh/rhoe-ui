@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Avatar } from "../avatar/avatar";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 export interface AvatarInfoItem {
@@ -37,7 +37,8 @@ export function AvatarInfo({ name, email, src, side = "right", items = [], onSig
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const highlightId = useId();
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
 
   useEffect(() => {
     if (!open || signOutDialogOpen) return;
@@ -52,10 +53,11 @@ export function AvatarInfo({ name, email, src, side = "right", items = [], onSig
     return () => { document.removeEventListener("pointerdown", onPointerDown); document.removeEventListener("keydown", onKeyDown); };
   }, [open, signOutDialogOpen]);
 
-  const transition = reduceMotion ? { duration: 0 } : motionTokens.spring.smooth;
-  const actionClass = "relative z-10 flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:opacity-50 [&_svg]:size-4";
+  const transition = reduceMotion ? { duration: 0 } : open ? motionTokens.spring.morph : motionTokens.spring.smooth;
+  const highlightTransition = reduceMotion ? { duration: 0 } : motionTokens.spring.snappy;
+  const actionClass = "relative z-10 flex min-h-10 w-full items-center gap-3 rounded-[var(--radius-item)] px-3 text-left text-sm text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] disabled:opacity-50 [&_svg]:size-4";
   const highlight = (id: string, danger = false) => activeItem === id ? (
-    <motion.span aria-hidden="true" layoutId={highlightId} className={`pointer-events-none absolute inset-0 rounded-xl ${danger ? "bg-[var(--danger-surface)]" : "bg-[var(--surface-muted)]"}`} transition={transition} />
+    <motion.span aria-hidden="true" layoutId={highlightId} className={`pointer-events-none absolute inset-0 rounded-[var(--radius-item)] ${danger ? "bg-[var(--danger-surface)]" : "bg-[var(--surface-muted)]"}`} transition={highlightTransition} />
   ) : null;
 
   return (
@@ -63,14 +65,38 @@ export function AvatarInfo({ name, email, src, side = "right", items = [], onSig
       <motion.div className={`absolute top-0 overflow-hidden rounded-[23px] bg-[var(--surface)] ${open ? "shadow-[var(--shadow-floating)] ring-1 ring-[color-mix(in_srgb,var(--border)_75%,transparent)]" : ""} ${side === "left" ? "left-0" : "right-0"}`} initial={false} animate={{ width: open ? 272 : 46 }} transition={transition}>
         <motion.button ref={buttonRef} type="button" aria-expanded={open} aria-controls={panelId} aria-label={`${open ? "Close" : "Open"} account menu for ${name}`} onClick={() => setOpen(!open)} initial={false} animate={{ padding: open ? 8 : 0, height: open ? 62 : 46 }} transition={transition} className="flex w-full items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-[var(--focus)]">
           <Avatar name={name} src={src} />
-          <motion.span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap pr-4" initial={false} animate={{ opacity: open ? 1 : 0 }} transition={reduceMotion ? { duration: 0 } : { duration: motionTokens.duration.fast, delay: open ? motionTokens.duration.fast : 0 }}>
-            <span className="block truncate text-sm font-[650] text-[var(--text)]">{name}</span>
+          <motion.span className="min-w-0 flex-1 overflow-hidden whitespace-nowrap pr-4" initial={false} animate={{ opacity: open ? 1 : 0 }} transition={reduceMotion ? { duration: 0 } : { duration: motionTokens.duration.fast, delay: open ? motionTokens.duration.instant : 0 }}>
+            <span className="block truncate text-sm [font-weight:var(--font-weight-bold)] text-[var(--text)]">{name}</span>
             <span className="block truncate text-xs text-[var(--text-secondary)]">{email}</span>
           </motion.span>
         </motion.button>
         <AnimatePresence initial={false}>
-          {open ? <motion.div id={panelId} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={reduceMotion ? { duration: 0 } : { height: { ...motionTokens.spring.smooth, delay: motionTokens.duration.standard }, opacity: { duration: motionTokens.duration.fast, delay: motionTokens.duration.standard } }} className="overflow-hidden">
-            <div className="grid gap-1 p-2 pt-3" onPointerLeave={() => setActiveItem(null)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveItem(null); }}>
+          {open ? <motion.div
+            id={panelId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{
+              height: "auto",
+              opacity: 1,
+              transition: reduceMotion
+                ? { duration: 0 }
+                : {
+                    height: motionTokens.spring.morph,
+                    opacity: { duration: motionTokens.duration.standard, delay: motionTokens.duration.instant, ease: motionTokens.ease.enter },
+                  },
+            }}
+            exit={{
+              height: 0,
+              opacity: 0,
+              transition: reduceMotion
+                ? { duration: 0 }
+                : {
+                    height: motionTokens.spring.smooth,
+                    opacity: { duration: motionTokens.duration.instant, ease: motionTokens.ease.standard },
+                  },
+            }}
+            className="overflow-hidden"
+          >
+            <div className="grid w-[272px] gap-1 p-2 pt-3" onPointerLeave={() => setActiveItem(null)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveItem(null); }}>
               <div aria-hidden="true" className="mb-2 h-px bg-[color-mix(in_srgb,var(--border)_45%,transparent)]" />
               {items.map((item) => <div className="relative" key={item.id} onPointerEnter={() => { if (!item.disabled) setActiveItem(`item:${item.id}`); }} onFocus={() => { if (!item.disabled) setActiveItem(`item:${item.id}`); }}>{highlight(`item:${item.id}`)}<button type="button" className={actionClass} disabled={item.disabled} onClick={() => { setOpen(false); buttonRef.current?.focus(); item.onSelect(); }}>{item.icon}{item.label}</button></div>)}
               <div className="mt-1 border-t border-[color-mix(in_srgb,var(--border)_45%,transparent)] pt-2">

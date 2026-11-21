@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import { Calendar } from "../calendar/calendar";
 import { DateFieldPopover } from "../lib/date-field-popover";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 
 export interface DatePickerProps {
   value?: Date;
@@ -48,7 +48,8 @@ export function DatePicker({
 }: DatePickerProps) {
   const [internalValue, setInternalValue] = useState(defaultValue);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const selected = value ?? internalValue;
   const formatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }),

@@ -9,8 +9,10 @@ import {
   type FocusEvent,
 } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { Button } from "../button/button";
 import { Input, type InputProps } from "../input/input";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import { MorphingText } from "../morphing-text/morphing-text";
 import { TextReveal } from "../text-reveal/text-reveal";
 import "../foundation.css";
@@ -74,6 +76,8 @@ export function CurrencyInput({
   const [internalCurrency, setInternalCurrency] = useState(defaultCurrency);
   const [editing, setEditing] = useState(false);
   const [open, setOpen] = useState(false);
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [query, setQuery] = useState("");
   const [limitExceeded, setLimitExceeded] = useState(false);
   const [valueFeedbackKey, setValueFeedbackKey] = useState(0);
@@ -212,7 +216,7 @@ export function CurrencyInput({
             prefixIcon={<MorphingText value={symbol} />}
             suffixControl={
               <Button
-                className="min-h-[34px] gap-[5px] rounded-[18px] px-2 pr-2 pl-2.5 text-xs tabular-nums [&_svg]:size-3.5 [&_svg]:transition-[rotate] [&_svg]:duration-[220ms] [&_svg]:ease-[var(--ease-standard)] motion-reduce:[&_svg]:duration-[0.01ms] group-data-[open]:[&_svg]:rotate-180"
+                className="min-h-[34px] gap-[5px] rounded-[var(--radius-control)] px-2 pr-2 pl-2.5 text-xs tabular-nums [&_svg]:size-3.5"
                 variant="text"
                 tone="secondary"
                 size="small"
@@ -220,7 +224,16 @@ export function CurrencyInput({
                 aria-label={`${selectorLabel}: ${currentCurrency}`}
                 aria-expanded={open}
                 aria-controls={listId}
-                icon={<ChevronDown />}
+                icon={(
+                  <motion.span
+                    className="grid place-items-center"
+                    initial={false}
+                    animate={{ rotate: open ? 180 : 0 }}
+                    transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}
+                  >
+                    <ChevronDown />
+                  </motion.span>
+                )}
                 iconPosition="end"
                 onClick={() => setOpen((current) => !current)}
               >
@@ -229,10 +242,10 @@ export function CurrencyInput({
             }
             expanded={open}
             expandedContent={
-              <div id={listId} className="grid h-[300px] grid-rows-[auto_minmax(0,1fr)] content-start gap-2.5 p-2.5 pb-3" {...(!open ? { inert: true } : {})}>
+              <div id={listId} className="grid h-full grid-rows-[auto_minmax(0,1fr)] content-start gap-2.5 p-2.5 pb-3" {...(!open ? { inert: true } : {})}>
                 <Input
                   ref={searchRef}
-                  className="[&_input]:text-[13px]"
+                  className="[&_input]:[font-size:calc(0.8125rem*var(--font-scale))]"
                   variant="bordered"
                   aria-label="Search currencies"
                   placeholder="Search by code or currency name"
@@ -254,13 +267,13 @@ export function CurrencyInput({
                         aria-current={code === currentCurrency ? "true" : undefined}
                         onClick={() => selectCurrency(code)}
                       >
-                        <span className="font-[680] text-[var(--text)]">{code}</span>
+                        <span className="[font-weight:var(--font-weight-bold)] text-[var(--text)]">{code}</span>
                         <span className="overflow-hidden text-ellipsis whitespace-nowrap text-[var(--text-secondary)]" suppressHydrationWarning>{displayNames.of(code) ?? code}</span>
                         {code === currentCurrency ? <Check aria-hidden="true" /> : null}
                       </Button>
                     </li>
                   )) : (
-                    <li className="grid min-h-full place-items-center p-5 text-center text-[13px] text-[var(--text-secondary)]" role="status">No currencies found.</li>
+                    <li className="grid min-h-full place-items-center p-5 text-center [font-size:calc(0.8125rem*var(--font-scale))] text-[var(--text-secondary)]" role="status">No currencies found.</li>
                   )}
                 </ul>
               </div>

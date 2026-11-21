@@ -7,7 +7,7 @@ import {
   useReducedMotion,
   type HTMLMotionProps,
 } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
 type SpanProps = Omit<HTMLMotionProps<"span">, "children">;
@@ -71,7 +71,8 @@ export function TextReveal({
 }: TextRevealProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const visible = useInView(ref, { once, amount: 0.45 });
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const parts = splitRevealText(children, by, lines);
   const stagger = motionTokens.stagger[by];
 
@@ -100,7 +101,7 @@ export function TextReveal({
                     ? false
                     : {
                         opacity: 0,
-                        filter: blur && !reduceMotion ? "blur(6px)" : "none",
+                        filter: blur && !reduceMotion ? `blur(${motionTokens.blur.reveal}px)` : "none",
                         transform: part.line
                           ? "translateY(112%)"
                           : "translateY(100%)",
@@ -111,7 +112,7 @@ export function TextReveal({
                     ? { opacity: 1, transform: "translateY(0%)", filter: blur && !reduceMotion ? "blur(0px)" : "none" }
                     : {
                         opacity: 0,
-                        filter: blur && !reduceMotion ? "blur(6px)" : "none",
+                        filter: blur && !reduceMotion ? `blur(${motionTokens.blur.reveal}px)` : "none",
                         transform: reduceMotion
                           ? "none"
                           : part.line
@@ -121,7 +122,7 @@ export function TextReveal({
                 }
                 transition={
                   reduceMotion
-                    ? { duration: motionTokens.duration.fast }
+                    ? { duration: 0 }
                     : part.line
                       ? {
                           transform: {

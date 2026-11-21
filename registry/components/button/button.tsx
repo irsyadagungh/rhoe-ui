@@ -3,7 +3,7 @@
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { IconMorph, type IconMorphPaths } from "../icon-morph/icon-morph";
-import { motionTokens } from "../lib/motion-tokens";
+import { useMotionSnapshot } from "../lib/motion-tokens";
 import { MorphingText } from "../morphing-text/morphing-text";
 import "../foundation.css";
 
@@ -11,11 +11,11 @@ export type ButtonVariant = "filled" | "bordered" | "text";
 export type ButtonTone = "primary" | "secondary" | "success" | "warning" | "danger";
 export type ButtonSize = "small" | "medium" | "large";
 
-const baseClass = "inline-flex w-fit items-center justify-center gap-2 whitespace-nowrap rounded-[18px] border font-[inherit] font-[650] leading-none no-underline transition-[opacity,background-color,border-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-standard)] [webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-[0.48] aria-disabled:cursor-not-allowed aria-disabled:opacity-[0.48] active:not-disabled:translate-y-px";
+const baseClass = "inline-flex w-fit items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] border font-[inherit] [font-weight:var(--font-weight-bold)] leading-none no-underline transition-[opacity,background-color,border-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] [webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-[0.48] aria-disabled:cursor-not-allowed aria-disabled:opacity-[0.48] active:not-disabled:translate-y-px";
 
 const sizeClasses: Record<ButtonSize, string> = {
   small: "min-h-10 px-4 text-xs",
-  medium: "min-h-[46px] px-5 text-[13px]",
+  medium: "min-h-[46px] px-5 [font-size:calc(0.8125rem*var(--font-scale))]",
   large: "min-h-[52px] px-6 text-sm",
 };
 
@@ -83,7 +83,8 @@ function ButtonIcon({ icons, state, paths, spinning }: {
   paths?: IconMorphPaths;
   spinning?: boolean;
 }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const { preset, tokens: motionTokens } = useMotionSnapshot();
+  const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const values = Array.isArray(icons) ? icons : [icons];
   const current = values[Math.min(state, values.length - 1)];
 
@@ -100,7 +101,7 @@ function ButtonIcon({ icons, state, paths, spinning }: {
           initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.62 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.62 }}
-          transition={reduceMotion ? { duration: 0 } : motionTokens.spring.smooth}
+          transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}
         >
           <motion.span
             className="grid place-items-center [&>svg]:size-[18px]"
