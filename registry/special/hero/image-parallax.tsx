@@ -39,7 +39,7 @@ export interface ImageParallaxProps {
   children?: ReactNode;
   /** Flexible stage background color (CSS color or variable). Defaults to "#ffffff". */
   backgroundColor?: string;
-  /** Scroll corridor height in viewport multiples (min 1.6). Defaults to 3.2. */
+  /** Scroll corridor height in viewport multiples (min 1.6). Auto-scales with item count when omitted (min 3.2). */
   scrollLength?: number;
   /** Minimum base upward parallax travel in pixels across the scroll corridor. Defaults to 1400. */
   parallaxDistance?: number;
@@ -221,7 +221,7 @@ export function ImageParallax({
   items,
   children,
   backgroundColor = "#ffffff",
-  scrollLength = 3.2,
+  scrollLength,
   parallaxDistance = 1400,
   innerParallax = 14,
   cursorStrength = 34,
@@ -237,7 +237,9 @@ export function ImageParallax({
   const [stageHeight, setStageHeight] = useState(820);
   const [containerViewportHeight, setContainerViewportHeight] = useState<number | null>(null);
 
-  const clampedLength = Math.max(1.6, scrollLength);
+  const rowCount = Math.max(1, Math.ceil(items.length / 3));
+  const autoScrollLength = Math.max(3.2, Number((1.4 + rowCount * 0.72).toFixed(2)));
+  const clampedLength = Math.max(1.6, scrollLength ?? autoScrollLength);
 
   // Scroll progress [0..1] smoothed via spring so mouse-wheel increments glide cleanly
   const rawScroll = useMotionValue(0);
@@ -259,7 +261,6 @@ export function ImageParallax({
     if (total === 0) return { slots: [] as ComputedSlot[], maxOffsetRatio: 0.5 };
 
     const cols = 3;
-    const rows = Math.ceil(total / cols);
     const rowStep = 0.44;
 
     // Column horizontal bands keep flanks airy and avoid card collisions
