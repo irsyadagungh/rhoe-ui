@@ -17,6 +17,8 @@ export interface TabsItem {
   label: string;
   icon?: ReactNode;
   content: ReactNode;
+  /** Disables interaction and skips this tab during keyboard navigation. */
+  disabled?: boolean;
 }
 
 export interface TabsProps {
@@ -57,14 +59,14 @@ export function Tabs({
   const panelRef = useRef<HTMLDivElement>(null);
   const panelContentRef = useRef<HTMLDivElement>(null);
   const panelMeasured = useRef(false);
+  const firstEnabled = items.find((item) => !item.disabled)?.value ?? items[0]?.value ?? "";
   const [internalValue, setInternalValue] = useState(
-    defaultValue ?? items[0]?.value ?? "",
+    defaultValue ?? firstEnabled,
   );
-  const fallbackValue = items[0]?.value ?? "";
   const requestedValue = value ?? internalValue;
-  const activeValue = items.some((item) => item.value === requestedValue)
+  const activeValue = items.some((item) => item.value === requestedValue && !item.disabled)
     ? requestedValue
-    : fallbackValue;
+    : firstEnabled;
   const activeItem = items.find((item) => item.value === activeValue);
   const indicatorX = useMotionValue(0);
   const indicatorY = useMotionValue(0);
@@ -74,6 +76,8 @@ export function Tabs({
   const panelHeight = useMotionValue<number | string>("auto");
 
   const select = (nextValue: string) => {
+    const target = items.find((item) => item.value === nextValue);
+    if (!target || target.disabled) return;
     if (value === undefined) setInternalValue(nextValue);
     onValueChange?.(nextValue);
   };
@@ -82,17 +86,29 @@ export function Tabs({
     event: KeyboardEvent<HTMLButtonElement>,
     currentIndex: number,
   ) => {
-    let nextIndex = currentIndex;
+    const enabledIndices = items
+      .map((item, idx) => (item.disabled ? -1 : idx))
+      .filter((idx) => idx !== -1);
+    if (!enabledIndices.length) return;
 
-    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % items.length;
-    else if (event.key === "ArrowLeft") {
-      nextIndex = (currentIndex - 1 + items.length) % items.length;
-    } else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = items.length - 1;
-    else return;
+    let nextIndex: number | undefined;
+    const enabledPos = enabledIndices.indexOf(currentIndex);
+
+    if (event.key === "ArrowRight") {
+      nextIndex = enabledIndices[(enabledPos + 1) % enabledIndices.length];
+    } else if (event.key === "ArrowLeft") {
+      nextIndex =
+        enabledIndices[(enabledPos - 1 + enabledIndices.length) % enabledIndices.length];
+    } else if (event.key === "Home") {
+      nextIndex = enabledIndices[0];
+    } else if (event.key === "End") {
+      nextIndex = enabledIndices[enabledIndices.length - 1];
+    } else {
+      return;
+    }
 
     event.preventDefault();
-    const nextValue = items[nextIndex]?.value;
+    const nextValue = nextIndex !== undefined ? items[nextIndex]?.value : undefined;
     if (!nextValue) return;
     select(nextValue);
     tabRefs.current.get(nextValue)?.focus();
@@ -214,10 +230,11 @@ export function Tabs({
                 if (element) tabRefs.current.set(item.value, element);
                 else tabRefs.current.delete(item.value);
               }}
-              className={["relative z-[1] inline-flex shrink-0 items-center justify-center gap-[7px] rounded-[max(0px,calc(var(--radius-control)_-_3px))] border-0 bg-transparent px-3 [font-size:calc(0.8125rem*var(--font-scale))] leading-none [font-weight:var(--font-weight-medium)] whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2", variant === "grouped" ? "min-h-10" : "min-h-9", active && "text-[var(--text)]"].filter(Boolean).join(" ")}
+              className={["relative z-[1] inline-flex shrink-0 items-center justify-center gap-[7px] rounded-[max(0px,calc(var(--radius-control)_-_3px))] border-0 bg-transparent px-3 [font-size:calc(0.8125rem*var(--font-scale))] leading-none [font-weight:var(--font-weight-medium)] whitespace-nowrap text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.45] disabled:hover:text-[var(--text-secondary)]", variant === "grouped" ? "min-h-10" : "min-h-9", active && "text-[var(--text)]"].filter(Boolean).join(" ")}
               id={`${id}-tab-${index}`}
               role="tab"
               type="button"
+              disabled={item.disabled}
               tabIndex={active ? 0 : -1}
               aria-selected={active}
               aria-controls={active ? `${id}-panel-${index}` : undefined}

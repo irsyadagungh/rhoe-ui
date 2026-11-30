@@ -1,7 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { OverlayPanel } from "../lib/overlay-panel";
+import { OverlayPanel, type OverlayPanelVariant } from "../lib/overlay-panel";
+
+export type AppDrawerVariant = OverlayPanelVariant;
 
 export interface AppDrawerProps {
   trigger?: ReactNode;
@@ -10,6 +12,8 @@ export interface AppDrawerProps {
   description?: ReactNode;
   ariaLabel?: string;
   side?: "left" | "right";
+  /** Positioning variant: anchored flush to viewport edge ("docked") or inset with all four corners rounded ("floating"). Defaults to "docked". */
+  variant?: AppDrawerVariant;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -19,6 +23,11 @@ export interface AppDrawerProps {
   className?: string;
 }
 
-export function AppDrawer({ side = "right", width, ...props }: AppDrawerProps) {
-  return <OverlayPanel placement={side} size={width} {...props} />;
+export function AppDrawer({
+  side = "right",
+  variant = "docked",
+  width,
+  ...props
+}: AppDrawerProps) {
+  return <OverlayPanel placement={side} variant={variant} size={width} {...props} />;
 }

@@ -760,6 +760,10 @@
           "usage": "import { Button } from \"@/components/rhoe/button/button\"\nimport { AppDrawer } from \"@/components/rhoe/app-drawer/app-drawer\"\n\nexport function SettingsDrawer() {\n  return (\n    <AppDrawer trigger={<Button>Open settings</Button>} title=\"Workspace settings\">\n      {({ close }) => <Button onClick={close}>Done</Button>}\n    </AppDrawer>\n  )\n}",
           "examples": [
             {
+              "title": "Floating drawer",
+              "code": "<AppDrawer variant=\"floating\" side=\"right\" trigger={<Button>Open settings</Button>} title=\"Workspace settings\">{settings}</AppDrawer>"
+            },
+            {
               "title": "Left drawer",
               "code": "<AppDrawer side=\"left\" trigger={<Button>Menu</Button>} title=\"Navigation\">{navigation}</AppDrawer>"
             },
@@ -775,13 +779,15 @@
           ],
           "behavior": [
             "The panel slides from its configured side and exits along the same path.",
+            "Docked drawers anchor flush to the viewport edge with inner rounded corners, while floating drawers sit inset with 12px margin and all four corners rounded.",
             "Escape and backdrop press close non-blocking drawers.",
             "Page scrolling is locked while the drawer is open and restored after it closes."
           ],
           "accessibility": [
-            "Uses dialog and aria-modal semantics.",
-            "Focus moves into the drawer, stays trapped inside, and returns to the trigger after closing.",
-            "The close button, backdrop, and Escape key provide redundant dismissal paths."
+            "Uses role=\"dialog\" and aria-modal=\"true\", linking title and description via aria-labelledby and aria-describedby (falling back to ariaLabel).",
+            "Focus moves into the drawer on open, stays trapped inside via Tab/Shift+Tab, and returns to the trigger after closing.",
+            "The close button, backdrop, and Escape key provide redundant dismissal paths.",
+            "Respects prefers-reduced-motion and the none motion preset by disabling slide transitions."
           ],
           "api": [
             [
@@ -802,6 +808,12 @@
               "left | right",
               "right",
               "Side from which the drawer enters."
+            ],
+            [
+              "variant",
+              "\"docked\" | \"floating\"",
+              "\"docked\"",
+              "Positions the drawer flush against the viewport edge (docked) or inset with all corners rounded (floating)."
             ],
             [
               "open / defaultOpen",
@@ -830,8 +842,8 @@
             [
               "width",
               "number | string",
-              "min(28rem, viewport - 16px)",
-              "Drawer width."
+              "min(28rem, viewport - 16px / 24px)",
+              "Drawer width (automatically leaves viewport clearance in docked and floating variants)."
             ],
             [
               "blocking",
@@ -3522,7 +3534,7 @@
           ],
           "sourcePath": "registry/components/sidebar-navigation/sidebar-navigation.tsx",
           "installation": "Installs Sidebar Navigation with shared motion tokens and foundation styles.",
-          "usage": "import { SidebarNavigation } from \"@/components/rhoe/sidebar-navigation/sidebar-navigation\"\n\nconst groups = [\n  {\n    label: \"Docs\",\n    items: [\n      { href: \"/docs/introduction\", label: \"Introduction\" },\n      { href: \"/docs/installation\", label: \"Installation\" },\n    ],\n  },\n]\n\nexport function SidebarNavigationExample() {\n  return (\n    <SidebarNavigation\n      groups={groups}\n      activeHref=\"/docs/introduction\"\n    />\n  )\n}",
+          "usage": "import { SidebarNavigation } from \"@/components/rhoe/sidebar-navigation/sidebar-navigation\"\n\nconst groups = [\n  {\n    label: \"Docs\",\n    items: [\n      { href: \"/docs\", label: \"Introduction\" },\n      { href: \"/docs/installation\", label: \"Installation\" },\n    ],\n  },\n]\n\nexport function SidebarNavigationExample() {\n  return (\n    <SidebarNavigation\n      groups={groups}\n      activeHref=\"/docs\"\n    />\n  )\n}",
           "guidance": [
             "Use groups for destinations that share a task or content area.",
             "Show counts only when they help people choose a destination."
@@ -3657,18 +3669,19 @@
           ],
           "behavior": [
             "The selected indicator morphs between tab positions and widths.",
-            "Arrow keys, Home, and End move focus and selection."
+            "Arrow keys, Home, and End move focus and selection while skipping disabled tabs."
           ],
           "accessibility": [
-            "Uses tablist, tab, and tabpanel roles.",
-            "Only the selected tab panel is visible."
+            "Uses tablist, tab, and tabpanel roles with linked aria-controls and aria-labelledby attributes.",
+            "Only the selected tab panel is visible.",
+            "Disabled items apply native disabled attributes, prevent selection, and are skipped during Arrow, Home, and End keyboard navigation."
           ],
           "api": [
             [
               "items",
               "TabsItem[]",
               "—",
-              "Values, labels, icons, and panel content.",
+              "Values, labels, optional icons, panel content, and optional disabled boolean.",
               true
             ],
             [
@@ -3680,14 +3693,26 @@
             [
               "defaultValue",
               "string",
-              "first item",
+              "first enabled item",
               "Initial uncontrolled value."
+            ],
+            [
+              "onValueChange",
+              "(value: string) => void",
+              "—",
+              "Called when an enabled tab is selected."
             ],
             [
               "variant",
               "flat | grouped",
               "flat",
               "Visual treatment."
+            ],
+            [
+              "ariaLabel",
+              "string",
+              "\"Tabs\"",
+              "Accessible label applied to the tablist container."
             ],
             [
               "animatePanelHeight",
@@ -3829,7 +3854,7 @@
           ],
           "sourcePath": "registry/components/breadcrumb/breadcrumb.tsx",
           "installation": "Installs Breadcrumb and shared motion foundations.",
-          "usage": "\"use client\"\n\nimport { Breadcrumb } from \"@/components/rhoe/breadcrumb/breadcrumb\"\n\nexport function SettingsTrail() {\n  return (\n    <Breadcrumb\n      items={[\n        { label: \"Workspace\", href: \"/\" },\n        { label: \"Settings\", href: \"/settings\" },\n        { label: \"Billing\" },\n      ]}\n    />\n  )\n}",
+          "usage": "\"use client\"\n\nimport { Breadcrumb } from \"@/components/rhoe/breadcrumb/breadcrumb\"\n\nexport function SettingsTrail() {\n  return (\n    <Breadcrumb\n      items={[\n        { label: \"Workspace\", href: \"/\" },\n        { label: \"Settings\", href: \"#settings\" },\n        { label: \"Billing\" },\n      ]}\n    />\n  )\n}",
           "examples": [
             {
               "title": "Collapsed deep path",
@@ -5266,16 +5291,23 @@
           "usage": "\"use client\"\n\nimport { AvatarInfo } from \"@/components/rhoe/avatar-info/avatar-info\"\n\nexport function AccountMenu() {\n  return <AvatarInfo name=\"Ava Morgan\" email=\"ava@example.com\" side=\"right\" items={[{ id: \"settings\", label: \"Settings\", onSelect: () => {} }]} onSignOut={() => {}} />\n}",
           "examples": [
             {
+              "title": "Sidebar footer (full & bottom-anchored)",
+              "description": "Use variant=\"full\" and placement=\"bottom\" when placing AvatarInfo at the bottom of a sidebar so name and email stay visible and the menu opens upward without clipping.",
+              "code": "\"use client\"\n\nimport { AvatarInfo } from \"@/components/rhoe/avatar-info/avatar-info\"\n\nexport function SidebarAccountFooter() {\n  return (\n    <AvatarInfo\n      name=\"Ava Morgan\"\n      email=\"ava@example.com\"\n      side=\"left\"\n      placement=\"bottom\"\n      variant=\"full\"\n      onSignOut={() => {}}\n      className=\"w-full\"\n    />\n  )\n}"
+            },
+            {
               "title": "Morphing sign-out confirmation",
               "description": "Install Dialog separately and keep the menu open while the dialog is active.",
               "code": "\"use client\"\n\nimport { useState } from \"react\"\nimport { AvatarInfo } from \"@/components/rhoe/avatar-info/avatar-info\"\nimport { Dialog } from \"@/components/rhoe/dialog/dialog\"\n\nexport function AccountMenu() {\n  const [open, setOpen] = useState(false)\n\n  return (\n    <AvatarInfo\n      name=\"Ava Morgan\"\n      email=\"ava@example.com\"\n      signOutDialogOpen={open}\n      signOutTrigger={\n        <Dialog\n          open={open}\n          onOpenChange={setOpen}\n          title=\"Sign out?\"\n          description=\"You will need to sign in again.\"\n          tone=\"danger\"\n          continueLabel=\"Sign out\"\n          onContinue={() => { /* Call your sign-out action here. */ }}\n          trigger={<button type=\"button\">Sign out</button>}\n        />\n      }\n    />\n  )\n}"
             }
           ],
           "guidance": [
-            "Provide application-owned callbacks for account actions and sign out."
+            "Provide application-owned callbacks for account actions and sign out.",
+            "Use placement=\"bottom\" when anchored near the bottom edge of the viewport or inside a sidebar footer."
           ],
           "behavior": [
-            "The avatar expands horizontally before the actions open below; left opens toward the right and right opens toward the left, keeping the avatar to the left of the account details.",
+            "In compact variant, the avatar expands horizontally before the actions open; in full variant, name and email remain visible inside the padded surface while closed and actions expand vertically without shifting the header.",
+            "placement=\"top\" anchors at the top and opens downward, while placement=\"bottom\" anchors at the bottom and expands upward to avoid viewport clipping.",
             "Account details, actions and sign out are separated by subtle inset dividers. Sign out uses the danger tone.",
             "One shared hover highlight moves continuously between enabled actions, including sign out.",
             "The overlay uses a higher z-index when open and closes on outside press or Escape.",
@@ -5309,7 +5341,19 @@
               "side",
               "left | right",
               "right",
-              "Avatar placement: left expands rightward; right expands leftward."
+              "Horizontal anchor: left expands rightward; right expands leftward."
+            ],
+            [
+              "placement",
+              "top | bottom",
+              "top",
+              "Vertical anchor: top opens downward; bottom anchors to the bottom and opens upward."
+            ],
+            [
+              "variant",
+              "compact | full",
+              "compact",
+              "Closed display density: compact shows only the avatar; full displays avatar, name, and email immediately inside a padded surface."
             ],
             [
               "items",
@@ -5819,15 +5863,15 @@
           ],
           "sourcePath": "registry/components/line-chart/line-chart.tsx",
           "installation": "Installs Line Chart, Grouped Tabs, and the shared Rhoe UI foundation styles.",
-          "usage": "import { LineChart } from \"@/components/rhoe/line-chart/line-chart\"\n\nconst data = [\n  { label: \"Mon\", value: 42 },\n  { label: \"Tue\", value: 58 },\n  { label: \"Wed\", value: 51 },\n  { label: \"Thu\", value: 76 },\n]\n\nexport function RevenueChart() {\n  return (\n    <LineChart\n      data={data}\n      title=\"Weekly revenue\"\n      showAverage\n      format={{ style: \"currency\", currency: \"USD\", notation: \"compact\" }}\n    />\n  )\n}",
+          "usage": "import { LineChart } from \"@/components/rhoe/line-chart/line-chart\"\n\nconst data = [\n  { label: \"Nov 15\", value: 4200 },\n  { label: \"Nov 16\", value: 5800 },\n  { label: \"Nov 17\", value: 5100 },\n  { label: \"Nov 18\", value: 7600 },\n]\n\nconst previous = [\n  { label: \"Nov 8\", value: 3700 },\n  { label: \"Nov 9\", value: 4600 },\n  { label: \"Nov 10\", value: 4900 },\n  { label: \"Nov 11\", value: 6200 },\n]\n\nexport function RevenueChart() {\n  return (\n    <LineChart\n      data={data}\n      comparisonData={previous}\n      comparisonLabel=\"Previous 7 days\"\n      title=\"Total revenue\"\n      format={{ style: \"currency\", currency: \"USD\", maximumFractionDigits: 0 }}\n    />\n  )\n}",
           "examples": [
             {
-              "title": "Without average",
-              "code": "<LineChart data={data} showAverage={false} />"
+              "title": "Previous-period comparison",
+              "code": "<LineChart\n  data={currentData}\n  comparisonData={previousData}\n  comparisonLabel=\"Previous 30 days\"\n  title=\"Total revenue\"\n  format={{ style: \"currency\", currency: \"USD\", maximumFractionDigits: 0 }}\n/>"
             },
             {
-              "title": "Currency values",
-              "code": "<LineChart data={data} locale=\"en-US\" format={{ style: \"currency\", currency: \"USD\", notation: \"compact\" }} />"
+              "title": "Standalone LinePlot (no card header)",
+              "code": "import { LinePlot } from \"@/components/rhoe/line-chart/line-chart\"\n\n<LinePlot data={data} height={240} showAverage={false} />"
             },
             {
               "title": "Optional range tabs",
@@ -5836,22 +5880,23 @@
           ],
           "guidance": [
             "Use a line chart for ordered values that change over time or another continuous sequence.",
-            "Keep the data in chronological order and use format for units, currency, or percentages.",
-            "Use onRangeChange to supply the data that belongs to the selected range.",
-            "Use the average reference when viewers need a stable baseline for comparison."
+            "Pass comparisonData aligned index-for-index with data to compare the current period against a dashed previous-period baseline.",
+            "Import LinePlot directly when you only need the interactive SVG curve without the card frame and top-left total header.",
+            "Use onRangeChange to supply the data that belongs to the selected range."
           ],
           "behavior": [
+            "Displays an interactive top-left total readout (sum, average, or latest) that smoothly updates its RollingNumber, MorphingText label, and delta badge to the hovered point.",
+            "The vertical guide line and curve marker dots follow the pointer along the exact Bézier path via motion values with zero spring lag.",
+            "The hover tooltip stays anchored beside the active dot (right by default, flipping smoothly to the left before overflowing the container edge) and glides cleanly via spring physics without skipping frames.",
+            "Optional comparisonData shares the same vertical scale, renders a soft dashed previous-period line with a second hover dot, and shows the comparison value inside the tooltip.",
             "Only the portion of the curve above spikeThreshold changes to spikeColor; no point marker or badge is added.",
-            "The vertical scale shows readable values before pointer interaction.",
-            "When the pointer stops, the guide, point, and card remain fixed while the moving timeline updates the value passing beneath them.",
-            "Changing chart labels use Morphing Text; changing axis, average, and tooltip values use Rolling Number.",
-            "The average is calculated from the supplied values and rendered as a dashed reference line.",
             "Empty data renders a neutral empty state."
           ],
           "accessibility": [
-            "The SVG has an accessible chart label derived from the title.",
-            "Every label and value is repeated in visually hidden text for assistive technology.",
-            "Color is not the only distinction between the data line and average reference."
+            "The SVG plot is keyboard focusable (tabIndex=0) and supports ArrowLeft, ArrowRight, Home, and End keys to scrub across points and update the readout.",
+            "Every current datum and optional previous-period comparison value is repeated in visually hidden text for assistive technology.",
+            "Dashed line styles ensure the comparison curve and average reference remain distinguishable without relying on color alone.",
+            "Respects prefers-reduced-motion and the none motion preset by disabling spring transitions and jumping tooltip placement immediately."
           ],
           "api": [
             [
@@ -5866,6 +5911,60 @@
               "string",
               "—",
               "Optional chart heading and supporting copy."
+            ],
+            [
+              "comparisonData",
+              "readonly LineChartDatum[]",
+              "—",
+              "Optional previous-period series rendered as a soft dashed curve with dual hover markers and automatic delta."
+            ],
+            [
+              "comparisonLabel / currentLabel",
+              "string",
+              "\"Previous period\" / \"Current\"",
+              "Legend and tooltip labels for the comparison and current series."
+            ],
+            [
+              "metric / metricFormat",
+              "number / Intl.NumberFormatOptions",
+              "auto (sum) / format",
+              "Overrides the resting top-left total value and formatting; updates to the hovered point value while scrubbing."
+            ],
+            [
+              "metricMode",
+              "\"sum\" | \"average\" | \"latest\"",
+              "\"sum\"",
+              "How the resting top-left total is computed when metric is omitted."
+            ],
+            [
+              "metricLabel",
+              "string",
+              "title or \"Total\"",
+              "Resting label above the top-left readout; morphs to the hovered point label while scrubbing."
+            ],
+            [
+              "delta / deltaTone",
+              "string / \"positive\" | \"negative\" | \"neutral\"",
+              "auto / \"positive\"",
+              "Optional trend delta pill shown beside the resting total (auto-computed from comparisonData when omitted)."
+            ],
+            [
+              "showMetric",
+              "boolean",
+              "auto",
+              "Shows or hides the interactive top-left total readout."
+            ],
+            [
+              "variant",
+              "\"bordered\" | \"filled\" | \"ghost\"",
+              "\"bordered\"",
+              "Surface container style: bordered card, borderless filled card, or frameless ghost layout."
+            ],
+            [
+              "showTooltip",
+              "boolean",
+              "true",
+              "Shows or hides the sliding hover tooltip beside the active curve dot."
             ],
             [
               "height",
@@ -5889,7 +5988,7 @@
               "ranges",
               "readonly LineChartRange[]",
               "—",
-              "Optional grouped range tabs shown at the top right of the chart."
+              "Optional grouped range tabs ({ value, label, disabled? }) shown at the top right of the chart."
             ],
             [
               "range / defaultRange",
@@ -5985,8 +6084,12 @@
               "code": "<BarChart data={data} format={{ style: \"currency\", currency: \"USD\", notation: \"compact\" }} />"
             },
             {
+              "title": "Surface variants",
+              "code": "<BarChart data={data} variant=\"filled\" title=\"Earned so far\" metric={11300} />\n<BarChart data={data} variant=\"ghost\" title=\"Earned so far\" metric={11300} />"
+            },
+            {
               "title": "Optional range tabs",
-              "code": "<BarChart\n  data={data}\n  ranges={[{ value: \"7d\", label: \"7D\" }, { value: \"30d\", label: \"30D\" }]}\n  range={range}\n  onRangeChange={setRange}\n/>"
+              "code": "<BarChart\n  data={data}\n  ranges={[{ value: \"weekly\", label: \"Weekly\" }, { value: \"monthly\", label: \"Monthly\" }, { value: \"yearly\", label: \"Yearly\", disabled: true }]}\n  range={range}\n  onRangeChange={setRange}\n/>"
             }
           ],
           "guidance": [
@@ -5996,15 +6099,16 @@
             "Use onRangeChange to provide the data for the selected range."
           ],
           "behavior": [
+            "Adding or removing bars smoothly slides existing bars aside (left/right in vertical mode, downward/upward in horizontal mode) via AnimatePresence.",
+            "Hovering or focusing a bar dynamically updates both the top-left RollingNumber & MorphingText header and the moving tooltip.",
             "Bars animate from zero when first rendered and transition smoothly when values change.",
-            "Pointer and keyboard focus reveal the same moving value card.",
-            "Labels use Morphing Text and numeric values use Rolling Number.",
             "Empty data renders a neutral empty state."
           ],
           "accessibility": [
-            "Every bar is keyboard focusable and has a formatted label and value.",
+            "Every bar is keyboard focusable with a formatted aria-label combining label and value, and reveals the same readout on focus.",
             "All data is repeated in visually hidden text for assistive technology.",
-            "Values remain understandable without relying on color."
+            "Optional range tabs support disabled items and full WAI-ARIA keyboard navigation.",
+            "Respects prefers-reduced-motion and the none motion preset by disabling bar slide and height animations."
           ],
           "api": [
             [
@@ -6024,19 +6128,25 @@
               "metric / metricFormat",
               "number / Intl.NumberFormatOptions",
               "—",
-              "Optional KPI headline rendered with Rolling Number and independent number formatting."
+              "Optional KPI headline rendered with Rolling Number; updates dynamically to the active bar on hover or focus."
             ],
             [
               "delta / deltaTone",
               "string / success | danger | neutral",
               "— / success",
-              "Optional trend pill displayed beside the metric."
+              "Optional trend pill displayed beside the resting metric."
+            ],
+            [
+              "variant",
+              "\"bordered\" | \"filled\" | \"ghost\"",
+              "\"bordered\"",
+              "Surface container style: bordered card, borderless filled card, or frameless ghost layout."
             ],
             [
               "ranges",
               "readonly BarChartRange[]",
               "—",
-              "Optional grouped range tabs shown at the top right."
+              "Optional grouped range tabs ({ value, label, disabled? }) shown at the top right."
             ],
             [
               "range / defaultRange",
@@ -6098,10 +6208,243 @@
           ],
           "related": [
             "line-chart",
+            "donut-chart",
             "rolling-number"
           ],
           "previewType": "INLINE",
           "previewKey": "bar-chart"
+        },
+        {
+          "name": "donut-chart",
+          "title": "Donut Chart",
+          "description": "A responsive animated donut chart with interactive center readout, two-way synced breakdown legend, and surface variants.",
+          "lede": "Shows proportional composition at a glance with rounded segments, an animated total-to-slice center readout, and flexible breakdown layouts.",
+          "keywords": [
+            "chart",
+            "donut",
+            "pie",
+            "ring",
+            "share",
+            "breakdown",
+            "data visualization"
+          ],
+          "sourcePath": "registry/components/donut-chart/donut-chart.tsx",
+          "installation": "Installs Donut Chart (and DonutPlot), Grouped Tabs, Rolling Number, Morphing Text, and shared Rhoe UI motion foundations.",
+          "usage": "import { DonutChart } from \"@/components/rhoe/donut-chart/donut-chart\"\n\nconst data = [\n  { label: \"Subscriptions\", value: 74200 },\n  { label: \"Enterprise\", value: 48600 },\n  { label: \"Add-ons\", value: 23400 },\n  { label: \"Services\", value: 14800 },\n]\n\nexport function RevenueMixChart() {\n  return (\n    <DonutChart\n      data={data}\n      title=\"Revenue mix\"\n      totalLabel=\"Total revenue\"\n      format={{ style: \"currency\", currency: \"USD\", maximumFractionDigits: 0 }}\n    />\n  )\n}",
+          "examples": [
+            {
+              "title": "Compact bottom breakdown",
+              "code": "<DonutChart\n  data={data}\n  variant=\"filled\"\n  breakdown=\"compact\"\n  breakdownPlacement=\"bottom\"\n  title=\"Revenue mix\"\n/>"
+            },
+            {
+              "title": "Donut only (no legend)",
+              "code": "<DonutChart\n  data={data}\n  variant=\"ghost\"\n  breakdown=\"none\"\n  totalLabel=\"Active users\"\n/>"
+            },
+            {
+              "title": "Standalone DonutPlot",
+              "code": "import { DonutPlot } from \"@/components/rhoe/donut-chart/donut-chart\"\n\n<DonutPlot data={data} size={184} thickness={20} totalLabel=\"Total\" />"
+            }
+          ],
+          "guidance": [
+            "Use Donut Chart for part-to-whole breakdowns with 2 to 6 distinct categories.",
+            "Choose full breakdown when exact values and percentages matter at a glance, compact for tight cards, or none when the interactive center readout is enough.",
+            "Place the breakdown on the right in wide containers and at the bottom in narrow columns or vertical dashboard cards.",
+            "Import DonutPlot directly when you only need the interactive ring without a card frame or header."
+          ],
+          "behavior": [
+            "Rounded arc segments animate smoothly via spring physics whenever values or ranges change.",
+            "Hovering or focusing either a donut slice or a breakdown item highlights the matching segment, subtly dims other slices, and updates the center RollingNumber, MorphingText label, and share percentage.",
+            "Leaving the ring or breakdown smoothly restores the resting total readout.",
+            "Empty or zero-sum data renders a neutral empty state."
+          ],
+          "accessibility": [
+            "The SVG uses role=\"group\" so every interactive segment remains reachable by screen readers, each with a formatted aria-label and aria-pressed state.",
+            "Roving tabIndex provides a single keyboard Tab stop into the ring; Arrow keys, Home, and End move DOM focus cleanly between segments while Escape clears the selection.",
+            "Visible focus outlines and strokes highlight keyboard-focused segments and breakdown items.",
+            "All category labels, formatted values, and percentages are repeated in visually hidden text for assistive technology.",
+            "Respects prefers-reduced-motion and the none motion preset by disabling arc spring animations."
+          ],
+          "api": [
+            [
+              "data",
+              "readonly DonutChartDatum[]",
+              "—",
+              "Category labels, numeric values, and optional custom color strings.",
+              true
+            ],
+            [
+              "title / description",
+              "string",
+              "—",
+              "Optional chart heading and supporting copy."
+            ],
+            [
+              "totalLabel / totalValue",
+              "string / number",
+              "\"Total\" / sum",
+              "Resting label and optional numeric override displayed inside the donut center."
+            ],
+            [
+              "variant",
+              "\"bordered\" | \"filled\" | \"ghost\"",
+              "\"bordered\"",
+              "Surface container style: bordered card, borderless filled card, or frameless ghost layout."
+            ],
+            [
+              "breakdown",
+              "\"full\" | \"compact\" | \"none\"",
+              "\"full\"",
+              "Legend detail level: detailed value + percentage list, compact pill wrap, or donut ring only."
+            ],
+            [
+              "breakdownPlacement",
+              "\"right\" | \"bottom\"",
+              "auto",
+              "Places the breakdown beside the ring (stacking cleanly on small screens) or below it."
+            ],
+            [
+              "size / thickness",
+              "number",
+              "220 / 28",
+              "Outer diameter (clamped >= 156) and ring thickness in pixels."
+            ],
+            [
+              "cornerRadius",
+              "number",
+              "4",
+              "Subtle corner radius on each annular sector edge in pixels."
+            ],
+            [
+              "ranges",
+              "readonly DonutChartRange[]",
+              "—",
+              "Optional grouped range tabs ({ value, label, disabled? }) shown at the top right."
+            ],
+            [
+              "range / defaultRange",
+              "string",
+              "first range",
+              "Controlled or initial active range."
+            ],
+            [
+              "onRangeChange",
+              "(range: string) => void",
+              "—",
+              "Called when a range tab is selected."
+            ],
+            [
+              "locale",
+              "Intl.LocalesArgument",
+              "en-US",
+              "Locale used to format center, breakdown, and accessible numbers."
+            ],
+            [
+              "format",
+              "Intl.NumberFormatOptions",
+              "—",
+              "Number, currency, percentage, or compact formatting shared across the chart."
+            ],
+            [
+              "className",
+              "string",
+              "—",
+              "Additional classes applied to the figure root."
+            ]
+          ],
+          "customization": "Default slice colors inherit Rhoe UI semantic tokens (--focus, --info, --success, --warning, --danger) and can be overridden per datum via color.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/rolling-number/rolling-number.tsx",
+            "components/rhoe/tabs/tabs.tsx",
+            "components/rhoe/donut-chart/donut-chart.tsx"
+          ],
+          "related": [
+            "bar-chart",
+            "line-chart",
+            "metric-card"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "donut-chart"
+        },
+        {
+          "name": "metric-card",
+          "title": "Metric Card",
+          "description": "Props-only KPI card displaying a top-left label, animated RollingNumber value with optional prefix or suffix, top-right badge, and MorphingText context.",
+          "lede": "Communicates key metrics cleanly with animated counters and zero boilerplate layout.",
+          "keywords": [
+            "metric",
+            "kpi",
+            "stat",
+            "card",
+            "dashboard",
+            "analytics",
+            "counter",
+            "rolling number"
+          ],
+          "sourcePath": "registry/components/metric-card/metric-card.tsx",
+          "usage": "import { MetricCard } from \"@/components/rhoe/metric-card/metric-card\";\n\nexport function Example() {\n  return (\n    <MetricCard\n      label=\"Net Revenue\"\n      prefix=\"$\"\n      value={48920}\n      badge=\"+18.4%\"\n      badgeTone=\"success\"\n      context=\"vs previous 30 days\"\n    />\n  );\n}",
+          "guidance": [
+            "Provide only label, value, and context for minimal KPI cards, and add prefix, suffix, or badge when units or trend deltas clarify the number.",
+            "Keep prefix and suffix strictly for units attached to value (such as $, %, or ms) while placing comparative commentary in context.",
+            "Use bordered or spotlight variants for hero KPIs and filled for secondary supporting metrics."
+          ],
+          "behavior": [
+            "Numeric values roll smoothly via RollingNumber whenever the value prop updates.",
+            "Context captions and optional badge labels cross-morph smoothly via MorphingText.",
+            "Spotlight mode tracks pointer coordinates with motion values and no React re-renders."
+          ],
+          "accessibility": [
+            "Associates the article landmark with its label via aria-labelledby.",
+            "RollingNumber exposes the formatted value to assistive technologies via a screen-reader-only live region.",
+            "Disables spotlight tracking and spring hover lift when prefers-reduced-motion or the none preset is active."
+          ],
+          "api": [
+            ["label", "string", "—", "Metric label shown at the top-left of the card.", true],
+            ["value", "number", "—", "Numeric value animated with RollingNumber.", true],
+            ["context", "string", "—", "Supporting context shown beneath the value.", true],
+            ["prefix", "string", "—", "Text prefix attached before value (e.g. \"$\")."],
+            ["suffix", "string", "—", "Text suffix attached after value (e.g. \"%\", \"ms\")."],
+            ["badge", "string", "—", "Optional badge label shown at the top-right."],
+            ["badgeTone", "\"neutral\" | \"success\" | \"warning\" | \"danger\"", "\"neutral\"", "Semantic color tone for the optional badge."],
+            ["format", "Intl.NumberFormatOptions", "—", "Number formatting options passed to RollingNumber."],
+            ["locale", "Intl.LocalesArgument", "\"en-US\"", "Locale used when formatting the value."],
+            ["variant", "\"bordered\" | \"filled\" | \"elevated\" | \"ghost\"", "\"bordered\"", "Card surface treatment (ghost removes card frame for unified grid layouts)."],
+            ["spotlight", "boolean", "false", "Enables a subtle cursor-following radial spotlight over any variant."],
+            ["interactive", "boolean", "auto", "Enables gentle hover lift on pointer hover (automatically enabled for clickable non-ghost cards)."],
+            ["onClick", "() => void", "—", "Makes the metric card clickable with keyboard Enter/Space support."],
+            ["selected", "boolean", "false", "Highlights the card as selected with visual emphasis and aria-pressed state."],
+            ["ariaLabel", "string", "—", "Optional accessible label override when the card is clickable."],
+            ["className", "string", "—", "Additional classes applied to the root article."]
+          ],
+          "examples": [
+            {
+              "title": "Filled with suffix & spotlight",
+              "code": "<MetricCard\n  variant=\"filled\"\n  spotlight\n  label=\"Availability\"\n  value={99.94}\n  format={{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}\n  suffix=\"%\"\n  badge=\"Healthy\"\n  badgeTone=\"success\"\n  context=\"Across 14 edge regions\"\n/>"
+            },
+            {
+              "title": "Elevated minimal KPI",
+              "code": "<MetricCard\n  variant=\"elevated\"\n  label=\"Edge Latency\"\n  value={142}\n  suffix=\"ms\"\n  context=\"p95 API response time\"\n/>"
+            }
+          ],
+          "customization": "All typography weights, scale, surfaces, borders, and focus tokens inherit automatically from Rhoe UI foundation.css.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/badge/badge.tsx",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/rolling-number/rolling-number.tsx",
+            "components/rhoe/metric-card/metric-card.tsx"
+          ],
+          "related": [
+            "card",
+            "rolling-number",
+            "bar-chart",
+            "line-chart"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "metric-card"
         }
       ]
     },
@@ -6439,7 +6782,7 @@
           ],
           "sourcePath": "registry/components/pricing-card/pricing-card.tsx",
           "installation": "Installs Pricing Card, Tabs, Rolling Number, Morphing Text, Badge, Button, and shared motion tokens.",
-          "usage": "\"use client\"\n\nimport { PricingCard } from \"@/components/rhoe/pricing-card/pricing-card\"\n\nexport function PricingCardExample() {\n  return (\n    <PricingCard\n      name=\"Pro All-Access\"\n      description=\"Production-ready UI components for modern applications.\"\n      badge=\"Popular\"\n      highlight\n      tabs={[\n        { key: \"monthly\", label: \"Monthly\", interval: \"mo\" },\n        { key: \"yearly\", label: \"Yearly\", interval: \"yr\", badge: \"Save 20%\" },\n      ]}\n      price={{ monthly: 19, yearly: 190 }}\n      features={[\n        { text: \"30+ core UI components\" },\n        {\n          text: (tab) =>\n            tab === \"yearly\"\n              ? \"Unlimited production apps (Annual perk)\"\n              : \"Up to 5 production apps\",\n        },\n        { text: \"Priority developer support\" },\n      ]}\n      action={{\n        label: \"Get Started\",\n        variant: \"filled\",\n        tone: \"primary\",\n        href: \"/signup\",\n      }}\n    />\n  )\n}",
+          "usage": "\"use client\"\n\nimport { PricingCard } from \"@/components/rhoe/pricing-card/pricing-card\"\n\nexport function PricingCardExample() {\n  return (\n    <PricingCard\n      name=\"Pro All-Access\"\n      description=\"Production-ready UI components for modern applications.\"\n      badge=\"Popular\"\n      highlight\n      tabs={[\n        { key: \"monthly\", label: \"Monthly\", interval: \"mo\" },\n        { key: \"yearly\", label: \"Yearly\", interval: \"yr\", badge: \"Save 20%\" },\n      ]}\n      price={{ monthly: 19, yearly: 190 }}\n      features={[\n        { text: \"30+ core UI components\" },\n        {\n          text: (tab) =>\n            tab === \"yearly\"\n              ? \"Unlimited production apps (Annual perk)\"\n              : \"Up to 5 production apps\",\n        },\n        { text: \"Priority developer support\" },\n      ]}\n      action={{\n        label: \"Get Started\",\n        variant: \"filled\",\n        tone: \"primary\",\n        href: \"/sign-up\",\n      }}\n    />\n  )\n}",
           "examples": [
             {
               "title": "Filled variant with static tier",
@@ -6598,6 +6941,159 @@
           ],
           "previewType": "INLINE",
           "previewKey": "pricing-card"
+        },
+        {
+          "name": "card",
+          "title": "Card",
+          "description": "Structured card with header icon, title, subtitle, top-right badge, description body, footer context and action button, cursor spotlight glow, and whole-card clickability.",
+          "lede": "Frames structured product modules with optional spotlight motion and independent card or button triggers.",
+          "keywords": [
+            "card",
+            "surface",
+            "spotlight",
+            "panel",
+            "tile",
+            "layout",
+            "interactive"
+          ],
+          "sourcePath": "registry/components/card/card.tsx",
+          "usage": "import { Layers } from \"lucide-react\";\nimport { Card } from \"@/components/rhoe/card/card\";\n\nexport function Example() {\n  return (\n    <Card\n      variant=\"bordered\"\n      spotlight\n      icon={<Layers />}\n      title=\"Motion Tokens\"\n      subtitle=\"Spring & timing presets\"\n      badge=\"Ready\"\n      badgeTone=\"success\"\n      description=\"Shared physics curves that automatically respect reduced motion.\"\n      footerContext=\"Updated 2h ago\"\n      action={{ label: \"Configure\", onClick: () => {} }}\n    />\n  );\n}",
+          "guidance": [
+            "Use Card for structured feature, integration, or workspace items with an icon header, description, and optional footer action.",
+            "Combine the boolean spotlight prop with any variant (bordered, filled, or elevated) for subtle cursor-tracking highlight.",
+            "You can make the whole card clickable via href or onClick while keeping the footer action button independently interactive."
+          ],
+          "behavior": [
+            "Interactive cards lift gently on hover with spring physics and settle softly on press.",
+            "Enabling spotlight renders a cursor-following radial sheen over any surface variant using motion values without React re-renders.",
+            "Footer button clicks stop propagation so clicking the action button never double-triggers the card click handler."
+          ],
+          "accessibility": [
+            "Uses a stretched anchor overlay when href is combined with a footer button so interactive controls are never nested.",
+            "Clickable cards with onClick support Enter and Space keyboard activation and display a visible focus ring.",
+            "Respects prefers-reduced-motion and the none motion preset by disabling hover lift and spotlight motion."
+          ],
+          "api": [
+            ["icon", "ReactNode", "—", "Leading icon rendered in the top-left header tile."],
+            ["title", "ReactNode", "—", "Primary heading displayed beside the icon.", true],
+            ["subtitle", "ReactNode", "—", "Secondary line rendered beneath the title."],
+            ["badge", "ReactNode", "—", "Optional badge rendered in the top-right corner of the header."],
+            ["badgeTone", "\"neutral\" | \"success\" | \"warning\" | \"danger\"", "\"neutral\"", "Semantic color tone for the header badge."],
+            ["description", "ReactNode", "—", "Body description rendered below the header."],
+            ["children", "ReactNode", "—", "Optional additional content rendered inside the body."],
+            ["footerContext", "ReactNode", "—", "Left-side footer metadata text or custom ReactNode."],
+            ["action", "CardAction", "—", "Optional right-side footer Button or ButtonLink configuration."],
+            ["variant", "\"bordered\" | \"filled\" | \"elevated\"", "\"bordered\"", "Card surface treatment."],
+            ["spotlight", "boolean", "false", "Enables a subtle cursor-following radial spotlight over any variant."],
+            ["interactive", "boolean", "auto", "Enables gentle hover lift even without href or onClick."],
+            ["href", "string", "—", "Makes the entire card navigate to this URL when clicked."],
+            ["onClick", "() => void", "—", "Makes the entire card trigger this callback when clicked."],
+            ["className", "string", "—", "Additional classes applied to the card container."]
+          ],
+          "examples": [
+            {
+              "title": "Filled with spotlight & whole-card link",
+              "code": "<Card\n  variant=\"filled\"\n  spotlight\n  href=\"/docs/motion\"\n  icon={<Layers />}\n  title=\"Motion Presets\"\n  subtitle=\"Global runtime\"\n  description=\"Switch between subtle, expressive, or reduced motion globally.\"\n  footerContext=\"3 presets\"\n/>"
+            },
+            {
+              "title": "Elevated with primary footer action",
+              "code": "<Card\n  variant=\"elevated\"\n  icon={<ShieldCheck />}\n  title=\"Registry Access\"\n  subtitle=\"Scoped CLI tokens\"\n  badge=\"Active\"\n  badgeTone=\"success\"\n  description=\"Generate revocable personal tokens for CI pipelines.\"\n  footerContext=\"3 of 3 slots available\"\n  action={{ label: \"Manage\", variant: \"filled\", tone: \"primary\", onClick: () => {} }}\n/>"
+            }
+          ],
+          "customization": "Card radius, surfaces, border hairlines, typography weights, and spotlight hue derive directly from Rhoe UI foundation.css variables.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/icon-morph/icon-morph.tsx",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/badge/badge.tsx",
+            "components/rhoe/button/button.tsx",
+            "components/rhoe/card/card.tsx"
+          ],
+          "related": [
+            "media-card",
+            "metric-card",
+            "expandable-card"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "card"
+        },
+        {
+          "name": "media-card",
+          "title": "Media Card",
+          "description": "Full-bleed photo card with smooth hover zoom, optional floating badge, title, description, footer context and action button, and whole-card clickability.",
+          "lede": "Showcases editorial imagery, articles, or visual templates with tactile hover zoom and a clean footer row.",
+          "keywords": [
+            "media",
+            "card",
+            "image",
+            "photo",
+            "cover",
+            "zoom",
+            "article",
+            "gallery"
+          ],
+          "sourcePath": "registry/components/media-card/media-card.tsx",
+          "usage": "import { MediaCard } from \"@/components/rhoe/media-card/media-card\";\n\nexport function Example() {\n  return (\n    <MediaCard\n      image=\"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80\"\n      imageAlt=\"Glacial valley reflections at dusk\"\n      badge=\"Case Study\"\n      title=\"Alpine Telemetry\"\n      description=\"Real-time spatial interfaces designed for clarity in low-contrast conditions.\"\n      footerContext=\"6 min read · Nov 2026\"\n      action={{ label: \"Read\", href: \"#\" }}\n    />\n  );\n}",
+          "guidance": [
+            "Use MediaCard whenever a card leads with a full-bleed cover image or thumbnail instead of an icon header.",
+            "Pass text metadata or compact components like AvatarGroup into footerContext on the left while pairing an optional Button or ButtonLink action on the right.",
+            "Choose 16/9 for landscape previews, 4/3 for editorial cards, or 1/1 for square grids."
+          ],
+          "behavior": [
+            "Hovering anywhere on the card smoothly scales the cover photograph inside its overflow-clipped frame.",
+            "Supports whole-card clickability via href or onClick alongside an independently clickable footer action button.",
+            "Supports bordered, filled, elevated, and cursor-tracking spotlight surface variants."
+          ],
+          "accessibility": [
+            "Requires descriptive imageAlt text on every cover image.",
+            "Avoids nested interactive HTML elements by using a stretched overlay link when href is paired with a footer action.",
+            "Disables cover image zoom, spotlight glow, and hover lift when reduced motion is enabled."
+          ],
+          "api": [
+            ["image", "string", "—", "Image source URL for the top full-bleed cover.", true],
+            ["imageAlt", "string", "—", "Accessible alternative text describing the image.", true],
+            ["aspectRatio", "\"16/9\" | \"4/3\" | \"1/1\" | \"3/4\"", "\"16/9\"", "Aspect ratio applied to the cover image frame."],
+            ["badge", "ReactNode", "—", "Optional floating badge displayed in the top-right corner of the image."],
+            ["badgeTone", "\"neutral\" | \"success\" | \"warning\" | \"danger\"", "\"neutral\"", "Semantic color tone for the floating badge."],
+            ["title", "ReactNode", "—", "Primary heading rendered beneath the cover image.", true],
+            ["description", "ReactNode", "—", "Supporting description rendered beneath the title."],
+            ["footerContext", "ReactNode", "—", "Left-side footer metadata text or custom ReactNode."],
+            ["action", "MediaCardAction", "—", "Optional right-side footer Button or ButtonLink configuration."],
+            ["variant", "\"bordered\" | \"filled\" | \"elevated\"", "\"bordered\"", "Card surface treatment."],
+            ["spotlight", "boolean", "false", "Enables a subtle cursor-following radial spotlight over any variant."],
+            ["interactive", "boolean", "auto", "Enables gentle hover lift even without href or onClick."],
+            ["href", "string", "—", "Makes the entire card navigate to this URL when clicked."],
+            ["onClick", "() => void", "—", "Makes the entire card trigger this callback when clicked."],
+            ["className", "string", "—", "Additional classes applied to the card container."]
+          ],
+          "examples": [
+            {
+              "title": "Filled 4:3 card with ReactNode footer & spotlight",
+              "code": "<MediaCard\n  variant=\"filled\"\n  spotlight\n  aspectRatio=\"4/3\"\n  image=\"/cover.jpg\"\n  imageAlt=\"Mountain lake framed by pine trees\"\n  badge=\"Featured\"\n  badgeTone=\"success\"\n  title=\"Quiet Systems\"\n  description=\"Restrained motion curves and adaptive tokens.\"\n  footerContext={<AvatarGroup items={authors} max={3} size={26} mode=\"none\" />}\n  action={{ label: \"Explore\", variant: \"filled\", tone: \"primary\", href: \"#\" }}\n/>"
+            },
+            {
+              "title": "Elevated square card clickable via href",
+              "code": "<MediaCard\n  variant=\"elevated\"\n  aspectRatio=\"1/1\"\n  href=\"#alpine-telemetry\"\n  image=\"/cover.jpg\"\n  imageAlt=\"Glacial valley at dusk\"\n  title=\"Alpine Telemetry\"\n  footerContext=\"Nov 2026\"\n/>"
+            }
+          ],
+          "customization": "MediaCard shares the same surface, radius, footer hairline, and typography foundation tokens as Card.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/icon-morph/icon-morph.tsx",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/badge/badge.tsx",
+            "components/rhoe/button/button.tsx",
+            "components/rhoe/media-card/media-card.tsx"
+          ],
+          "related": [
+            "card",
+            "metric-card",
+            "avatar-group"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "media-card"
         }
       ]
     },

@@ -163,7 +163,8 @@ export function PricingCard({
       className={[
         "relative flex w-full flex-col justify-between rounded-[var(--radius-shell)] border p-6 text-[var(--text)] transition-all duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
         variant === "bordered" && "bg-[var(--surface)]",
-        variant === "filled" && "bg-[var(--surface-muted)]",
+        /* BACKUP: variant === "filled" && "bg-[var(--surface-muted)]", */
+        variant === "filled" && "bg-[var(--surface)]",
         !highlight && variant === "bordered" && "border-[var(--border)] shadow-[var(--shadow-resting)]",
         !highlight && variant === "filled" && "border-transparent",
         highlight && "border-[var(--primary)] shadow-[var(--shadow-floating)] ring-1 ring-[var(--primary)]/20",

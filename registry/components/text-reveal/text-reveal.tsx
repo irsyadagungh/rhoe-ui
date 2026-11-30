@@ -81,8 +81,8 @@ export function TextReveal({
       {...props}
       ref={ref}
       className={["inline", className].filter(Boolean).join(" ")}
-      aria-label={children}
     >
+      <span className="sr-only">{children}</span>
       <span className="whitespace-pre-wrap" aria-hidden="true">
         {parts.map((part, index) => {
           if (!part.animated) {

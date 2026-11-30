@@ -15,14 +15,16 @@ export function ComponentPreview({
   preview,
   sandbox,
   code,
+  codeFallback,
   filename,
   variants = [],
   showReplay = true,
 }: {
   preview?: ReactNode;
   sandbox?: ReactNode;
-  code: string;
-  filename: string;
+  code?: string;
+  codeFallback?: ReactNode;
+  filename?: string;
   variants?: ComponentPreviewVariant[];
   showReplay?: boolean;
 }) {
@@ -46,6 +48,14 @@ export function ComponentPreview({
     <PreviewCanvas showReplay={showReplay}>{preview}</PreviewCanvas>
   ));
 
+  if (!code && !codeFallback) {
+    return (
+      <div className={styles.componentPreview}>
+        <div className={styles.componentPreviewCard}>{previewContent}</div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.componentPreview}>
       <Tabs
@@ -64,13 +74,15 @@ export function ComponentPreview({
             value: "code",
             label: "Code",
             icon: <Code2 size={15} />,
-            content: (
+            content: code ? (
               <CodeBlock
                 code={code}
                 language="tsx"
                 filename={filename}
                 variant="embedded"
               />
+            ) : (
+              <div className="p-5">{codeFallback}</div>
             ),
           },
         ]}

@@ -36,9 +36,9 @@ export interface TooltipProps extends Omit<ComponentPropsWithoutRef<"button">, "
 }
 
 const triggerSizeClass: Record<TooltipSize, string> = {
-  small: "size-8 [&>svg]:size-[14px]",
-  medium: "size-[46px] [&>svg]:size-[18px]",
-  large: "size-[52px] [&>svg]:size-5",
+  small: "size-8 [&_svg]:size-[14px]",
+  medium: "size-[46px] [&_svg]:size-[18px]",
+  large: "size-[52px] [&_svg]:size-5",
 };
 
 const triggerAppearanceClass: Record<TooltipVariant, string> = {

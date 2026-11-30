@@ -3,8 +3,9 @@ import { CodeBlock } from "@/registry/components/code-block/code-block";
 import { ExpandableCard } from "@/registry/components/expandable-card/expandable-card";
 import { AnimatedListExample } from "./previews/animated-list";
 import { BadgeExample } from "./previews/badge";
-import { AvatarExample, AvatarInfoExample } from "./previews/avatar";
-import { BarChartExample } from "./previews/bar-chart";
+import { AvatarExample, AvatarInfoSandbox } from "./previews/avatar";
+import { BarChartSandbox } from "./previews/bar-chart";
+import { DonutChartSandbox } from "./previews/donut-chart";
 import { ButtonExample } from "./previews/button";
 import { CalendarSandbox } from "./previews/calendar";
 import { AppDrawerSandbox } from "./previews/app-drawer";
@@ -26,7 +27,7 @@ import { DynamicListInputExample } from "./previews/dynamic-list-input";
 import { PricingCardExample } from "./previews/pricing-card";
 import { InputExample } from "./previews/input";
 import { LoadingIndicatorExample } from "./previews/loading-indicator";
-import { LineChartExample } from "./previews/line-chart";
+import { LineChartSandbox } from "./previews/line-chart";
 import { MeterSandbox } from "./previews/meter";
 import { ModalSandbox } from "./previews/modal";
 import { NavigationExample } from "./previews/navigation";
@@ -55,6 +56,9 @@ import { PaginationSandbox } from "./previews/pagination";
 import { StepperSandbox } from "./previews/stepper";
 import { CommandPaletteSandbox } from "./previews/command-palette";
 import { AvatarGroupSandbox } from "./previews/avatar-group";
+import { CardSandbox } from "./previews/card";
+import { MediaCardSandbox } from "./previews/media-card";
+import { MetricCardSandbox } from "./previews/metric-card";
 import { TodoCalendarSandbox } from "../blocks/previews/todo-calendar";
 import { AuthFormExample } from "../blocks/previews/auth-form";
 import { RealtimeLineChartExample } from "../blocks/previews/realtime-line-chart";
@@ -102,10 +106,7 @@ export function getComponentPreview(name: string): PreviewDefinition {
       { value: "default", label: "Default", preview: <AvatarExample /> },
       { value: "grouped", label: "Grouped", preview: <AvatarExample grouped /> },
     ] };
-    case "avatar-info": return { showReplay: false, variants: [
-      { value: "right", label: "Right", preview: <AvatarInfoExample side="right" /> },
-      { value: "left", label: "Left", preview: <AvatarInfoExample side="left" /> },
-    ] };
+    case "avatar-info": return { sandbox: <AvatarInfoSandbox /> };
     case "badge": return { showReplay: false, variants: [
       { value: "filled", label: "Filled", preview: <BadgeExample variant="filled" /> },
       { value: "bordered", label: "Bordered", preview: <BadgeExample variant="bordered" /> },
@@ -131,11 +132,9 @@ export function getComponentPreview(name: string): PreviewDefinition {
     case "wheel-clock": return { sandbox: <WheelClockSandbox />, showReplay: false };
     case "time-picker": return { sandbox: <TimePickerSandbox />, showReplay: false };
     case "time-range-picker": return { sandbox: <TimeRangePickerSandbox />, showReplay: false };
-    case "line-chart": return { preview: <LineChartExample />, showReplay: false };
-    case "bar-chart": return { showReplay: false, variants: [
-      { value: "vertical", label: "Vertical", preview: <BarChartExample orientation="vertical" /> },
-      { value: "horizontal", label: "Horizontal", preview: <BarChartExample orientation="horizontal" /> },
-    ] };
+    case "line-chart": return { sandbox: <LineChartSandbox />, showReplay: false };
+    case "bar-chart": return { sandbox: <BarChartSandbox />, showReplay: false };
+    case "donut-chart": return { sandbox: <DonutChartSandbox />, showReplay: false };
     case "table": return { sandbox: <TableSandbox />, showReplay: false };
     case "todo-calendar": return { sandbox: <TodoCalendarSandbox />, showReplay: false };
     case "auth-form": return { showReplay: false, variants: [
@@ -223,6 +222,9 @@ export function getComponentPreview(name: string): PreviewDefinition {
     case "stepper": return { sandbox: <StepperSandbox />, showReplay: false };
     case "command-palette": return { sandbox: <CommandPaletteSandbox />, showReplay: false };
     case "avatar-group": return { sandbox: <AvatarGroupSandbox />, showReplay: false };
+    case "card": return { sandbox: <CardSandbox />, showReplay: false };
+    case "media-card": return { sandbox: <MediaCardSandbox />, showReplay: false };
+    case "metric-card": return { sandbox: <MetricCardSandbox />, showReplay: false };
     default: return {};
   }
 }

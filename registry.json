@@ -212,8 +212,16 @@
       "title": "Avatar",
       "description": "An avatar and overlapping avatar group with initials fallback.",
       "files": [
-        { "path": "registry/components/foundation.css", "type": "registry:style", "target": "components/rhoe/foundation.css" },
-        { "path": "registry/components/avatar/avatar.tsx", "type": "registry:ui", "target": "components/rhoe/avatar/avatar.tsx" }
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/avatar/avatar.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/avatar/avatar.tsx"
+        }
       ]
     },
     {
@@ -221,12 +229,31 @@
       "type": "registry:ui",
       "title": "Avatar Info",
       "description": "An avatar that expands into account details and actions.",
-      "dependencies": ["motion", "lucide-react"],
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
       "files": [
-        { "path": "registry/components/foundation.css", "type": "registry:style", "target": "components/rhoe/foundation.css" },
-        { "path": "registry/components/lib/motion-tokens.ts", "type": "registry:lib", "target": "components/rhoe/lib/motion-tokens.ts" },
-        { "path": "registry/components/avatar/avatar.tsx", "type": "registry:ui", "target": "components/rhoe/avatar/avatar.tsx" },
-        { "path": "registry/components/avatar-info/avatar-info.tsx", "type": "registry:ui", "target": "components/rhoe/avatar-info/avatar-info.tsx" }
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/avatar/avatar.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/avatar/avatar.tsx"
+        },
+        {
+          "path": "registry/components/avatar-info/avatar-info.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/avatar-info/avatar-info.tsx"
+        }
       ]
     },
     {
@@ -1950,6 +1977,47 @@
       ]
     },
     {
+      "name": "donut-chart",
+      "type": "registry:ui",
+      "title": "Donut Chart",
+      "description": "A responsive animated donut chart with interactive center readout, two-way synced full or compact breakdown, and flexible placement.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/tabs/tabs.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/tabs/tabs.tsx"
+        },
+        {
+          "path": "registry/components/donut-chart/donut-chart.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/donut-chart/donut-chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
@@ -2182,66 +2250,6 @@
           "path": "registry/components/icon-morph/icon-morph.tsx",
           "type": "registry:ui",
           "target": "components/rhoe/icon-morph/icon-morph.tsx"
-        }
-      ]
-    },
-    {
-      "name": "font-bebas-neue",
-      "type": "registry:font",
-      "title": "Bebas Neue",
-      "font": {
-        "family": "'Bebas Neue', sans-serif",
-        "provider": "google",
-        "import": "Bebas Neue",
-        "variable": "--font-bebas-neue",
-        "subsets": ["latin"],
-        "dependency": "@fontsource/bebas-neue"
-      }
-    },
-    {
-      "name": "hanging-hero",
-      "type": "registry:ui",
-      "title": "Hanging Hero",
-      "description": "An interactive hanging hero with flexible cords and animated content.",
-      "dependencies": ["motion"],
-      "registryDependencies": ["@rhoe/font-bebas-neue"],
-      "files": [
-        {
-          "path": "registry/special/hero/hanging-hero.tsx",
-          "type": "registry:ui",
-          "target": "components/rhoe/hanging-hero/hanging-hero.tsx"
-        }
-      ]
-    },
-    {
-      "name": "glowing-button",
-      "type": "registry:ui",
-      "title": "Glowing Button",
-      "description": "A solid RGB glowing button with cursor-following surface illumination and press-to-spread 2D shadow-casting radial light.",
-      "dependencies": [],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "registry/special/interaction/glowing-button.tsx",
-          "type": "registry:ui",
-          "target": "components/rhoe/glowing-button/glowing-button.tsx"
-        }
-      ]
-    },
-    {
-      "name": "image-parallax",
-      "type": "registry:ui",
-      "title": "Image Parallax",
-      "description": "A scroll-driven hero field of scattered photographs rising at layered depths with cursor mirror parallax and a centered content stage.",
-      "dependencies": [
-        "motion"
-      ],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "registry/special/hero/image-parallax.tsx",
-          "type": "registry:ui",
-          "target": "components/rhoe/image-parallax/image-parallax.tsx"
         }
       ]
     },
@@ -2648,6 +2656,141 @@
           "path": "registry/components/avatar-group/avatar-group.tsx",
           "type": "registry:ui",
           "target": "components/rhoe/avatar-group/avatar-group.tsx"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Structured content card with header icon, title, subtitle, top-right badge, description, footer context and action button, spotlight glow, and whole-card clickability.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/badge/badge.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/badge/badge.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/card/card.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/card/card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "media-card",
+      "type": "registry:ui",
+      "title": "Media Card",
+      "description": "Full-bleed photography card with hover image zoom, floating badge, title, description, footer context and action button, and whole-card navigation.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/badge/badge.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/badge/badge.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/media-card/media-card.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/media-card/media-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "metric-card",
+      "type": "registry:ui",
+      "title": "Metric Card",
+      "description": "Props-only KPI metric card with label, RollingNumber value, optional prefix/suffix, top-right badge, and MorphingText context.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/badge/badge.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/badge/badge.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/metric-card/metric-card.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/metric-card/metric-card.tsx"
         }
       ]
     }

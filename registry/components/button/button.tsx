@@ -11,12 +11,18 @@ export type ButtonVariant = "filled" | "bordered" | "text";
 export type ButtonTone = "primary" | "secondary" | "success" | "warning" | "danger";
 export type ButtonSize = "small" | "medium" | "large";
 
-const baseClass = "inline-flex w-fit items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] border font-[inherit] [font-weight:var(--font-weight-bold)] leading-none no-underline transition-[opacity,background-color,border-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] [webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-[0.48] aria-disabled:cursor-not-allowed aria-disabled:opacity-[0.48] active:not-disabled:translate-y-px";
+const baseClass = "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] border font-[inherit] [font-weight:var(--font-weight-bold)] leading-none no-underline transition-[opacity,background-color,border-color,color,transform] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] [webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-[0.48] aria-disabled:cursor-not-allowed aria-disabled:opacity-[0.48] active:not-disabled:translate-y-px";
 
 const sizeClasses: Record<ButtonSize, string> = {
   small: "min-h-10 px-4 text-xs",
   medium: "min-h-[46px] px-5 [font-size:calc(0.8125rem*var(--font-scale))]",
   large: "min-h-[52px] px-6 text-sm",
+};
+
+const iconOnlySizeClasses: Record<ButtonSize, string> = {
+  small: "h-10 w-10 shrink-0 px-0 text-xs",
+  medium: "h-[46px] w-[46px] shrink-0 px-0 [font-size:calc(0.8125rem*var(--font-scale))]",
+  large: "h-[52px] w-[52px] shrink-0 px-0 text-sm",
 };
 
 const appearanceClasses: Record<ButtonVariant, Record<ButtonTone, string>> = {
@@ -43,8 +49,15 @@ const appearanceClasses: Record<ButtonVariant, Record<ButtonTone, string>> = {
   },
 };
 
-function classes(variant: ButtonVariant, tone: ButtonTone, size: ButtonSize, className?: string) {
-  return [baseClass, sizeClasses[size], appearanceClasses[variant][tone], className]
+function classes(variant: ButtonVariant, tone: ButtonTone, size: ButtonSize, className?: string, iconOnly = false) {
+  const hasCustomWidth = Boolean(className && /(?:^|\s)!?w-/.test(className));
+  return [
+    baseClass,
+    !iconOnly && !hasCustomWidth ? "w-fit" : "",
+    iconOnly ? iconOnlySizeClasses[size] : sizeClasses[size],
+    appearanceClasses[variant][tone],
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 }
@@ -150,10 +163,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...props}
       type={type}
       aria-busy={isLoading || undefined}
-      className={classes(variant, activeTone, size, [
-        iconOnly && { small: "w-10 px-0", medium: "w-[46px] px-0", large: "w-[52px] px-0" }[size],
-        className,
-      ].filter(Boolean).join(" "))}
+      className={classes(variant, activeTone, size, className, iconOnly)}
     >
       {activeIcon && iconPosition === "start" ? <span className="grid shrink-0 place-items-center" aria-hidden="true">{activeIcon}</span> : null}
       {content}

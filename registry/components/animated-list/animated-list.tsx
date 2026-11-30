@@ -504,7 +504,8 @@ export function AnimatedListItem({
   );
   const contentClassName = [
     "rhoe-list-item flex min-h-16 w-full min-w-0 items-center gap-3 rounded-[var(--radius-surface)] border px-3.5 py-3 text-left no-underline text-[var(--text)]",
-    variant === "filled" && "border-transparent bg-[var(--surface-muted)]",
+    /* BACKUP: variant === "filled" && "border-transparent bg-[var(--surface-muted)]", */
+    variant === "filled" && "border-transparent bg-[var(--surface)]",
     variant === "bordered" && "border-[var(--border)] bg-[var(--surface)]",
     variant === "transparent" && "border-transparent bg-transparent",
     (href || onClick) && "cursor-pointer transition-[border-color,background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-standard)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] focus-visible:outline-offset-3 disabled:cursor-not-allowed disabled:opacity-[0.48] aria-disabled:cursor-not-allowed aria-disabled:opacity-[0.48] motion-reduce:transition-[border-color,background-color,color]",

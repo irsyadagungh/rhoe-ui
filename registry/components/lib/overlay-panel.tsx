@@ -18,6 +18,7 @@ import { acquireScrollLock } from "./scroll-lock";
 import "../foundation.css";
 
 export type OverlayPanelPlacement = "left" | "right" | "bottom";
+export type OverlayPanelVariant = "docked" | "floating";
 
 export interface OverlayPanelProps {
   trigger?: ReactNode;
@@ -29,6 +30,8 @@ export interface OverlayPanelProps {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   placement: OverlayPanelPlacement;
+  /** Surface positioning: flush to viewport edge ("docked") or inset with all corners rounded ("floating"). Defaults to "docked". */
+  variant?: OverlayPanelVariant;
   showCloseButton?: boolean;
   blocking?: boolean;
   dragToDismiss?: boolean;
@@ -46,10 +49,11 @@ function focusableElements(container: HTMLElement) {
   )).filter((element) => !element.closest("[aria-hidden=true], [inert]") && element.tabIndex >= 0 && element.getClientRects().length > 0);
 }
 
-function closedPosition(placement: OverlayPanelPlacement) {
-  if (placement === "left") return { x: "-100%", y: 0 };
-  if (placement === "right") return { x: "100%", y: 0 };
-  return { x: 0, y: "100%" };
+function closedPosition(placement: OverlayPanelPlacement, variant: OverlayPanelVariant) {
+  const floating = variant === "floating";
+  if (placement === "left") return { x: floating ? "calc(-100% - 24px)" : "-100%", y: 0 };
+  if (placement === "right") return { x: floating ? "calc(100% + 24px)" : "100%", y: 0 };
+  return { x: 0, y: floating ? "calc(100% + 24px)" : "100%" };
 }
 
 export function OverlayPanel({
@@ -62,6 +66,7 @@ export function OverlayPanel({
   defaultOpen = false,
   onOpenChange,
   placement,
+  variant = "docked",
   showCloseButton = true,
   blocking = false,
   dragToDismiss = false,
@@ -188,6 +193,7 @@ export function OverlayPanel({
   }, [blocking, close, expanded]);
 
   const sidePanel = placement !== "bottom";
+  const isFloating = variant === "floating";
   const panelSize = typeof size === "number" ? `${size}px` : size;
 
   return (
@@ -217,16 +223,20 @@ export function OverlayPanel({
               <motion.div
                 key="panel"
                 data-placement={placement}
+                data-variant={variant}
                 className={[
                   "fixed z-[241] box-border outline-none",
-                  placement === "left" && "inset-y-0 left-0 h-dvh max-h-dvh",
-                  placement === "right" && "inset-y-0 right-0 h-dvh max-h-dvh",
-                  placement === "bottom" && "inset-x-0 bottom-0 mx-auto w-full max-w-[28rem] max-h-[calc(100dvh-16px)]",
+                  !isFloating && placement === "left" && "inset-y-0 left-0 h-dvh max-h-dvh",
+                  !isFloating && placement === "right" && "inset-y-0 right-0 h-dvh max-h-dvh",
+                  !isFloating && placement === "bottom" && "inset-x-0 bottom-0 mx-auto w-full max-w-[28rem] max-h-[calc(100dvh-16px)]",
+                  isFloating && placement === "left" && "inset-y-3 left-3 h-[calc(100dvh-24px)] max-h-[calc(100dvh-24px)]",
+                  isFloating && placement === "right" && "inset-y-3 right-3 h-[calc(100dvh-24px)] max-h-[calc(100dvh-24px)]",
+                  isFloating && placement === "bottom" && "inset-x-3 bottom-3 mx-auto w-[calc(100%-24px)] max-w-[28rem] max-h-[calc(100dvh-24px)]",
                 ].filter(Boolean).join(" ")}
                 style={sidePanel
-                  ? { width: panelSize ?? "min(28rem, calc(100vw - 16px))" }
-                  : { height: panelSize, width: "100%" }}
-                initial={{ opacity: reduceMotion ? 0 : 1, ...(reduceMotion ? { x: 0, y: 0 } : closedPosition(placement)) }}
+                  ? { width: panelSize ?? (isFloating ? "min(28rem, calc(100vw - 24px))" : "min(28rem, calc(100vw - 16px))") }
+                  : { height: panelSize, width: isFloating ? "calc(100% - 24px)" : "100%" }}
+                initial={{ opacity: reduceMotion ? 0 : 1, ...(reduceMotion ? { x: 0, y: 0 } : closedPosition(placement, variant)) }}
                 animate={{
                   opacity: 1,
                   x: 0,
@@ -235,7 +245,7 @@ export function OverlayPanel({
                 }}
                 exit={{
                   opacity: reduceMotion ? 0 : 1,
-                  ...(reduceMotion ? { x: 0, y: 0 } : closedPosition(placement)),
+                  ...(reduceMotion ? { x: 0, y: 0 } : closedPosition(placement, variant)),
                   transition: reduceMotion ? { duration: 0 } : motionTokens.spring.smooth,
                 }}
               >
@@ -249,23 +259,29 @@ export function OverlayPanel({
                   tabIndex={-1}
                   className={[
                     "relative box-border flex h-full w-full flex-col bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-floating)] outline-none",
-                    placement === "left" && "rounded-r-[var(--radius-overlay)]",
-                    placement === "right" && "rounded-l-[var(--radius-overlay)]",
-                    placement === "bottom" && "rounded-t-[var(--radius-overlay)]",
+                    isFloating
+                      ? "rounded-[var(--radius-overlay)] border border-[var(--border)]"
+                      : [
+                          placement === "left" && "rounded-r-[var(--radius-overlay)]",
+                          placement === "right" && "rounded-l-[var(--radius-overlay)]",
+                          placement === "bottom" && "rounded-t-[var(--radius-overlay)]",
+                        ].filter(Boolean).join(" "),
                     className,
                   ].filter(Boolean).join(" ")}
                   style={canDragToDismiss ? { y: dragY } : undefined}
                 >
-                  {/* Edge bleed seals the anchored viewport edge during spring overshoot and drag rebound. */}
-                  <span
-                    aria-hidden="true"
-                    className={[
-                      "pointer-events-none absolute bg-inherit",
-                      placement === "left" && "inset-y-0 right-[calc(100%-1px)] w-36",
-                      placement === "right" && "inset-y-0 left-[calc(100%-1px)] w-36",
-                      placement === "bottom" && "inset-x-0 top-[calc(100%-1px)] h-36",
-                    ].filter(Boolean).join(" ")}
-                  />
+                  {/* Edge bleed seals the anchored viewport edge during spring overshoot and drag rebound (docked mode only). */}
+                  {!isFloating ? (
+                    <span
+                      aria-hidden="true"
+                      className={[
+                        "pointer-events-none absolute bg-inherit",
+                        placement === "left" && "inset-y-0 right-[calc(100%-1px)] w-36",
+                        placement === "right" && "inset-y-0 left-[calc(100%-1px)] w-36",
+                        placement === "bottom" && "inset-x-0 top-[calc(100%-1px)] h-36",
+                      ].filter(Boolean).join(" ")}
+                    />
+                  ) : null}
                   <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]">
                     {placement === "bottom" && dragToDismiss ? (
                       <div
