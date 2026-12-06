@@ -7,8 +7,8 @@
 <p align="center">
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111111?style=flat-square"></a>
   <a href="https://rhoe.syadah.my.id/docs/installation"><img alt="shadcn registry: @rhoe" src="https://img.shields.io/badge/shadcn%20registry-%40rhoe-111111?style=flat-square"></a>
-  <img alt="66 components" src="https://img.shields.io/badge/components-66-7C3AED?style=flat-square">
-  <img alt="3 blocks" src="https://img.shields.io/badge/blocks-3-7C3AED?style=flat-square">
+  <img alt="70 components" src="https://img.shields.io/badge/components-70-7C3AED?style=flat-square">
+  <img alt="4 blocks" src="https://img.shields.io/badge/blocks-4-7C3AED?style=flat-square">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-111111?style=flat-square">
 </p>
 
@@ -26,13 +26,13 @@
 
 Rhoe UI is a library of React components with motion built in. Every item is plain source code you own — no runtime package to keep in sync. Install anything with the shadcn CLI or copy the files by hand. Works with Tailwind CSS v4 projects built with Next.js or Vite.
 
-This repository is the source of truth for the **free, open source** part: **66 components and 3 blocks**, plus the design and motion tokens they share. Every component has a live preview at [rhoe.syadah.my.id](https://rhoe.syadah.my.id).
+This repository is the source of truth for the **free, open source** part: **70 components and 4 blocks**, plus the design and motion tokens they share. Every component has a live preview at [rhoe.syadah.my.id](https://rhoe.syadah.my.id).
 
 ---
 
 Rhoe UI adalah library komponen React dengan animasi bawaan. Setiap item adalah source code murni yang langsung kamu miliki — tidak ada runtime package yang perlu dijaga sinkronnya. Install apapun dengan shadcn CLI atau salin filenya secara manual. Mendukung project Tailwind CSS v4 yang menggunakan Next.js atau Vite.
 
-Repository ini berisi bagian yang **gratis dan open source**: **66 komponen dan 3 blocks**, beserta design token dan motion token yang digunakan bersama. Setiap komponen memiliki live preview di [rhoe.syadah.my.id](https://rhoe.syadah.my.id).
+Repository ini berisi bagian yang **gratis dan open source**: **70 komponen dan 4 blocks**, beserta design token dan motion token yang digunakan bersama. Setiap komponen memiliki live preview di [rhoe.syadah.my.id](https://rhoe.syadah.my.id).
 
 ---
 
@@ -208,7 +208,7 @@ Components read semantic tokens, never raw colors. Change a token in `foundation
 
 ## Components / Komponen
 
-66 free components across 10 categories. Click a name for the live preview.
+70 free components across 10 categories. Click a name for the live preview.
 
 ### Actions
 
@@ -218,6 +218,7 @@ Components read semantic tokens, never raw colors. Change a token in `foundation
 | [Icon Morph](https://rhoe.syadah.my.id/components/icon-morph) | Path morphing for compatible SVGs with a universal scale and opacity fallback. | `npx shadcn@latest add @rhoe/icon-morph` |
 | [Dropdown Menu](https://rhoe.syadah.my.id/components/dropdown-menu) | A button surface that morphs into an accessible action menu. | `npx shadcn@latest add @rhoe/dropdown-menu` |
 | [Expanding Search](https://rhoe.syadah.my.id/components/expanding-search) | A compact search trigger that expands from a fixed anchor into an input and result panel. | `npx shadcn@latest add @rhoe/expanding-search` |
+| [Hold Confirm](https://rhoe.syadah.my.id/components/hold-confirm) | Press-and-hold confirmation button with filled and bordered variants, dual-layer progress fill, and idle, loading, and success states. | `npx shadcn@latest add @rhoe/hold-confirm` |
 
 ### Overlays
 
@@ -242,6 +243,7 @@ Components read semantic tokens, never raw colors. Change a token in `foundation
 | [Tag Input](https://rhoe.syadah.my.id/components/tag-input) | A multi-chip input field with delimiter splitting, multi-value paste, two-step backspace removal, and optional validation. | `npx shadcn@latest add @rhoe/tag-input` |
 | [Dynamic List Input](https://rhoe.syadah.my.id/components/dynamic-list-input) | An editable list with a dedicated input for adding items. | `npx shadcn@latest add @rhoe/dynamic-list-input` |
 | [Upload Manager](https://rhoe.syadah.my.id/components/upload-manager) | An inline or morphing overlay uploader with progress, cancellation, and file lists. | `npx shadcn@latest add @rhoe/upload-manager` |
+| [Signature](https://rhoe.syadah.my.id/components/signature) | Smooth pointer-event signature pad with drag and Pointer Lock trackpad modes, undo/clear actions, and PNG/SVG export. | `npx shadcn@latest add @rhoe/signature` |
 
 ### Selection
 
@@ -252,6 +254,7 @@ Components read semantic tokens, never raw colors. Change a token in `foundation
 | [Radio](https://rhoe.syadah.my.id/components/radio) | Standalone radios and semantic radio lists with optional labels and supporting descriptions. | `npx shadcn@latest add @rhoe/radio` |
 | [Switch](https://rhoe.syadah.my.id/components/switch) | A binary control with a label placed to its left, right, or below. | `npx shadcn@latest add @rhoe/switch` |
 | [Slider](https://rhoe.syadah.my.id/components/slider) | A tactile single-value or dual-thumb range slider with stepped snapping, optional marks, and an interactive value tooltip. | `npx shadcn@latest add @rhoe/slider` |
+| [Color Picker](https://rhoe.syadah.my.id/components/color-picker) | A morphing color field with compact and full variants, smooth viewport-aware flipping, 2D canvas or channel sliders, and HEX, RGB, HSL, and OKLCH formats. | `npx shadcn@latest add @rhoe/color-picker` |
 
 ### Date & Time
 
@@ -286,6 +289,7 @@ Components read semantic tokens, never raw colors. Change a token in `foundation
 | [Tooltip](https://rhoe.syadah.my.id/components/tooltip) | Circular icon triggers that reveal concise contextual help on hover or keyboard focus. | `npx shadcn@latest add @rhoe/tooltip` |
 | [Badge](https://rhoe.syadah.my.id/components/badge) | Compact status labels with semantic tones, two surface treatments, and direct color overrides. | `npx shadcn@latest add @rhoe/badge` |
 | [Loading Indicator](https://rhoe.syadah.my.id/components/loading-indicator) | 29 editable loading indicators adapted from loading-dev. | `npx shadcn@latest add @rhoe/loading-indicator` |
+| [Atom](https://rhoe.syadah.my.id/components/atom) | Matrix dot and square indicator for loading and AI agent thinking states with 25 built-in patterns and custom frame sequences. | `npx shadcn@latest add @rhoe/atom` |
 | [Progress](https://rhoe.syadah.my.id/components/progress) | Linear and circular task progress indicator supporting determinate, buffered, and indeterminate modes with animated numeric percentages. | `npx shadcn@latest add @rhoe/progress` |
 | [Meter](https://rhoe.syadah.my.id/components/meter) | Visual capacity and usage meters with linear capsule and circular gauge variants. | `npx shadcn@latest add @rhoe/meter` |
 | [Skeleton](https://rhoe.syadah.my.id/components/skeleton) | Zero-layout-shift loading placeholder that automatically scans wrapped HTML elements and text lines, with primitive box, circle, pill, and multi-line fallback modes. | `npx shadcn@latest add @rhoe/skeleton` |
@@ -335,6 +339,7 @@ Components read semantic tokens, never raw colors. Change a token in `foundation
 | [To-do Calendar](https://rhoe.syadah.my.id/blocks/todo-calendar) | A weekly to-do card whose active week expands into a compact month calendar. | `npx shadcn@latest add @rhoe/todo-calendar` |
 | [Authentication Form](https://rhoe.syadah.my.id/blocks/auth-form) | Sign-in and sign-up forms that morph into password recovery or email verification flows. | `npx shadcn@latest add @rhoe/auth-form` |
 | [Realtime Line Chart](https://rhoe.syadah.my.id/blocks/realtime-line-chart) | A continuously advancing line chart block with a live value, optional range tabs, average, and configurable spike threshold. | `npx shadcn@latest add @rhoe/realtime-line-chart` |
+| [Invite Modal](https://rhoe.syadah.my.id/blocks/invite-modal) | Avatar-group trigger that morphs into a structured invite modal with flying user avatars, multi-email TagInput, permission dropdowns, and link sharing. | `npx shadcn@latest add @rhoe/invite-modal` |
 
 ---
 

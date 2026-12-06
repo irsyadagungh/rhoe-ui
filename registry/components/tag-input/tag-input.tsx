@@ -338,6 +338,8 @@ export function TagInput({
     }
 
     if (event.key === "Escape" && highlightedIndex !== null) {
+      // Consume the event so a parent overlay does not close while a chip is highlighted.
+      event.preventDefault();
       setHighlightedIndex(null);
     }
   };
@@ -439,7 +441,10 @@ export function TagInput({
                     }
                     transition={chipTransition}
                     className={[
-                      "inline-flex h-7 max-w-full shrink-0 items-center gap-1 rounded-full py-0.5 pr-1.5 pl-3 text-xs leading-none [font-weight:var(--font-weight-semibold)] transition-colors duration-[var(--duration-fast)]",
+                      "inline-flex max-w-full shrink-0 items-center gap-1 rounded-full py-0.5 leading-none [font-weight:var(--font-weight-semibold)] transition-colors duration-[var(--duration-fast)]",
+                      size === "small"
+                        ? "h-6 pr-1 pl-2.5 [font-size:calc(0.6875rem*var(--font-scale))]"
+                        : "h-7 pr-1.5 pl-3 text-xs",
                       isInvalid
                         ? "bg-[var(--danger-surface)] text-[var(--danger-surface-foreground)] ring-1 ring-[color-mix(in_srgb,var(--danger)_30%,transparent)]"
                         : isHighlighted

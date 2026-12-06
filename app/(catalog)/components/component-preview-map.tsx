@@ -59,9 +59,14 @@ import { AvatarGroupSandbox } from "./previews/avatar-group";
 import { CardSandbox } from "./previews/card";
 import { MediaCardSandbox } from "./previews/media-card";
 import { MetricCardSandbox } from "./previews/metric-card";
+import { ColorPickerSandbox } from "./previews/color-picker";
+import { HoldConfirmSandbox } from "./previews/hold-confirm";
+import { SignatureSandbox } from "./previews/signature";
+import { AtomSandbox } from "./previews/atom";
 import { TodoCalendarSandbox } from "../blocks/previews/todo-calendar";
 import { AuthFormExample } from "../blocks/previews/auth-form";
 import { RealtimeLineChartExample } from "../blocks/previews/realtime-line-chart";
+import { InviteModalSandbox } from "../blocks/previews/invite-modal";
 import type { ComponentPreviewVariant } from "./component-preview";
 
 export interface PreviewDefinition {
@@ -137,6 +142,7 @@ export function getComponentPreview(name: string): PreviewDefinition {
     case "donut-chart": return { sandbox: <DonutChartSandbox />, showReplay: false };
     case "table": return { sandbox: <TableSandbox />, showReplay: false };
     case "todo-calendar": return { sandbox: <TodoCalendarSandbox />, showReplay: false };
+    case "invite-modal": return { sandbox: <InviteModalSandbox />, showReplay: false };
     case "auth-form": return { showReplay: false, variants: [
       { value: "sign-in", label: "Sign in", preview: <AuthFormExample mode="sign-in" /> },
       { value: "sign-in-link", label: "Forgot · Link", preview: <AuthFormExample mode="sign-in" forgotPasswordVariant="link" /> },
@@ -212,6 +218,7 @@ export function getComponentPreview(name: string): PreviewDefinition {
     case "segmented-control": return { sandbox: <SegmentedControlSandbox />, showReplay: false };
     case "tag-input": return { sandbox: <TagInputSandbox />, showReplay: false };
     case "slider": return { sandbox: <SliderSandbox />, showReplay: false };
+    case "color-picker": return { sandbox: <ColorPickerSandbox />, showReplay: false };
     case "accordion": return { sandbox: <AccordionSandbox />, showReplay: false };
     case "skeleton": return { sandbox: <SkeletonSandbox />, showReplay: false };
     case "empty-state": return { sandbox: <EmptyStateSandbox />, showReplay: false };
@@ -225,6 +232,9 @@ export function getComponentPreview(name: string): PreviewDefinition {
     case "card": return { sandbox: <CardSandbox />, showReplay: false };
     case "media-card": return { sandbox: <MediaCardSandbox />, showReplay: false };
     case "metric-card": return { sandbox: <MetricCardSandbox />, showReplay: false };
+    case "hold-confirm": return { sandbox: <HoldConfirmSandbox />, showReplay: false };
+    case "signature": return { sandbox: <SignatureSandbox />, showReplay: false };
+    case "atom": return { sandbox: <AtomSandbox />, showReplay: false };
     default: return {};
   }
 }

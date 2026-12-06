@@ -87,6 +87,8 @@ export function Select({
   const listRef = useRef<HTMLUListElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const hoverTarget = useRef<HTMLButtonElement | null>(null);
+  const openRef = useRef(false);
+  const onOpenChangeRef = useRef(onOpenChange);
   const hoverX = useMotionValue(0);
   const hoverY = useMotionValue(0);
   const hoverWidth = useMotionValue(0);
@@ -115,11 +117,28 @@ export function Select({
     });
   }, [items, query]);
 
+  useLayoutEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  }, [onOpenChange]);
+
+  // Deduplicated through a ref so repeated "open" requests (click + keydown) never
+  // produce unbalanced onOpenChange notifications for parents that count open overlays.
   const setExpanded = useCallback((nextOpen: boolean) => {
-    if (disabled) return;
+    if (disabled || nextOpen === openRef.current) return;
+    openRef.current = nextOpen;
     setOpen(nextOpen);
-    onOpenChange?.(nextOpen);
-  }, [disabled, onOpenChange]);
+    onOpenChangeRef.current?.(nextOpen);
+  }, [disabled]);
+
+  // Report a close when unmounting while open so parent counters cannot get stuck.
+  useEffect(() => {
+    return () => {
+      if (openRef.current) {
+        openRef.current = false;
+        onOpenChangeRef.current?.(false);
+      }
+    };
+  }, []);
 
   useLayoutEffect(() => {
     if (!open || !listRef.current || !panelRef.current) return;
@@ -305,6 +324,13 @@ export function Select({
             className={`grid h-full min-h-0 ${searchable ? "grid-rows-[auto_minmax(0,1fr)] gap-2.5 p-2.5 pb-3" : "p-2.5"}`}
             {...(!open ? { inert: true } : {})}
             onKeyDown={(event) => {
+              // Handled here (also for the search field) so the event is marked as
+              // consumed before parent overlays decide whether to close themselves.
+              if (event.key === "Escape") {
+                event.preventDefault();
+                close();
+                return;
+              }
               if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
               if ((event.key === "Home" || event.key === "End") && event.target === searchRef.current) return;
               const options = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>("[data-select-option]:not(:disabled)") ?? []);
@@ -326,9 +352,6 @@ export function Select({
                 prefixIcon={<Search />}
                 value={query}
                 onValueChange={setQuery}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") close();
-                }}
               />
             ) : null}
             <ul
@@ -392,7 +415,7 @@ export function Select({
           if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             setExpanded(true);
-          } else if (event.key === "Escape") {
+          } else if (event.key === "Escape" && openRef.current) {
             event.preventDefault();
             close();
           }

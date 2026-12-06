@@ -502,6 +502,101 @@
           "previewKey": "realtime-line-chart"
         }
       ]
+    },
+    {
+      "name": "Collaboration",
+      "description": "Team access, sharing, and member invitation flows composed from Rhoe UI primitives.",
+      "blocks": [
+        {
+          "name": "invite-modal",
+          "title": "Invite Modal",
+          "description": "Avatar-group trigger that morphs into a structured invite modal with flying user avatars, multi-email TagInput, permission dropdowns, and link sharing.",
+          "lede": "Transforms an interactive AvatarGroup pill directly into a team access modal while gliding each visible avatar into its member row.",
+          "keywords": [
+            "invite",
+            "share",
+            "collaborators",
+            "team",
+            "members",
+            "permissions",
+            "avatar group",
+            "modal"
+          ],
+          "sourcePath": "registry/blocks/invite-modal/invite-modal.tsx",
+          "installation": "Installs the Invite Modal block with Animated List, Avatar, Badge, Button, Dropdown Menu, Modal, Rolling Number, Select, Tag Input, and shared motion foundations.",
+          "usage": "\"use client\"\n\nimport { useState } from \"react\"\nimport { InviteModal, type InviteMember } from \"@/components/rhoe/blocks/invite-modal\"\n\nconst initialMembers: InviteMember[] = [\n  { id: \"ava\", name: \"Ava Morgan\", email: \"ava@rhoe.ui\", role: \"admin\", presence: \"online\", isOwner: true },\n  { id: \"kai\", name: \"Kai Chen\", email: \"kai@rhoe.ui\", role: \"edit\", presence: \"online\" },\n  { id: \"nia\", name: \"Nia Patel\", email: \"nia@rhoe.ui\", role: \"edit\", presence: \"busy\" },\n  { id: \"leo\", name: \"Leo Park\", email: \"leo@rhoe.ui\", role: \"view\", presence: \"away\" },\n  { id: \"mina\", name: \"Mina Sato\", email: \"mina@rhoe.ui\", role: \"view\", status: \"pending\" },\n]\n\nexport function InviteMembersExample() {\n  const [members, setMembers] = useState(initialMembers)\n\n  return (\n    <InviteModal\n      members={members}\n      onMembersChange={setMembers}\n      maxVisibleAvatars={3}\n      onInvite={async (emails, role) => {\n        console.log(\"Invited:\", emails, role)\n      }}\n    />\n  )\n}",
+          "examples": [
+            {
+              "title": "Button trigger variant",
+              "code": "<InviteModal\n  triggerVariant=\"button\"\n  triggerLabel=\"Share workspace\"\n  defaultMembers={initialMembers}\n/>"
+            },
+            {
+              "title": "Controlled modal without inline trigger",
+              "code": "<InviteModal\n  trigger={null}\n  open={open}\n  onOpenChange={setOpen}\n  members={members}\n  onMembersChange={setMembers}\n/>"
+            }
+          ],
+          "guidance": [
+            "Use triggerVariant=\"avatar-group\" (default) in collaborative headers so clicking the avatar stack or +N pill morphs directly into the access modal.",
+            "Keep maxVisibleAvatars between 2 and 4 so the +N view-more counter stays concise and visible avatars land cleanly inside the modal list.",
+            "Set trigger={null} with open and onOpenChange when triggering invites from a command palette or menu item."
+          ],
+          "behavior": [
+            "Clicking any avatar or the +N view-more button morphs the pill surface into the centered modal card while shared-layoutId avatars fly directly into their list rows.",
+            "Once the expanding panel reaches 90% open, the composer, member list, and link footer glide softly upward into place without overlapping the morph flight.",
+            "Validates emails via TagInput, supports comma/Enter/paste splitting, and updates the member list with Pending badges on invite.",
+            "Per-user permission DropdownMenus portal above the modal so options never clip inside the scrollable member list."
+          ],
+          "accessibility": [
+            "Uses role=\"dialog\", aria-modal=\"true\", Tab focus trapping, focusin containment, body scroll locking, and Escape dismissal (closing open dropdowns before closing the modal).",
+            "AvatarGroup trigger uses roving tabindex (ArrowLeft, ArrowRight, Home, End) with role=\"tooltip\" / aria-describedby nameplates and Escape tooltip dismissal.",
+            "Includes a polite aria-live=\"polite\" status region announcing sent invites, permission updates, member removals, link access changes, and copied invite links.",
+            "Renders the shareable invite link inside a keyboard-focusable read-only input that selects on focus, labels the member list via aria-labelledby, and restores focus to the exact originating trigger slot on close (with reduced-motion support)."
+          ],
+          "api": [
+            ["members / defaultMembers", "readonly InviteMember[]", "[]", "Controlled or initial workspace/document members."],
+            ["onMembersChange", "(members: InviteMember[]) => void", "—", "Called whenever members are invited, updated, or removed."],
+            ["triggerVariant", "\"avatar-group\" | \"button\"", "\"avatar-group\"", "Selects between the morphing AvatarGroup pill and a Button trigger."],
+            ["trigger", "ReactNode | null", "—", "Optional custom trigger node, or null to hide the inline trigger."],
+            ["maxVisibleAvatars / avatarSize", "number / number", "4 / 40", "Visible trigger avatars before +N and avatar diameter in pixels."],
+            ["roles", "readonly InviteRoleOption[]", "view, edit, admin", "Configurable permission options shown in the invite selector and member dropdowns."],
+            ["onInvite", "(emails: string[], role: string) => void | Promise<void>", "—", "Async or sync callback invoked when sending valid email invites."],
+            ["onMemberRoleChange / onMemberRemove", "(id, role) => void / (id) => void", "—", "Callbacks when a member permission changes or access is revoked."],
+            ["inviteLink / linkAccess / onLinkAccessChange", "string / InviteLinkAccess / callback", "restricted", "Shareable invite link, access level, and change callback."],
+            ["onCopyLink / showInviteLink", "(link: string) => void / boolean", "true", "Clipboard copy callback and footer visibility toggle."],
+            ["open / defaultOpen / onOpenChange", "boolean / callback", "false", "Controlled or initial modal open state."]
+          ],
+          "customization": "Override roles, defaultInviteRole, inviteLink, or supply a custom trigger while keeping all surfaces aligned with foundation.css tokens.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/lib/scroll-lock.ts",
+            "components/rhoe/lib/morph-overlay.tsx",
+            "components/rhoe/icon-morph/icon-morph.tsx",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/text-reveal/text-reveal.tsx",
+            "components/rhoe/rolling-number/rolling-number.tsx",
+            "components/rhoe/animated-list/animated-list.tsx",
+            "components/rhoe/avatar/avatar.tsx",
+            "components/rhoe/badge/badge.tsx",
+            "components/rhoe/button/button.tsx",
+            "components/rhoe/input/input.tsx",
+            "components/rhoe/select/select.tsx",
+            "components/rhoe/tag-input/tag-input.tsx",
+            "components/rhoe/dropdown-menu/dropdown-menu.tsx",
+            "components/rhoe/modal/modal.tsx",
+            "components/rhoe/blocks/invite-modal.tsx"
+          ],
+          "related": [
+            "avatar-group",
+            "animated-list",
+            "modal",
+            "tag-input",
+            "dropdown-menu"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "invite-modal"
+        }
+      ]
     }
   ]
 }

@@ -2793,6 +2793,265 @@
           "target": "components/rhoe/metric-card/metric-card.tsx"
         }
       ]
+    },
+    {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A morphing color field with compact and full variants, viewport-aware flipping, 2D area or RGB/HSL/OKLCH channel sliders, RollingNumber numeric readouts, MorphingText format transitions, eyedropper, and preset swatches.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/color-picker/color-math.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/color-picker/color-math.ts"
+        },
+        {
+          "path": "registry/components/color-picker/color-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/color-picker/color-picker.tsx"
+        }
+      ]
+    },
+    {
+      "name": "hold-confirm",
+      "type": "registry:ui",
+      "title": "Hold Confirm",
+      "description": "Press-and-hold confirmation button with filled and bordered variants, dual-layer progress fill, and idle, loading, and success states.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/hold-confirm/hold-confirm.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/hold-confirm/hold-confirm.tsx"
+        }
+      ]
+    },
+    {
+      "name": "signature",
+      "type": "registry:ui",
+      "title": "Signature",
+      "description": "Smooth pointer-event signature pad with drag and Pointer Lock trackpad modes, undo/clear actions, and PNG/SVG export.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/signature/signature.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/signature/signature.tsx"
+        }
+      ]
+    },
+    {
+      "name": "atom",
+      "type": "registry:ui",
+      "title": "Atom",
+      "description": "Matrix dot and square indicator for loading and AI agent thinking states with 25 built-in patterns and custom frame sequences.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/atom/atom-patterns.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/atom/atom-patterns.ts"
+        },
+        {
+          "path": "registry/components/atom/atom.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/atom/atom.tsx"
+        }
+      ]
+    },
+    {
+      "name": "invite-modal",
+      "type": "registry:block",
+      "title": "Invite Modal",
+      "description": "Avatar-group trigger that morphs into a structured invite modal with flying user avatars, multi-email TagInput, permission dropdowns, and link sharing.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/lib/scroll-lock.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/scroll-lock.ts"
+        },
+        {
+          "path": "registry/components/lib/morph-overlay.tsx",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/morph-overlay.tsx"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/text-reveal/text-reveal.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/text-reveal/text-reveal.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/animated-list/animated-list.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/animated-list/animated-list.tsx"
+        },
+        {
+          "path": "registry/components/avatar/avatar.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/avatar/avatar.tsx"
+        },
+        {
+          "path": "registry/components/badge/badge.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/badge/badge.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/input/input.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/input/input.tsx"
+        },
+        {
+          "path": "registry/components/select/select.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/select/select.tsx"
+        },
+        {
+          "path": "registry/components/tag-input/tag-input.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/tag-input/tag-input.tsx"
+        },
+        {
+          "path": "registry/components/dropdown-menu/dropdown-menu.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/dropdown-menu/dropdown-menu.tsx"
+        },
+        {
+          "path": "registry/components/modal/modal.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/modal/modal.tsx"
+        },
+        {
+          "path": "registry/blocks/invite-modal/invite-modal.tsx",
+          "type": "registry:block",
+          "target": "components/rhoe/blocks/invite-modal.tsx"
+        }
+      ]
     }
   ]
 }

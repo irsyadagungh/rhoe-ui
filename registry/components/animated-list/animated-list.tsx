@@ -59,6 +59,8 @@ export interface AnimatedListProps<Item>
   stagger?: number;
   /** Reduces spacing and item padding for compact collections. */
   dense?: boolean;
+  /** Whether initial items animate in on mount via viewport reveal. Defaults to true. */
+  initialReveal?: boolean;
   /** Accessible label for the list. */
   "aria-label"?: string;
 }
@@ -135,6 +137,7 @@ function AnimatedListEntry({
   replay,
   amount,
   stagger,
+  initialReveal,
   getScrollDirection,
 }: {
   children: ReactNode;
@@ -142,13 +145,14 @@ function AnimatedListEntry({
   replay: AnimatedListReplay;
   amount: number;
   stagger: number;
+  initialReveal: boolean;
   getScrollDirection: () => ScrollDirection;
 }) {
   const ref = useRef<HTMLLIElement>(null);
   const { preset, tokens: motionTokens } = useMotionSnapshot();
   const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [entryDirection, setEntryDirection] = useState<ScrollDirection>("down");
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, setRevealed] = useState(!initialReveal);
   const [canAnimate, setCanAnimate] = useState(false);
 
   const hiddenTransform = entryDirection === "up"
@@ -232,6 +236,7 @@ export function AnimatedList<Item>({
   amount = 0.25,
   stagger: staggerProp,
   dense = false,
+  initialReveal = true,
   className,
   onPointerMove,
   onPointerLeave,
@@ -326,6 +331,7 @@ export function AnimatedList<Item>({
             replay={replay}
             amount={safeAmount}
             stagger={safeStagger}
+            initialReveal={initialReveal}
             getScrollDirection={() => scrollDirection.current}
           >
             {node}

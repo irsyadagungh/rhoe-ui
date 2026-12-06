@@ -113,6 +113,9 @@ export function MorphOverlay({
   const morphFromRef = useRef<MorphOverlayRect>({ left: 0, top: 0, width: 1, height: 1 });
   const hasOpenedRef = useRef(false);
   const prevExpandedRef = useRef(false);
+  // Snapshot taken on pointerdown so a click that dismisses a nested overlay
+  // (dropdown, select) does not also dismiss this overlay.
+  const backdropGuardRef = useRef(false);
 
   const expanded = open ?? internalOpen;
   const expandedRef = useRef(expanded);
@@ -386,6 +389,8 @@ export function MorphOverlay({
     if (!expanded || suspendFocusTrap) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !blocking) {
+        // A nested control (select, tag chip, menu) already handled this Escape.
+        if (event.defaultPrevented) return;
         event.preventDefault();
         close();
         return;
@@ -451,7 +456,14 @@ export function MorphOverlay({
                   ? { duration: 0 }
                   : { duration: motionTokens.duration.standard, ease: motionTokens.ease.standard }
               }
-              onClick={blocking ? undefined : close}
+              onPointerDown={() => {
+                backdropGuardRef.current = blocking || suspendFocusTrap;
+              }}
+              onClick={() => {
+                const guarded = blocking || backdropGuardRef.current;
+                backdropGuardRef.current = false;
+                if (!guarded) close();
+              }}
               tabIndex={-1}
             />
           ) : null}

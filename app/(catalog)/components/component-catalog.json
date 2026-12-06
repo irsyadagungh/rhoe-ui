@@ -228,10 +228,22 @@
               "Visible trigger content."
             ],
             [
+              "iconPosition",
+              "start | end",
+              "start",
+              "Places the trigger icon before or after the label."
+            ],
+            [
               "variant",
               "filled | bordered",
               "filled",
               "Surface treatment."
+            ],
+            [
+              "size",
+              "small | medium",
+              "medium",
+              "Closed trigger height and typography density."
             ],
             [
               "items",
@@ -251,6 +263,18 @@
               "number",
               "240",
               "Open menu width."
+            ],
+            [
+              "portalClassName",
+              "string",
+              "z-[100]",
+              "Custom classes (such as z-index overrides) applied to the portaled menu anchor."
+            ],
+            [
+              "onOpenChange",
+              "(open: boolean) => void",
+              "—",
+              "Called when the menu opens or closes."
             ]
           ],
           "files": [
@@ -453,6 +477,76 @@
           ],
           "previewType": "INLINE",
           "previewKey": "expanding-search"
+        },
+        {
+          "name": "hold-confirm",
+          "title": "Hold Confirm",
+          "description": "Press-and-hold confirmation button with filled and bordered variants, dual-layer progress fill, and idle, loading, and success states.",
+          "lede": "Protects destructive or sensitive actions with a spring-animated press-and-hold progress fill and morphing idle, loading, and success feedback.",
+          "keywords": [
+            "hold",
+            "confirm",
+            "delete",
+            "destructive",
+            "press and hold",
+            "button"
+          ],
+          "sourcePath": "registry/components/hold-confirm/hold-confirm.tsx",
+          "installation": "Installs Hold Confirm, Morphing Text, and shared motion tokens.",
+          "usage": "\"use client\"\n\nimport { HoldConfirm } from \"@/components/rhoe/hold-confirm/hold-confirm\"\n\nexport function HoldConfirmExample() {\n  return (\n    <HoldConfirm\n      tone=\"danger\"\n      labels={{\n        idle: \"Delete\",\n        loading: \"Deleting...\",\n        success: \"Deleted\",\n      }}\n      onConfirm={async () => {\n        await new Promise((resolve) => setTimeout(resolve, 1200))\n      }}\n    />\n  )\n}",
+          "examples": [
+            {
+              "title": "Filled and bordered",
+              "code": "<HoldConfirm variant=\"filled\" tone=\"danger\" />\n<HoldConfirm variant=\"bordered\" tone=\"danger\" />"
+            },
+            {
+              "title": "Controlled 3-state flow",
+              "description": "Control idle, loading, and success explicitly or return a Promise from onConfirm.",
+              "code": "<HoldConfirm\n  status={status}\n  onStatusChange={setStatus}\n  labels={{ idle: \"Revoke key\", loading: \"Revoking...\", success: \"Revoked\" }}\n/>"
+            }
+          ],
+          "guidance": [
+            "Use filled for high-visibility destructive confirmations and bordered for inline danger rows.",
+            "Keep idle, loading, and success labels concise so button width shifts stay minimal.",
+            "Pair with resetDelay when the action can be repeated in the same view."
+          ],
+          "behavior": [
+            "Fills a high-contrast overlay via clip-path while holding and springs back if released early.",
+            "Automatically enters loading while awaiting a Promise returned from onConfirm, then transitions to success.",
+            "Supports pointer capture with slide-off abort and keyboard Space or Enter hold."
+          ],
+          "accessibility": [
+            "Hold Space or Enter while focused to confirm without a pointer; press Escape to cancel.",
+            "Sets aria-busy during loading and aria-live=\"polite\" for state announcements.",
+            "Respects reduced-motion preferences by disabling scale compression and spring bounce."
+          ],
+          "api": [
+            ["variant", "\"filled\" | \"bordered\"", "\"filled\"", "Surface treatment with contrasting hold fill."],
+            ["tone", "\"neutral\" | \"success\" | \"warning\" | \"danger\"", "\"danger\"", "Semantic color palette for base and hold fill layers."],
+            ["size", "\"small\" | \"medium\" | \"large\"", "\"medium\"", "Control height matching Button (40px, 46px, or 52px)."],
+            ["duration", "number", "1400", "Hold duration in milliseconds before confirming."],
+            ["status", "\"idle\" | \"loading\" | \"success\"", "—", "Controlled state override."],
+            ["defaultStatus", "\"idle\" | \"loading\" | \"success\"", "\"idle\"", "Initial uncontrolled state."],
+            ["labels", "{ idle?: string; holding?: string; loading?: string; success?: string }", "—", "Custom labels per phase (defaults to Delete / Deleting... / Deleted)."],
+            ["icons", "{ idle?: ReactNode; holding?: ReactNode; loading?: ReactNode; success?: ReactNode } | false", "—", "Custom icons per phase, or false to hide icons."],
+            ["resetDelay", "number", "—", "Optional delay in milliseconds to reset from success back to idle."],
+            ["onConfirm", "() => void | Promise<unknown>", "—", "Invoked when hold completes; returning a Promise drives loading and success."],
+            ["onCancel", "() => void", "—", "Invoked when released or aborted before completion."]
+          ],
+          "customization": "Override semantic tokens in foundation.css or pass custom icons and labels per state.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/hold-confirm/hold-confirm.tsx"
+          ],
+          "related": [
+            "button",
+            "dialog",
+            "alert"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "hold-confirm"
         }
       ]
     },
@@ -2089,6 +2183,81 @@
           ],
           "previewType": "INLINE",
           "previewKey": "upload-manager"
+        },
+        {
+          "name": "signature",
+          "title": "Signature",
+          "description": "Smooth pointer-event signature pad with drag and Pointer Lock trackpad modes, undo/clear actions, and PNG/SVG export.",
+          "lede": "Captures fluid handwritten signatures across mouse, touch, stylus, and focus-locked trackpad drawing with vector SVG and PNG output.",
+          "keywords": [
+            "signature",
+            "sign",
+            "canvas",
+            "draw",
+            "trackpad",
+            "svg",
+            "pad"
+          ],
+          "sourcePath": "registry/components/signature/signature.tsx",
+          "installation": "Installs Signature, Button, and shared motion tokens.",
+          "usage": "\"use client\"\n\nimport { useRef } from \"react\"\nimport { Signature, type SignatureRef } from \"@/components/rhoe/signature/signature\"\n\nexport function SignatureExample() {\n  const sigRef = useRef<SignatureRef>(null)\n\n  return (\n    <Signature\n      ref={sigRef}\n      onEnd={(strokes) => console.log(\"Captured strokes:\", strokes.length)}\n    />\n  )\n}",
+          "examples": [
+            {
+              "title": "Filled surface with Trackpad mode",
+              "code": "<Signature variant=\"filled\" defaultDrawMode=\"trackpad\" />"
+            },
+            {
+              "title": "Imperative export",
+              "description": "Read vector SVG or raster PNG data via ref.",
+              "code": "const svg = sigRef.current?.toSVG()\nconst png = sigRef.current?.toDataURL()"
+            }
+          ],
+          "guidance": [
+            "Use Drag mode as the default for touch, stylus, and mouse users; switch to Trackpad mode when signing with a laptop trackpad without pressing down.",
+            "In Trackpad mode, click the pad to lock focus, Space or click to lift/lower the pen, and Esc or Enter to finish.",
+            "Keep Undo and Clear actions visible so users can recover from slips quickly."
+          ],
+          "behavior": [
+            "Interpolates pointer points with quadratic Bezier midpoints and coalesced pointer events.",
+            "Scales with devicePixelRatio and redraws stored strokes on resize or theme change.",
+            "Falls back gracefully to unlocked hover-follow if Pointer Lock is unavailable."
+          ],
+          "accessibility": [
+            "Focuses the canvas for keyboard control and exposes clear labels on Undo, Clear, and mode toggle buttons.",
+            "Respects reduced-motion preferences for placeholder transitions."
+          ],
+          "api": [
+            ["variant", "\"bordered\" | \"filled\"", "\"bordered\"", "Canvas container surface style."],
+            ["drawMode / defaultDrawMode", "\"drag\" | \"trackpad\"", "\"drag\"", "Controlled or initial drawing interaction mode."],
+            ["allowModeToggle", "boolean", "true", "Displays the Drag / Trackpad mode switch button in the action bar."],
+            ["trackpadSensitivity", "number", "1", "Multiplier for virtual cursor speed in trackpad mode."],
+            ["trackpadPlaceholder", "string", "—", "Custom placeholder shown before clicking in trackpad mode."],
+            ["trackpadInfo", "ReactNode | false | ((state: { penDown: boolean; locked: boolean }) => ReactNode | false)", "default helper text", "Custom top-center info copy or render function in active trackpad mode, or false to hide."],
+            ["trackpadInfoIcon", "ReactNode | false", "<Info />", "Custom icon shown beside trackpad info text, or false to hide."],
+            ["penColor", "string", "current text color", "Stroke ink color (adapts automatically to theme if omitted)."],
+            ["strokeWidth / minWidth / maxWidth", "number", "2.6 / auto / auto", "Base stroke width and pressure/velocity bounds in pixels."],
+            ["height", "number", "220", "Canvas height in pixels."],
+            ["placeholder", "string", "\"Sign here\"", "Hint text centered inside the pad before the first stroke."],
+            ["showBaseline / showActions", "boolean", "true / true", "Toggles the dashed signature guide line and action bar."],
+            ["onChange / onEnd", "(strokes: SignatureStroke[]) => void", "—", "Callbacks when strokes change or a stroke finishes."],
+            ["ref", "Ref<SignatureRef>", "—", "Imperative handle exposing clear(), undo(), isEmpty(), getStrokes(), toDataURL(), and toSVG()."]
+          ],
+          "customization": "Pass penColor or override Rhoe surface and border tokens in foundation.css.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/icon-morph/icon-morph.tsx",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/button/button.tsx",
+            "components/rhoe/signature/signature.tsx"
+          ],
+          "related": [
+            "input",
+            "textarea",
+            "button"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "signature"
         }
       ]
     },
@@ -2172,6 +2341,12 @@
               "(value: string | string[]) => void",
               "—",
               "Receives the next selected value or values."
+            ],
+            [
+              "onOpenChange",
+              "(open: boolean) => void",
+              "—",
+              "Called when the dropdown opens or closes."
             ],
             [
               "searchable",
@@ -2659,6 +2834,175 @@
           ],
           "previewType": "INLINE",
           "previewKey": "slider"
+        },
+        {
+          "name": "color-picker",
+          "title": "Color Picker",
+          "description": "A morphing color field with compact and full variants, smooth viewport-aware flipping, 2D canvas or channel sliders, and HEX, RGB, HSL, and OKLCH formats.",
+          "lede": "Selects and converts colors seamlessly inside a single surface that morphs from a circular swatch or labeled field into a full picker panel.",
+          "keywords": [
+            "color picker",
+            "color",
+            "hex",
+            "rgb",
+            "hsl",
+            "oklch",
+            "swatch",
+            "alpha",
+            "eyedropper"
+          ],
+          "sourcePath": "registry/components/color-picker/color-picker.tsx",
+          "installation": "Installs Color Picker, color math utilities, Button, Morphing Text, Rolling Number, and shared motion foundations.",
+          "usage": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ColorPicker } from \"@/components/rhoe/color-picker/color-picker\"\n\nexport function BrandAccentField() {\n  const [color, setColor] = useState(\"#3B82F6\")\n\n  return (\n    <ColorPicker\n      label=\"Brand accent\"\n      value={color}\n      onValueChange={setColor}\n    />\n  )\n}",
+          "examples": [
+            {
+              "title": "Compact swatch trigger",
+              "description": "Renders a circular swatch that morphs into the full picker panel on click.",
+              "code": "<ColorPicker variant=\"compact\" defaultValue=\"#6366F1\" />"
+            },
+            {
+              "title": "Channel sliders mode (no 2D area)",
+              "description": "Replaces the 2D saturation-brightness canvas with compact format-aware RGB, HSL, or OKLCH channel sliders.",
+              "code": "<ColorPicker pickerMode=\"sliders\" defaultFormat=\"oklch\" defaultValue=\"oklch(62.3% 0.214 259.8)\" />"
+            },
+            {
+              "title": "Custom presets and minimal chrome",
+              "code": "<ColorPicker\n  showAlpha={false}\n  showSwatches\n  showFormatSelector={false}\n  swatches={[\"#0F172A\", \"#2563EB\", \"#059669\", \"#E11D48\"]}\n/>"
+            }
+          ],
+          "guidance": [
+            "Use the full variant inside forms and settings panels where reading the active color token at a glance matters.",
+            "Use the compact variant in dense toolbars, canvas controls, or multi-token theme editors where only a circular swatch should rest inline.",
+            "Use pickerMode=\"area\" for visual exploration and pickerMode=\"sliders\" when compact RGB, HSL, or OKLCH precision sliders fit better without a 2D box."
+          ],
+          "behavior": [
+            "Reads viewport space before expanding and during scroll/resize with hysteresis, animating down/up flips smoothly while keeping the trigger anchored in place.",
+            "Morphs directly from its resting trigger using the shared spring morph token, smoothly resizes when pickerMode or alpha controls change while open, and glides slider/canvas thumbs via spring physics.",
+            "Format-tab transitions animate with MorphingText while numeric channel and RGB/HSL/OKLCH value updates roll digit-by-digit via RollingNumber."
+          ],
+          "accessibility": [
+            "The trigger exposes aria-haspopup=\"dialog\", aria-expanded, and aria-controls, while the panel uses role=\"dialog\" and inert while closing so hidden controls never trap focus.",
+            "The 2D saturation-brightness canvas, hue/alpha tracks, and channel sliders expose role=\"slider\" with Arrow, Shift+Arrow, and Home/End keyboard adjustments.",
+            "The format switcher follows the WAI-ARIA tablist pattern with roving tabIndex and ArrowLeft/ArrowRight/Home/End navigation; Escape closes the panel and returns focus to the trigger.",
+            "Clipboard copy feedback is announced via an aria-live=\"polite\" status region, and all transitions respect prefers-reduced-motion and the none motion preset."
+          ],
+          "api": [
+            [
+              "value / defaultValue",
+              "string",
+              "\"#3B82F6\"",
+              "Controlled or initial CSS color value (HEX, RGB, HSL, or OKLCH)."
+            ],
+            [
+              "onValueChange",
+              "(value: string) => void",
+              "—",
+              "Called whenever the color or active format changes."
+            ],
+            [
+              "variant",
+              "\"compact\" | \"full\"",
+              "\"full\"",
+              "Compact shows a circular swatch; full shows swatch, optional label, and formatted value."
+            ],
+            [
+              "pickerMode",
+              "\"area\" | \"sliders\"",
+              "\"area\"",
+              "Switches between the 2D saturation-brightness canvas + hue slider and compact format-aware RGB/HSL/OKLCH channel sliders."
+            ],
+            [
+              "format / defaultFormat / onFormatChange",
+              "ColorFormat / (format: ColorFormat) => void",
+              "\"hex\"",
+              "Controlled or initial display/output format (\"hex\" | \"rgb\" | \"hsl\" | \"oklch\") and change callback."
+            ],
+            [
+              "formats",
+              "readonly ColorFormat[]",
+              "[\"hex\", \"rgb\", \"hsl\", \"oklch\"]",
+              "Subset of formats shown in the format selector."
+            ],
+            [
+              "label",
+              "ReactNode",
+              "—",
+              "Optional label displayed inside the full trigger and expanded header."
+            ],
+            [
+              "showAlpha",
+              "boolean",
+              "true",
+              "Shows the alpha slider and includes opacity in formatted output when below 100%."
+            ],
+            [
+              "showFormatSelector",
+              "boolean",
+              "true",
+              "Toggles the segmented format selector inside the panel."
+            ],
+            [
+              "showInput",
+              "boolean",
+              "true",
+              "Toggles the editable color value input field."
+            ],
+            [
+              "showCopy",
+              "boolean",
+              "true",
+              "Toggles the copy-to-clipboard action button."
+            ],
+            [
+              "showEyeDropper",
+              "boolean",
+              "true",
+              "Shows the screen EyeDropper button when supported by the browser."
+            ],
+            [
+              "showSwatches / swatches",
+              "boolean / readonly string[]",
+              "true / 8 presets",
+              "Controls visibility and colors of the preset swatches row."
+            ],
+            [
+              "open / defaultOpen / onOpenChange",
+              "boolean / (open: boolean) => void",
+              "false",
+              "Controlled or initial open state of the morphing panel."
+            ],
+            [
+              "disabled",
+              "boolean",
+              "false",
+              "Disables the trigger and all interactive controls inside the picker."
+            ],
+            [
+              "name / ariaLabel",
+              "string",
+              "—",
+              "Hidden input field name for form submissions and custom accessible label for the trigger."
+            ]
+          ],
+          "customization": "Pass custom swatches, restrict formats (such as HEX and OKLCH only), or toggle any panel control independently via props.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/icon-morph/icon-morph.tsx",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/rolling-number/rolling-number.tsx",
+            "components/rhoe/button/button.tsx",
+            "components/rhoe/color-picker/color-math.ts",
+            "components/rhoe/color-picker/color-picker.tsx"
+          ],
+          "related": [
+            "avatar-info",
+            "slider",
+            "popover",
+            "input"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "color-picker"
         }
       ]
     },
@@ -4582,6 +4926,12 @@
               "Surface treatment."
             ],
             [
+              "size",
+              "small | medium",
+              "medium",
+              "Badge height, horizontal padding, and label scale."
+            ],
+            [
               "tone",
               "neutral | success | warning | danger",
               "neutral",
@@ -5195,6 +5545,76 @@
           ],
           "previewType": "INLINE",
           "previewKey": "empty-state"
+        },
+        {
+          "name": "atom",
+          "title": "Atom",
+          "description": "Matrix dot and square indicator for loading and AI agent thinking states with 25 built-in patterns and custom frame sequences.",
+          "lede": "Displays a crisp grid of dots or squares with 25 adaptive loading, geometric, status, and agent-thinking patterns plus custom frame bitmaps.",
+          "keywords": [
+            "atom",
+            "matrix",
+            "dot",
+            "loader",
+            "thinking",
+            "agent",
+            "ai",
+            "grid"
+          ],
+          "sourcePath": "registry/components/atom/atom.tsx",
+          "installation": "Installs Atom, its pattern engine, and shared motion tokens.",
+          "usage": "\"use client\"\n\nimport { Atom } from \"@/components/rhoe/atom/atom\"\n\nexport function AgentThinkingBadge() {\n  return (\n    <div className=\"inline-flex items-center gap-2.5\">\n      <Atom pattern=\"thinking\" grid={5} shape=\"dot\" tone=\"primary\" />\n      <span>Thinking...</span>\n    </div>\n  )\n}",
+          "examples": [
+            {
+              "title": "Square matrix and semantic tones",
+              "code": "<Atom pattern=\"pulse\" shape=\"square\" tone=\"primary\" />\n<Atom pattern=\"success\" shape=\"rounded\" tone=\"success\" />\n<Atom pattern=\"error\" shape=\"rounded\" tone=\"danger\" />"
+            },
+            {
+              "title": "Custom bitmap frames",
+              "code": "<Atom\n  grid={5}\n  frames={[\n    [\"10001\", \"01010\", \"00100\", \"01010\", \"10001\"],\n    [\"00100\", \"00100\", \"11111\", \"00100\", \"00100\"],\n  ]}\n  interval={200}\n/>"
+            }
+          ],
+          "guidance": [
+            "Use thinking, sparkle, streaming, heartbeat, or idle for AI assistant and agent status pills.",
+            "Use pulse, wave, spiral, radar, equalizer, or snake for general loading indicators.",
+            "Set decorative when adjacent visible text already describes the loading or thinking state."
+          ],
+          "behavior": [
+            "All 25 built-in patterns adapt mathematically to any grid dimension (such as 3×3, 4×4, 5×5, 7×7, or rectangular grids).",
+            "Cells interpolate smoothly in opacity and subtle scale between ticks.",
+            "Freezes on a representative static frame when prefers-reduced-motion or the none motion preset is active."
+          ],
+          "accessibility": [
+            "Exposes role=\"status\" and aria-label by default.",
+            "Set decorative to apply aria-hidden when paired with visible status text."
+          ],
+          "api": [
+            ["pattern", "AtomPattern (25 presets)", "\"thinking\"", "Built-in animation pattern: thinking, sparkle, streaming, heartbeat, idle, pulse, wave, wave-x, wave-y, sine, equalizer, spiral, orbit, radar, cross, diamond, corners, scan, snake, rain, checkerboard, fill, success, error, warning."],
+            ["frames", "readonly (number[][] | string[])[]", "—", "Custom frame sequence overriding pattern (0..1 intensities or string bitmaps like \"101\")."],
+            ["grid", "number | { rows: number; cols: number }", "5", "Matrix dimensions (clamped 2..12)."],
+            ["shape", "\"dot\" | \"square\" | \"rounded\"", "\"dot\"", "Geometry of each matrix cell."],
+            ["size", "\"small\" | \"medium\" | \"large\"", "\"medium\"", "Preset cell size and spacing."],
+            ["cellSize / gap", "number", "—", "Custom pixel size and gap overriding size preset."],
+            ["tone", "\"current\" | \"primary\" | \"success\" | \"warning\" | \"danger\" | \"muted\"", "\"current\"", "Color tone (current inherits parent text color)."],
+            ["interval / speed", "number / number", "110 / 1", "Base frame interval in ms and playback speed multiplier."],
+            ["paused", "boolean", "false", "Pauses frame progression."],
+            ["restingOpacity", "number", "0.14", "Baseline opacity of inactive matrix cells."],
+            ["label / decorative", "string / boolean", "\"Loading\" / false", "Accessible status label or decorative hiding."]
+          ],
+          "customization": "Use tone=\"current\" inside buttons or badges, or supply custom frames and cellSize/gap for bespoke brand loaders.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/atom/atom-patterns.ts",
+            "components/rhoe/atom/atom.tsx"
+          ],
+          "related": [
+            "loading-indicator",
+            "progress",
+            "skeleton"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "atom"
         }
       ]
     },
@@ -6672,6 +7092,12 @@
               "boolean",
               "false",
               "Reduces gaps and item padding."
+            ],
+            [
+              "initialReveal",
+              "boolean",
+              "true",
+              "Runs the staggered reveal animation when items mount."
             ],
             [
               "swipeActions",
