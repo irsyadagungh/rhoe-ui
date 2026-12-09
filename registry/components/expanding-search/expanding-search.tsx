@@ -503,7 +503,7 @@ export function ExpandingSearch({
     <Button
       ref={triggerRef}
       className={["w-full justify-center rounded-[var(--radius-control)] !border-transparent !bg-transparent p-0 hover:!bg-transparent", controlHeightClass].join(" ")}
-      variant={variant}
+      variant={variant === "ghost" ? "text" : variant}
       tone="secondary"
       size={inputSize}
       icon={<Search />}
@@ -519,7 +519,7 @@ export function ExpandingSearch({
     <Button
       ref={triggerRef}
       className={["w-full justify-start rounded-[var(--radius-control)] !border-transparent !bg-transparent !px-3.5 ![font-size:calc(0.875rem*var(--font-scale))] !leading-[1.5] ![font-weight:var(--font-weight-regular)] !tracking-[-0.01em] hover:!bg-transparent", controlHeightClass].join(" ")}
-      variant={variant}
+      variant={variant === "ghost" ? "text" : variant}
       tone="secondary"
       size={inputSize}
       icon={<Search />}

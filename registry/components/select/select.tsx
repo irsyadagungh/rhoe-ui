@@ -14,7 +14,14 @@ import {
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { Button } from "../button/button";
-import { Input, type InputProps } from "../input/input";
+import {
+  Input,
+  notifyExpandedSurfaceClosing,
+  notifyExpandedSurfaceSettled,
+  releaseExpandedSurface,
+  requestExpandedSurfaceOpen,
+  type InputProps,
+} from "../input/input";
 import { useMotionSnapshot } from "../lib/motion-tokens";
 import { TextReveal } from "../text-reveal/text-reveal";
 import "../foundation.css";
@@ -27,12 +34,14 @@ export interface SelectItem {
   description?: ReactNode;
   /** Content shown before the item label, such as an icon or avatar. */
   leading?: ReactNode;
+  /** Optional accent color for multi-select chips. */
+  color?: string;
   disabled?: boolean;
 }
 
 export interface SelectProps extends Omit<
   InputProps,
-  "type" | "value" | "defaultValue" | "onValueChange" | "prefixIcon" | "suffixIcon" | "suffixControl" | "valueDisplay" | "valueDisplayInteractive" | "onValueDisplayClick" | "expanded" | "expandedContent" | "clearable"
+  "type" | "value" | "defaultValue" | "onValueChange" | "prefixIcon" | "suffixIcon" | "suffixControl" | "valueDisplay" | "valueDisplayInteractive" | "onValueDisplayClick" | "expanded" | "expandedContent" | "onExpandedSettled" | "clearable"
 > {
   /** Available choices. */
   items: SelectItem[];
@@ -80,6 +89,10 @@ export function Select({
 }: SelectProps) {
   const [internalValue, setInternalValue] = useState<SelectValue>(defaultValue ?? (multiple ? [] : ""));
   const [open, setOpen] = useState(false);
+  const [elevated, setElevated] = useState(false);
+  if (open && !elevated) {
+    setElevated(true);
+  }
   const [query, setQuery] = useState("");
   const [panelHeight, setPanelHeight] = useState(searchable ? 300 : 260);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -96,7 +109,8 @@ export function Select({
   const hoverOpacity = useMotionValue(0);
   const { preset, tokens: motionTokens } = useMotionSnapshot();
   const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
-  const listId = `${useId()}-options`;
+  const surfaceId = useId();
+  const listId = `${surfaceId}-options`;
   const currentValue = value !== undefined ? value : internalValue;
   const selectedValues = toValues(currentValue, multiple);
   const selectedItems = useMemo(
@@ -121,24 +135,47 @@ export function Select({
     onOpenChangeRef.current = onOpenChange;
   }, [onOpenChange]);
 
-  // Deduplicated through a ref so repeated "open" requests (click + keydown) never
-  // produce unbalanced onOpenChange notifications for parents that count open overlays.
-  const setExpanded = useCallback((nextOpen: boolean) => {
-    if (disabled || nextOpen === openRef.current) return;
+  const commitExpanded = useCallback((nextOpen: boolean) => {
+    if (nextOpen === openRef.current) return;
     openRef.current = nextOpen;
     setOpen(nextOpen);
     onOpenChangeRef.current?.(nextOpen);
-  }, [disabled]);
+  }, []);
 
-  // Report a close when unmounting while open so parent counters cannot get stuck.
+  // Deduplicated through a ref and sequenced through the shared surface coordinator so
+  // clicking another dropdown waits for the previous collapse animation to finish.
+  const setExpanded = useCallback((nextOpen: boolean) => {
+    if (disabled) return;
+    if (nextOpen) {
+      if (openRef.current) return;
+      requestExpandedSurfaceOpen(
+        surfaceId,
+        () => commitExpanded(true),
+        () => {
+          notifyExpandedSurfaceClosing(surfaceId);
+          commitExpanded(false);
+        },
+      );
+      return;
+    }
+    if (!openRef.current) {
+      releaseExpandedSurface(surfaceId);
+      return;
+    }
+    notifyExpandedSurfaceClosing(surfaceId);
+    commitExpanded(false);
+  }, [commitExpanded, disabled, surfaceId]);
+
+  // Report a close and release coordinator state when unmounting.
   useEffect(() => {
     return () => {
       if (openRef.current) {
         openRef.current = false;
         onOpenChangeRef.current?.(false);
       }
+      releaseExpandedSurface(surfaceId);
     };
-  }, []);
+  }, [surfaceId]);
 
   useLayoutEffect(() => {
     if (!open || !listRef.current || !panelRef.current) return;
@@ -238,17 +275,29 @@ export function Select({
   };
 
   const selectedValueDisplay = multiple && selectedItems.length ? (
-    <span className="inline-flex max-w-full items-center gap-1.5 overflow-hidden pr-1">
+    <span className="inline-flex items-center gap-1.5 pr-1">
       {selectedItems.map((item) => (
-        <span key={item.value} className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-muted)] py-0.5 pr-1 pl-2 text-xs leading-none [font-weight:var(--font-weight-semibold)] text-[var(--text)]">
-          <span className="max-w-28 overflow-hidden text-ellipsis whitespace-nowrap">
+        <span
+          key={item.value}
+          style={item.color ? {
+            color: item.color,
+            backgroundColor: `color-mix(in srgb, ${item.color} 14%, transparent)`,
+          } : undefined}
+          className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-[var(--surface-muted)] pr-1 pl-2 text-xs leading-[1.35] [font-weight:var(--font-weight-semibold)] text-[var(--text)]"
+        >
+          {item.leading ? (
+            <span className="grid shrink-0 place-items-center [&>svg]:size-3" aria-hidden="true">
+              {item.leading}
+            </span>
+          ) : null}
+          <span className="max-w-28 overflow-hidden text-ellipsis whitespace-nowrap leading-[1.35]">
             {typeof item.label === "string" ? (
               <TextReveal key={item.value} by="word">{item.label}</TextReveal>
             ) : item.label}
           </span>
           <button
             type="button"
-            className="grid size-4 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-[var(--focus)] motion-reduce:duration-[0.01ms]"
+            className="grid size-4 shrink-0 place-items-center rounded-full text-current opacity-70 transition-colors duration-[var(--duration-fast)] ease-[var(--ease-standard)] hover:bg-[var(--surface)] hover:opacity-100 focus-visible:outline-2 focus-visible:outline-[var(--focus)] motion-reduce:duration-[0.01ms]"
             aria-label={`Remove ${typeof item.label === "string" ? item.label : item.value}`}
             onClick={(event) => {
               event.stopPropagation();
@@ -261,9 +310,22 @@ export function Select({
       ))}
     </span>
   ) : selectedItems[0] ? (
-    <TextReveal key={selectedItems[0].value} by="word">
-      {selectedLabels[0]}
-    </TextReveal>
+    selectedItems[0].leading ? (
+      <span className="inline-flex min-w-0 items-center gap-2">
+        <span className="grid w-5 shrink-0 place-items-center text-[var(--text-secondary)] [&>svg]:size-4" aria-hidden="true">
+          {selectedItems[0].leading}
+        </span>
+        <span className="min-w-0 truncate">
+          <TextReveal key={selectedItems[0].value} by="word">
+            {selectedLabels[0]}
+          </TextReveal>
+        </span>
+      </span>
+    ) : (
+      <TextReveal key={selectedItems[0].value} by="word">
+        {selectedLabels[0]}
+      </TextReveal>
+    )
   ) : displayValue;
 
   const close = () => {
@@ -276,11 +338,12 @@ export function Select({
     <div
       ref={rootRef}
       className="group relative z-0 w-full data-[open]:z-[120]"
-      data-open={open || undefined}
+      data-open={elevated || undefined}
       style={{ "--input-expanded-height": `${panelHeight}px` } as CSSProperties}
     >
       <Input
         {...inputProps}
+        className={[!disabled && "[&_input]:cursor-pointer", inputProps.className].filter(Boolean).join(" ")}
         type="text"
         value={displayValue}
         valueDisplay={selectedValueDisplay}
@@ -318,6 +381,12 @@ export function Select({
           />
         )}
         expanded={open}
+        onExpandedSettled={(isExpanded) => {
+          if (!isExpanded) {
+            setElevated(false);
+            notifyExpandedSurfaceSettled(surfaceId);
+          }
+        }}
         expandedContent={(
           <div
             ref={panelRef}
@@ -392,7 +461,7 @@ export function Select({
                       disabled={item.disabled}
                       onClick={() => selectItem(item)}
                     >
-                      {item.leading ? <span className="grid shrink-0 place-items-center text-[var(--text-secondary)] [&>svg]:size-[18px]">{item.leading}</span> : null}
+                      {item.leading ? <span className="grid w-5 shrink-0 place-items-center text-[var(--text-secondary)] [&>svg]:size-[18px]">{item.leading}</span> : null}
                       <span className="min-w-0">
                         <span className="block overflow-hidden text-ellipsis whitespace-nowrap [font-weight:var(--font-weight-semibold)] text-[var(--text)]">{item.label}</span>
                         {item.description ? <span className="block overflow-hidden text-ellipsis whitespace-nowrap text-xs text-[var(--text-secondary)]">{item.description}</span> : null}

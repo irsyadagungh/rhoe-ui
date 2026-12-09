@@ -1233,7 +1233,7 @@
         {
           "name": "input",
           "title": "Input",
-          "description": "Accessible filled and bordered inputs with icons, validation, clear actions, and incremental character reveals.",
+          "description": "Accessible filled, bordered, and ghost inputs with icons, validation, clear actions, and incremental character reveals.",
           "lede": "Collects short text with clear labeling, optional icons, validation feedback, and animated typed characters.",
           "keywords": [
             "text field",
@@ -1244,16 +1244,23 @@
           "sourcePath": "registry/components/input/input.tsx",
           "installation": "Installs Input, Button, and their shared motion foundation.",
           "usage": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Mail } from \"lucide-react\"\nimport { Input } from \"@/components/rhoe/input/input\"\n\nexport function InputExample() {\n  const [email, setEmail] = useState(\"\")\n\n  return (\n    <Input\n      type=\"email\"\n      label=\"Email address\"\n      placeholder=\"you@example.com\"\n      prefixIcon={<Mail />}\n      value={email}\n      onValueChange={setEmail}\n    />\n  )\n}",
+          "examples": [
+            {
+              "title": "Inline ghost title",
+              "code": "<Input\n  variant=\"ghost\"\n  clearable={false}\n  placeholder=\"Untitled issue\"\n  inputClassName=\"text-lg font-semibold\"\n/>"
+            }
+          ],
           "guidance": [
             "Use the native type that matches the value.",
             "Always provide a visible label for information people must understand later.",
-            "Reserve error text for a problem and its recovery."
+            "Reserve error text for a problem and its recovery.",
+            "Use variant=\"ghost\" for inline document or drawer headings where chrome should disappear."
           ],
           "behavior": [
             "Only newly inserted characters reveal.",
             "After the motion finishes, characters merge into one text run so the native caret stays accurate.",
             "Password values are masked in the visual layer.",
-            "A clear action appears after a suffix icon when a value exists."
+            "A clear action appears after a suffix icon when a value exists and defaults to off on ghost inputs."
           ],
           "accessibility": [
             "Label, hint, and error text connect to the native input.",
@@ -1269,9 +1276,9 @@
             ],
             [
               "variant",
-              "filled | bordered",
+              "filled | bordered | ghost",
               "filled",
-              "Surface treatment."
+              "Surface treatment; ghost keeps identical sizing, radius, and error states while keeping background and border transparent without a focus border."
             ],
             [
               "size",
@@ -1306,8 +1313,14 @@
             [
               "clearable",
               "boolean",
-              "true",
-              "Shows a clear action when the field has value."
+              "true (false for ghost)",
+              "Toggles the clear action when the field has value."
+            ],
+            [
+              "inputClassName",
+              "string",
+              "—",
+              "Typography or spacing classes applied cleanly to both the input element and animated overlay."
             ],
             [
               "onValueChange",
@@ -1335,8 +1348,8 @@
         {
           "name": "textarea",
           "title": "Textarea",
-          "description": "A multiline field that shares Input styling, validation, icons, and clear behavior.",
-          "lede": "Collects longer text with a height you can control manually or grow automatically as people write.",
+          "description": "A multiline field that shares Input styling, validation, min/max row clamping, and toggleable clear behavior.",
+          "lede": "Collects longer text with a height you can control manually or grow automatically between minimum and maximum row bounds.",
           "keywords": [
             "multiline",
             "description",
@@ -1345,11 +1358,15 @@
           ],
           "sourcePath": "registry/components/textarea/textarea.tsx",
           "installation": "Installs Textarea, Button, and the shared motion foundation.",
-          "usage": "\"use client\"\n\nimport { useState } from \"react\"\nimport { AlignLeft } from \"lucide-react\"\nimport { Textarea } from \"@/components/rhoe/textarea/textarea\"\n\nexport function ProjectBrief() {\n  const [brief, setBrief] = useState(\"\")\n\n  return (\n    <Textarea\n      label=\"Project brief\"\n      placeholder=\"Describe the project\"\n      prefixIcon={<AlignLeft />}\n      value={brief}\n      maxLength={280}\n      autoResize\n      onValueChange={setBrief}\n    />\n  )\n}",
+          "usage": "\"use client\"\n\nimport { useState } from \"react\"\nimport { AlignLeft } from \"lucide-react\"\nimport { Textarea } from \"@/components/rhoe/textarea/textarea\"\n\nexport function ProjectBrief() {\n  const [brief, setBrief] = useState(\"\")\n\n  return (\n    <Textarea\n      label=\"Project brief\"\n      placeholder=\"Describe the project\"\n      prefixIcon={<AlignLeft />}\n      value={brief}\n      maxLength={280}\n      minRows={2}\n      maxRows={6}\n      onValueChange={setBrief}\n    />\n  )\n}",
           "examples": [
             {
-              "title": "Automatic height",
-              "code": "<Textarea label=\"Notes\" autoResize maxLength={280} />"
+              "title": "Bounded auto-resize",
+              "code": "<Textarea label=\"Notes\" minRows={2} maxRows={6} maxLength={280} />"
+            },
+            {
+              "title": "Ghost inline editor",
+              "code": "<Textarea\n  variant=\"ghost\"\n  minRows={2}\n  maxRows={8}\n  clearable={false}\n  placeholder=\"Add a description...\"\n/>"
             },
             {
               "title": "Manual height",
@@ -1358,16 +1375,17 @@
           ],
           "guidance": [
             "Use a Textarea only when people are expected to write more than a short phrase.",
-            "Use autoResize for conversational or note-taking flows.",
+            "Use minRows and maxRows for conversational or note-taking flows so growth stays bounded.",
+            "Use variant=\"ghost\" for borderless inline editing inside drawers or detail views.",
             "Set maxLength only when a real product constraint exists; the counter appears automatically."
           ],
           "behavior": [
-            "The field uses the same filled and bordered surfaces as Input.",
+            "The field supports the same filled, bordered, and ghost surfaces as Input.",
             "Inserted characters use the same staggered reveal as Input while the native textarea keeps focus and caret behavior.",
-            "autoResize grows the native textarea to its content and disables manual resizing.",
-            "Without autoResize, rows and resize control the initial and manual height.",
+            "Providing minRows or maxRows enables auto-resizing automatically unless autoResize is explicitly false.",
+            "When content exceeds maxRows, height caps at maxRows and internal vertical scrolling activates while keeping the animated overlay synchronized.",
             "A character counter appears only when maxLength is provided.",
-            "The clear action sits outside the field and follows the caret's visual line."
+            "The clear action can be toggled via clearable (defaults to false for ghost, true otherwise) and follows the caret's visual line."
           ],
           "accessibility": [
             "Uses a native textarea, preserving multiline keyboard and form behavior.",
@@ -1396,20 +1414,38 @@
             [
               "autoResize",
               "boolean",
-              "false",
+              "false (true when minRows or maxRows is set)",
               "Grows the field to its content."
+            ],
+            [
+              "minRows",
+              "number",
+              "—",
+              "Minimum number of visible rows when auto-resizing."
+            ],
+            [
+              "maxRows",
+              "number",
+              "—",
+              "Maximum number of visible rows before internal scrolling activates."
             ],
             [
               "rows",
               "number",
               "4",
-              "Initial height for manual mode."
+              "Initial height for manual mode when minRows is omitted."
             ],
             [
               "resize",
               "none | vertical | both",
               "vertical",
               "Native resize behavior when autoResize is false."
+            ],
+            [
+              "clearable",
+              "boolean",
+              "true (false for ghost)",
+              "Shows or hides the clear button when the field has text."
             ],
             [
               "maxLength",
@@ -1419,9 +1455,15 @@
             ],
             [
               "variant",
-              "filled | bordered",
+              "filled | bordered | ghost",
               "filled",
-              "Matches Input surface appearance."
+              "Matches Input surface appearance; ghost keeps identical sizing, radius, and error states while keeping background and border transparent without a focus border."
+            ],
+            [
+              "textareaClassName",
+              "string",
+              "—",
+              "Additional typography or spacing classes applied to both the textarea and visual overlay."
             ],
             [
               "label / hint / error",
@@ -1430,7 +1472,7 @@
               "Inherited field labeling and feedback."
             ]
           ],
-          "customization": "Textarea accepts prefixIcon, suffixIcon, suffixControl, clearable, disabled, required, and native textarea props where they apply.",
+          "customization": "Textarea accepts prefixIcon, suffixIcon, suffixControl, clearable, minRows, maxRows, textareaClassName, disabled, required, and native textarea props where they apply.",
           "files": [
             "components/rhoe/foundation.css",
             "components/rhoe/lib/motion-tokens.ts",

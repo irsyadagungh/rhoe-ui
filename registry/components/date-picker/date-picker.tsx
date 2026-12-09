@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import { Calendar } from "../calendar/calendar";
+import type { InputSize } from "../input/input";
 import { DateFieldPopover } from "../lib/date-field-popover";
 import { useMotionSnapshot } from "../lib/motion-tokens";
 
@@ -17,7 +18,8 @@ export interface DatePickerProps {
   name?: string;
   disabled?: boolean;
   errorMessage?: ReactNode;
-  variant?: "filled" | "bordered";
+  variant?: "filled" | "bordered" | "ghost";
+  size?: InputSize;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;

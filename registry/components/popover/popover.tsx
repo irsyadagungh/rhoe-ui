@@ -203,6 +203,13 @@ export function Popover({
       data-open={isOpen || undefined}
       data-trigger={trigger}
       style={{ width: rootWidth }}
+      onBlurCapture={(event) => {
+        if (!isOpen) return;
+        const nextFocused = event.relatedTarget;
+        if (nextFocused instanceof Node && !rootRef.current?.contains(nextFocused)) {
+          setOpen(false);
+        }
+      }}
     >
       <span
         ref={sizerRef}

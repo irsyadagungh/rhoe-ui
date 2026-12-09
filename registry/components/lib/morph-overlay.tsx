@@ -105,12 +105,14 @@ export function MorphOverlay({
   const [triggerHidden, setTriggerHidden] = useState(defaultOpen && Boolean(trigger));
   const [hasTriggerOrigin, setHasTriggerOrigin] = useState(false);
   const [surfaceVisible, setSurfaceVisible] = useState(false);
+  const [viewportVersion, setViewportVersion] = useState(0);
 
   const portalContainer = useSyncExternalStore(subscribeToPortal, () => document.body, () => null);
   const triggerRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const morphFromRef = useRef<MorphOverlayRect>({ left: 0, top: 0, width: 1, height: 1 });
+  const lastTargetRef = useRef<MorphOverlayRect | null>(null);
   const hasOpenedRef = useRef(false);
   const prevExpandedRef = useRef(false);
   // Snapshot taken on pointerdown so a click that dismisses a nested overlay
@@ -155,11 +157,16 @@ export function MorphOverlay({
   }, [onClose, setExpanded]);
 
   const calculateTargetRect = useCallback((): MorphOverlayRect => {
-    const nextWidth = Math.min(requestedWidth ?? defaultWidth, window.innerWidth - 32);
-    const nextHeight = Math.min(requestedHeight ?? defaultHeight, window.innerHeight - 32);
+    const viewport = window.visualViewport;
+    const viewportWidth = viewport?.width ?? window.innerWidth;
+    const viewportHeight = viewport?.height ?? window.innerHeight;
+    const offsetLeft = viewport?.offsetLeft ?? 0;
+    const offsetTop = viewport?.offsetTop ?? 0;
+    const nextWidth = Math.min(requestedWidth ?? defaultWidth, Math.max(0, viewportWidth - 32));
+    const nextHeight = Math.min(requestedHeight ?? defaultHeight, Math.max(0, viewportHeight - 32));
     return {
-      left: Math.max(16, (window.innerWidth - nextWidth) / 2),
-      top: Math.max(16, (window.innerHeight - nextHeight) / 2),
+      left: offsetLeft + Math.max(16, (viewportWidth - nextWidth) / 2),
+      top: offsetTop + Math.max(16, (viewportHeight - nextHeight) / 2),
       width: nextWidth,
       height: nextHeight,
     };
@@ -171,6 +178,15 @@ export function MorphOverlay({
     const rect = source.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
     return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+  }, []);
+
+  const isRectInViewport = useCallback((rect: MorphOverlayRect) => {
+    return (
+      rect.left + rect.width > 0 &&
+      rect.left < window.innerWidth &&
+      rect.top + rect.height > 0 &&
+      rect.top < window.innerHeight
+    );
   }, []);
 
   const openFromTrigger = useCallback(
@@ -214,17 +230,54 @@ export function MorphOverlay({
     return () => cancelAnimationFrame(frame);
   }, [calculateTargetRect, expanded, portalContainer, surfaceVisible]);
 
+  // Keep open overlays centered across window resizes and mobile visualViewport changes.
+  useEffect(() => {
+    if (!expanded || !surfaceVisible) return;
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const next = calculateTargetRect();
+        const prev = lastTargetRef.current;
+        if (
+          prev &&
+          Math.abs(prev.left - next.left) < 0.5 &&
+          Math.abs(prev.top - next.top) < 0.5 &&
+          Math.abs(prev.width - next.width) < 0.5 &&
+          Math.abs(prev.height - next.height) < 0.5
+        ) {
+          return;
+        }
+        setViewportVersion((version) => version + 1);
+      });
+    };
+    window.addEventListener("resize", schedule);
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", schedule);
+    viewport?.addEventListener("scroll", schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("scroll", schedule);
+    };
+  }, [calculateTargetRect, expanded, surfaceVisible]);
+
   // Drive spatial morphing, resizing, and programmatic scale/blur transitions imperatively.
   useLayoutEffect(() => {
+    void viewportVersion;
     if (!surfaceVisible) {
       hasOpenedRef.current = false;
       prevExpandedRef.current = false;
+      lastTargetRef.current = null;
       return;
     }
 
     const panel = panelRef.current;
     const tokens = motionTokensRef.current;
     const target = calculateTargetRect();
+    lastTargetRef.current = target;
     const wasExpanded = prevExpandedRef.current;
     prevExpandedRef.current = expanded;
 
@@ -234,6 +287,7 @@ export function MorphOverlay({
     }
 
     let cancelled = false;
+    let openAttrFrame = 0;
 
     const finishClose = () => {
       if (cancelled || expandedRef.current) return;
@@ -254,12 +308,28 @@ export function MorphOverlay({
     const track = (
       controls: Array<ReturnType<typeof animate>>,
       onDone: () => void,
+      safetyMs?: number,
     ) => {
-      void Promise.all(controls).then(() => {
-        if (!cancelled) onDone();
-      });
+      let completed = false;
+      const runDone = () => {
+        if (cancelled || completed) return;
+        completed = true;
+        if (safetyTimer !== null) {
+          window.clearTimeout(safetyTimer);
+          safetyTimer = null;
+        }
+        onDone();
+      };
+      let safetyTimer: number | null =
+        safetyMs !== undefined ? window.setTimeout(runDone, safetyMs) : null;
+      void Promise.all(controls).then(runDone);
       return () => {
         cancelled = true;
+        if (openAttrFrame) cancelAnimationFrame(openAttrFrame);
+        if (safetyTimer !== null) {
+          window.clearTimeout(safetyTimer);
+          safetyTimer = null;
+        }
         controls.forEach((control) => control.stop());
       };
     };
@@ -269,6 +339,22 @@ export function MorphOverlay({
       hasOpenedRef.current = true;
 
       if (hasTriggerOrigin) {
+        if (panel) {
+          if (firstOpen && !reduceMotion) {
+            // Paint frame 0 at the trigger radius/shadow, then flip data-open on the next frame
+            // so CSS border-radius and box-shadow transitions animate smoothly on open.
+            delete panel.dataset.open;
+            openAttrFrame = requestAnimationFrame(() => {
+              openAttrFrame = 0;
+              if (!cancelled && expandedRef.current && panelRef.current) {
+                panelRef.current.dataset.open = "true";
+              }
+            });
+          } else {
+            panel.dataset.open = "true";
+          }
+        }
+
         if (firstOpen) {
           const from = morphFromRef.current;
           left.jump(from.left);
@@ -296,6 +382,8 @@ export function MorphOverlay({
           finishOpen,
         );
       }
+
+      if (panel) panel.dataset.open = "true";
 
       left.jump(target.left);
       top.jump(target.top);
@@ -327,19 +415,30 @@ export function MorphOverlay({
       );
     }
 
+    if (panel) delete panel.dataset.open;
+
+    // Critically damped springs (bounce: 0) take ~1.9x visualDuration to reach physical rest,
+    // so keep the unmount safety timer safely above real settle time.
+    const closeSafetyMs = reduceMotion
+      ? undefined
+      : Math.max(600, Math.round((tokens.spring.smooth.visualDuration ?? 0.4) * 2200) + 200);
+
     if (hasTriggerOrigin) {
-      const from = (followTriggerOnClose ? measureActiveTriggerRect() : null) ?? morphFromRef.current;
-      morphFromRef.current = from;
-      const transition = reduceMotion ? { duration: 0 } : tokens.spring.smooth;
-      return track(
-        [
-          animate(left, from.left, transition),
-          animate(top, from.top, transition),
-          animate(width, from.width, transition),
-          animate(height, from.height, transition),
-        ],
-        finishClose,
-      );
+      const liveTrigger = followTriggerOnClose ? measureActiveTriggerRect() : morphFromRef.current;
+      if (liveTrigger && isRectInViewport(liveTrigger)) {
+        morphFromRef.current = liveTrigger;
+        const transition = reduceMotion ? { duration: 0 } : tokens.spring.smooth;
+        return track(
+          [
+            animate(left, liveTrigger.left, transition),
+            animate(top, liveTrigger.top, transition),
+            animate(width, liveTrigger.width, transition),
+            animate(height, liveTrigger.height, transition),
+          ],
+          finishClose,
+          closeSafetyMs,
+        );
+      }
     }
 
     if (reduceMotion) {
@@ -361,6 +460,7 @@ export function MorphOverlay({
         animate(panelBlur, tokens.blur.subtle, closeFade),
       ],
       finishClose,
+      closeSafetyMs,
     );
   }, [
     calculateTargetRect,
@@ -368,6 +468,7 @@ export function MorphOverlay({
     followTriggerOnClose,
     hasTriggerOrigin,
     height,
+    isRectInViewport,
     left,
     measureActiveTriggerRect,
     panelBlur,
@@ -376,6 +477,7 @@ export function MorphOverlay({
     reduceMotion,
     surfaceVisible,
     top,
+    viewportVersion,
     width,
   ]);
 
@@ -448,7 +550,7 @@ export function MorphOverlay({
             <motion.button
               type="button"
               aria-label={backdropLabel}
-              className={`fixed inset-0 ${zIndexBackdropClass} cursor-default bg-[var(--backdrop)] backdrop-blur-[2px]`}
+              className={`fixed inset-0 ${zIndexBackdropClass} ${expanded ? "" : "pointer-events-none"} cursor-default bg-[var(--backdrop)] backdrop-blur-[2px]`}
               initial={{ opacity: 0 }}
               animate={{ opacity: expanded ? 1 : 0 }}
               transition={
@@ -477,7 +579,6 @@ export function MorphOverlay({
               aria-labelledby={ariaLabelledBy}
               aria-describedby={ariaDescribedBy}
               tabIndex={-1}
-              data-open={expanded || undefined}
               className={[
                 `fixed ${zIndexPanelClass} box-border flex flex-col items-center overflow-hidden overscroll-contain border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] outline-none data-[settled]:overflow-y-auto`,
                 hasTriggerOrigin

@@ -19,9 +19,127 @@ import { Button, type ButtonSize } from "../button/button";
 import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
-export type InputVariant = "filled" | "bordered";
+export type InputVariant = "filled" | "bordered" | "ghost";
 export type InputType = "text" | "email" | "password" | "search" | "tel" | "url";
 export type InputSize = ButtonSize;
+
+interface ExpandedSurfaceEntry {
+  id: string;
+  close: () => void;
+}
+
+interface PendingExpandedSurface {
+  id: string;
+  open: () => void;
+  close: () => void;
+}
+
+let activeExpandedSurface: ExpandedSurfaceEntry | null = null;
+let settlingExpandedSurfaceId: string | null = null;
+let settlingSafetyTimer: number | null = null;
+let pendingExpandedSurface: PendingExpandedSurface | null = null;
+let cancelPendingListener: (() => void) | null = null;
+
+function clearSettlingSafetyTimer() {
+  if (settlingSafetyTimer !== null && typeof window !== "undefined") {
+    window.clearTimeout(settlingSafetyTimer);
+    settlingSafetyTimer = null;
+  }
+}
+
+function clearPendingExpandedSurfaceListener() {
+  cancelPendingListener?.();
+  cancelPendingListener = null;
+}
+
+function armPendingCancelListener() {
+  clearPendingExpandedSurfaceListener();
+  if (typeof document === "undefined") return;
+  const onPointerDown = () => {
+    pendingExpandedSurface = null;
+    clearPendingExpandedSurfaceListener();
+  };
+  document.addEventListener("pointerdown", onPointerDown, { capture: true, once: true });
+  cancelPendingListener = () => {
+    document.removeEventListener("pointerdown", onPointerDown, { capture: true });
+  };
+}
+
+export function requestExpandedSurfaceOpen(id: string, open: () => void, close: () => void) {
+  if (settlingExpandedSurfaceId === id) {
+    settlingExpandedSurfaceId = null;
+    clearSettlingSafetyTimer();
+  }
+  if (activeExpandedSurface && activeExpandedSurface.id !== id) {
+    const previous = activeExpandedSurface;
+    activeExpandedSurface = null;
+    settlingExpandedSurfaceId = previous.id;
+    previous.close();
+  }
+  if (settlingExpandedSurfaceId && settlingExpandedSurfaceId !== id) {
+    pendingExpandedSurface = { id, open, close };
+    armPendingCancelListener();
+    clearSettlingSafetyTimer();
+    if (typeof window !== "undefined") {
+      const targetSettlingId = settlingExpandedSurfaceId;
+      settlingSafetyTimer = window.setTimeout(() => {
+        if (settlingExpandedSurfaceId === targetSettlingId) {
+          notifyExpandedSurfaceSettled(targetSettlingId);
+        }
+      }, 500);
+    }
+    return;
+  }
+  pendingExpandedSurface = null;
+  clearPendingExpandedSurfaceListener();
+  activeExpandedSurface = { id, close };
+  open();
+}
+
+export function notifyExpandedSurfaceClosing(id: string) {
+  if (pendingExpandedSurface?.id === id) {
+    pendingExpandedSurface = null;
+    clearPendingExpandedSurfaceListener();
+  }
+  if (activeExpandedSurface?.id === id) {
+    activeExpandedSurface = null;
+    settlingExpandedSurfaceId = id;
+    clearSettlingSafetyTimer();
+    if (typeof window !== "undefined") {
+      settlingSafetyTimer = window.setTimeout(() => {
+        if (settlingExpandedSurfaceId === id) {
+          notifyExpandedSurfaceSettled(id);
+        }
+      }, 500);
+    }
+  }
+}
+
+export function notifyExpandedSurfaceSettled(id: string) {
+  if (settlingExpandedSurfaceId !== id) return;
+  settlingExpandedSurfaceId = null;
+  clearSettlingSafetyTimer();
+  clearPendingExpandedSurfaceListener();
+  const next = pendingExpandedSurface;
+  pendingExpandedSurface = null;
+  if (next) {
+    activeExpandedSurface = { id: next.id, close: next.close };
+    next.open();
+  }
+}
+
+export function releaseExpandedSurface(id: string) {
+  if (activeExpandedSurface?.id === id) {
+    activeExpandedSurface = null;
+  }
+  if (pendingExpandedSurface?.id === id) {
+    pendingExpandedSurface = null;
+    clearPendingExpandedSurfaceListener();
+  }
+  if (settlingExpandedSurfaceId === id) {
+    notifyExpandedSurfaceSettled(id);
+  }
+}
 
 interface CharacterItem {
   id: number;
@@ -55,6 +173,7 @@ export interface InputProps
   /** Handles clicks inside an interactive value display. */
   onValueDisplayClick?: MouseEventHandler<HTMLDivElement>;
   clearable?: boolean;
+  inputClassName?: string;
   externalTrailing?: ReactNode;
   externalTrailingClassName?: string;
   type?: InputType;
@@ -63,6 +182,7 @@ export interface InputProps
   hidePasswordLabel?: string;
   expanded?: boolean;
   expandedContent?: ReactNode;
+  onExpandedSettled?: (expanded: boolean) => void;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
@@ -93,7 +213,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   valueDisplay,
   valueDisplayInteractive = false,
   onValueDisplayClick,
-  clearable = true,
+  clearable = variant !== "ghost",
+  inputClassName,
   externalTrailing,
   externalTrailingClassName,
   type = "text",
@@ -102,6 +223,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   hidePasswordLabel = "Hide password",
   expanded = false,
   expandedContent,
+  onExpandedSettled,
   "aria-describedby": ariaDescribedBy,
   ...props
 }, forwardedRef) {
@@ -115,8 +237,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   const expandedHeight = useMotionValue(0);
   const expandedControlRef = useRef<ReturnType<typeof animate> | null>(null);
   const wasExpandedRef = useRef(expanded);
+  const expandedRef = useRef(expanded);
+  const onExpandedSettledRef = useRef(onExpandedSettled);
   const openingUntilRef = useRef(0);
   const lastExpandedTargetRef = useRef<number | null>(null);
+  const [expandedSurfaceOpen, setExpandedSurfaceOpen] = useState(expanded);
+  if (expanded && !expandedSurfaceOpen) {
+    setExpandedSurfaceOpen(true);
+  }
   const { preset, tokens: motionTokens } = useMotionSnapshot();
   const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [internalValue, setInternalValue] = useState(defaultValue);
@@ -153,11 +281,36 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   }[controlSize];
   const appearanceClass = error
     ? "border-[var(--danger-surface-foreground)] bg-[color-mix(in_srgb,var(--danger-surface)_36%,var(--surface))] focus-within:border-[var(--danger-surface-foreground)]"
-    : variant === "filled"
-      ? "border-transparent bg-[var(--surface-muted)] focus-within:border-[var(--focus)]"
-      : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))] focus-within:border-[var(--focus)]";
+    : variant === "ghost"
+      ? !disabled
+        ? "border-transparent bg-transparent hover:bg-[color-mix(in_srgb,var(--surface-muted)_65%,transparent)] has-[:focus-visible]:border-[var(--focus)]"
+        : "border-transparent bg-transparent"
+      : variant === "filled"
+        ? "border-transparent bg-[var(--surface-muted)] focus-within:border-[var(--focus)]"
+        : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))] focus-within:border-[var(--focus)]";
   const isPassword = type === "password";
   const resolvedType = isPassword && passwordVisible ? "text" : type;
+  const hasCustomFontSize = Boolean(
+    inputClassName && /(?:^|\s)text-(?:xs|sm|base|lg|xl|\d+xl|\[[\d.])/.test(inputClassName),
+  );
+  const hasCustomLeading = Boolean(
+    inputClassName && /(?:^|\s)leading-/.test(inputClassName),
+  );
+  const hasCustomTracking = Boolean(
+    inputClassName && /(?:^|\s)tracking-/.test(inputClassName),
+  );
+  const hasCustomTextColor = Boolean(
+    inputClassName && /(?:^|\s)text-(?:\[var\(|current|inherit|transparent|\[#)/.test(inputClassName),
+  );
+  const fieldTypographyClass = [
+    !hasCustomFontSize && "[font-size:calc(0.875rem*var(--font-scale))]",
+    !hasCustomLeading && "leading-[1.5]",
+    !hasCustomTracking && "tracking-[-0.01em]",
+    !hasCustomTextColor && "text-[var(--text)]",
+    inputClassName,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   if (characterState.value !== currentValue) {
     const previousItems = characterState.items;
@@ -238,6 +391,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   }, [currentValue]);
 
   useLayoutEffect(() => {
+    expandedRef.current = expanded;
+    onExpandedSettledRef.current = onExpandedSettled;
     const node = expandedContainerRef.current;
     if (!expandedContent || !node) {
       expandedControlRef.current?.stop();
@@ -276,12 +431,28 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
     if (reduceMotion) {
       openingUntilRef.current = 0;
       expandedHeight.jump(target);
+      if (!expanded) {
+        window.requestAnimationFrame(() => {
+          if (!expandedRef.current) {
+            setExpandedSurfaceOpen(false);
+            onExpandedSettledRef.current?.(false);
+          }
+        });
+      }
       return;
     }
 
     const useMorph = expanded && (transitioningOpen || now <= openingUntilRef.current);
     const transition = useMorph ? motionTokens.spring.morph : motionTokens.spring.smooth;
-    expandedControlRef.current = animate(expandedHeight, target, transition);
+    expandedControlRef.current = animate(expandedHeight, target, {
+      ...transition,
+      onComplete: () => {
+        if (!expandedRef.current) {
+          setExpandedSurfaceOpen(false);
+          onExpandedSettledRef.current?.(false);
+        }
+      },
+    });
   });
 
   useEffect(() => () => {
@@ -307,9 +478,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   const displayCharacter = (character: string) =>
     isPassword && !passwordVisible ? maskCharacter : character === " " ? "\u00a0" : character;
   const hasAnimatingCharacters = characterState.items.some((item) => item.isNew);
+  const isSurfaceExpanded = Boolean(expandedContent) && (expanded || expandedSurfaceOpen);
 
   return (
-    <div className={["relative grid w-full gap-2", expanded && "z-[120]", className].filter(Boolean).join(" ")}>
+    <div className={["relative grid w-full gap-2", isSurfaceExpanded && "z-[120]", className].filter(Boolean).join(" ")}>
       {label ? <label className="[font-size:calc(0.8125rem*var(--font-scale))] leading-[1.4] [font-weight:var(--font-weight-semibold)] text-[var(--text)]" htmlFor={inputId}>{label}{required ? <span aria-hidden="true"> *</span> : null}</label> : null}
       <div className={[
         "relative min-w-0",
@@ -323,17 +495,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
             controlHeightClass,
             appearanceClass,
             disabled && "cursor-not-allowed opacity-[0.52]",
-            expanded ? "z-[120] !border-transparent focus-within:!border-transparent ring-1 ring-inset ring-[color-mix(in_srgb,var(--border)_75%,transparent)] shadow-[var(--shadow-floating)]" : "z-0",
+            isSurfaceExpanded ? `z-[120] ${variant === "ghost" ? "!bg-[var(--surface)]" : ""} !border-transparent focus-within:!border-transparent ring-1 ring-inset ring-[color-mix(in_srgb,var(--border)_75%,transparent)] shadow-[var(--shadow-floating)]` : "z-0",
           ].filter(Boolean).join(" ")}
           style={animationDuration
             ? ({ "--input-character-duration": `${animationDuration}ms` } as CSSProperties)
             : undefined}
         >
         <div className={[
-          "grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] [grid-template-areas:'prefix_input_trailing'] items-center gap-2 px-3.5",
+          "grid w-full min-w-0 items-center gap-2 px-3.5",
+          prefixIcon
+            ? "grid-cols-[auto_minmax(0,1fr)_auto] [grid-template-areas:'prefix_input_trailing']"
+            : "grid-cols-[minmax(0,1fr)_auto] [grid-template-areas:'input_trailing']",
           contentHeightClass,
         ].filter(Boolean).join(" ")}>
-          {prefixIcon ? <span className="[grid-area:prefix] grid shrink-0 place-items-center text-[var(--text-secondary)] [&>svg]:size-[18px]" aria-hidden="true">{prefixIcon}</span> : null}
+          {prefixIcon ? <span className="[grid-area:prefix] grid min-w-5 shrink-0 place-items-center text-[var(--text-secondary)] [&>svg]:size-[18px]" aria-hidden="true">{prefixIcon}</span> : null}
           <div className={[
             "relative [grid-area:input] flex min-w-0 flex-1 items-center overflow-hidden",
             contentHeightClass,
@@ -341,8 +516,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
           <div
             ref={overlayRef}
             className={[
-              "absolute inset-0 flex items-center overflow-hidden whitespace-nowrap [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] tracking-[-0.01em] text-[var(--text)] [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none",
-              valueDisplayInteractive ? "z-[2] pointer-events-auto" : "pointer-events-none",
+              "absolute inset-0 flex items-center whitespace-nowrap [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none",
+              fieldTypographyClass,
+              valueDisplayInteractive ? "z-[2] pointer-events-auto overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : "pointer-events-none overflow-hidden",
+              valueDisplayInteractive && onValueDisplayClick && "cursor-pointer",
               valueFeedbackKey > 0 && "animate-[rhoe-input-value-error-feedback_var(--duration-standard)_var(--ease-enter)] motion-reduce:animate-[rhoe-input-value-error-feedback-reduced_var(--duration-fast)_var(--ease-standard)]",
             ].filter(Boolean).join(" ")}
             key={valueFeedbackKey}
@@ -369,7 +546,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
             ref={inputRef}
             id={inputId}
             className={[
-              "relative z-[1] h-full [min-height:inherit] w-full min-w-0 appearance-none border-0 bg-transparent p-0 [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] tracking-[-0.01em] text-[var(--text)] caret-[var(--focus)] outline-none placeholder:text-[var(--text-secondary)] placeholder:opacity-100 [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+              "relative z-[1] h-full [min-height:inherit] w-full min-w-0 appearance-none border-0 bg-transparent p-0 caret-[var(--focus)] outline-none placeholder:text-[var(--text-secondary)] placeholder:opacity-100 [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+              fieldTypographyClass,
               hasValue && "!text-transparent ![-webkit-text-fill-color:transparent] ![text-shadow:none]",
               isPassword && showPasswordToggle && "[&::-webkit-contacts-auto-fill-button]:pointer-events-none [&::-webkit-contacts-auto-fill-button]:invisible [&::-webkit-contacts-auto-fill-button]:absolute [&::-webkit-contacts-auto-fill-button]:right-0 [&::-webkit-credentials-auto-fill-button]:pointer-events-none [&::-webkit-credentials-auto-fill-button]:invisible [&::-webkit-credentials-auto-fill-button]:absolute [&::-webkit-credentials-auto-fill-button]:right-0",
             ].filter(Boolean).join(" ")}

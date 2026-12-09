@@ -155,11 +155,15 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
     const heightControl = animate(height, nextHeight, spring);
     let fallbackTimer = 0;
     const finishClose = () => {
+      if (fallbackTimer) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = 0;
+      }
       if (!openRef.current) setPresent(false);
     };
     if (!open) {
-      Promise.all([widthControl, heightControl]).then(finishClose);
-      const maxWaitMs = Math.max(420, Math.round((spring.visualDuration ?? 0.28) * 1000) + 180);
+      void Promise.all([widthControl, heightControl]).then(finishClose);
+      const maxWaitMs = Math.max(600, Math.round((spring.visualDuration ?? 0.4) * 2200) + 200);
       fallbackTimer = window.setTimeout(finishClose, maxWaitMs);
     }
     return () => {

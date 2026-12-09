@@ -328,7 +328,11 @@ export function DynamicListInput({
                       <Button
                         type="button"
                         variant={
-                          actionPlacement === "outside" ? variant : "text"
+                          actionPlacement === "outside"
+                            ? variant === "ghost"
+                              ? "text"
+                              : variant
+                            : "text"
                         }
                         tone="danger"
                         size={actionPlacement === "outside" ? size : "small"}
@@ -390,7 +394,13 @@ export function DynamicListInput({
             {...actionProps(
               <Button
                 type="button"
-                variant={actionPlacement === "outside" ? variant : "text"}
+                variant={
+                  actionPlacement === "outside"
+                    ? variant === "ghost"
+                      ? "text"
+                      : variant
+                    : "text"
+                }
                 size={actionPlacement === "outside" ? size : "small"}
                 className={
                   actionPlacement === "outside"

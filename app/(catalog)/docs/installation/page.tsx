@@ -25,13 +25,6 @@ const initializeShadcn = "shadcn@latest init";
 const installFoundation = "shadcn@latest add @rhoe/foundation";
 const installButton = "shadcn@latest add @rhoe/button";
 
-const configureRegistry = `{
-  "$schema": "https://ui.shadcn.com/schema.json",
-  "registries": {
-    "@rhoe": "https://rhoe.syadah.my.id/r/{name}.json"
-  }
-}`;
-
 const useButton = `import { Button } from "@/components/rhoe/button/button";
 
 export function SaveChanges() {
@@ -78,14 +71,8 @@ const defaultThemeSteps: InstallationStep[] = [
     packageCommand: initializeShadcn,
   },
   {
-    title: "Configure the Rhoe registry",
-    description: "Open components.json in the project root, beside package.json, and add the @rhoe namespace. If the file does not exist, run the previous init command from the project root to create it. Keep the other generated fields unchanged.",
-    code: configureRegistry,
-    language: "json",
-  },
-  {
     title: "Install Foundation",
-    description: "Foundation supplies the shared color, surface, radius, and motion tokens used by every Rhoe UI component.",
+    description: "Rhoe UI is listed in the official shadcn directory, so @rhoe installs directly with no components.json registry config. Foundation supplies the shared color, surface, radius, and motion tokens used by every Rhoe UI component.",
     code: installFoundation,
     language: "bash",
     packageCommand: installFoundation,
@@ -120,14 +107,8 @@ const tailwindSteps: InstallationStep[] = [
     packageCommand: initializeShadcn,
   },
   {
-    title: "Configure the Rhoe registry",
-    description: "Open components.json in the project root, beside package.json, and add the @rhoe namespace. If the file does not exist, run the previous init command from the project root to create it. Keep the other generated fields unchanged.",
-    code: configureRegistry,
-    language: "json",
-  },
-  {
     title: "Install Foundation",
-    description: "Foundation provides the shared component tokens, while the mapping file connects them to your existing Tailwind or shadcn theme.",
+    description: "Rhoe UI is listed in the official shadcn directory, so @rhoe installs directly with no components.json registry config. Foundation provides the shared component tokens, while the mapping file connects them to your existing Tailwind or shadcn theme.",
     code: installFoundation,
     language: "bash",
     packageCommand: installFoundation,
@@ -207,7 +188,7 @@ export default function InstallationPage() {
           using React through Vite or Inertia use the same supported client setup.
         </p>
         <p className={catalogStyles.note}>
-          <strong>Recommended:</strong> configure <code>@rhoe</code> once in <code>components.json</code> and install components by name. Direct registry URLs are intended only as a fallback for debugging or environments that cannot read registry namespaces.
+          <strong>Official shadcn directory:</strong> <code>@rhoe</code> is listed in the official shadcn directory, so you can install components directly by name without adding <code>@rhoe</code> to <code>components.json</code>.
         </p>
       </section>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   forwardRef,
   useCallback,
   useId,
@@ -18,7 +19,7 @@ import { Button } from "../button/button";
 import { useMotionSnapshot } from "../lib/motion-tokens";
 import "../foundation.css";
 
-export type TextareaVariant = "filled" | "bordered";
+export type TextareaVariant = "filled" | "bordered" | "ghost";
 export type TextareaResize = "none" | "vertical" | "both";
 
 interface CharacterItem {
@@ -46,8 +47,14 @@ export interface TextareaProps extends Omit<
   clearLabel?: string;
   /** Duration, in milliseconds, of the typed-character reveal. */
   animationDuration?: number;
-  /** Expands the field to fit its current content. */
+  /** Expands the field to fit its current content. Automatically enabled when minRows or maxRows is provided unless explicitly set to false. */
   autoResize?: boolean;
+  /** Minimum number of visible rows. */
+  minRows?: number;
+  /** Maximum number of visible rows before scrolling internally. */
+  maxRows?: number;
+  /** Additional typography or spacing classes applied to the textarea and visual overlay. */
+  textareaClassName?: string;
   /** Native resize behavior when autoResize is disabled. */
   resize?: TextareaResize;
 }
@@ -64,10 +71,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   value,
   defaultValue = "",
   onValueChange,
-  clearable = true,
+  clearable = variant !== "ghost",
   clearLabel = "Clear text",
   animationDuration,
-  autoResize = false,
+  autoResize,
+  minRows,
+  maxRows,
+  textareaClassName,
   resize = "vertical",
   disabled,
   required,
@@ -90,6 +100,30 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const [caretOffset, setCaretOffset] = useState(0);
   const [visualScrollTop, setVisualScrollTop] = useState(0);
   const currentValue = value ?? internalValue;
+  const resolvedMinRows = Math.max(1, minRows ?? rows);
+  const resolvedMaxRows = typeof maxRows === "number" ? Math.max(resolvedMinRows, maxRows) : undefined;
+  const isAutoResize = autoResize ?? (minRows !== undefined || maxRows !== undefined);
+  const hasCustomFontSize = Boolean(
+    textareaClassName && /(?:^|\s)text-(?:xs|sm|base|lg|xl|\d+xl|\[[\d.])/.test(textareaClassName),
+  );
+  const hasCustomLeading = Boolean(
+    textareaClassName && /(?:^|\s)leading-/.test(textareaClassName),
+  );
+  const hasCustomTracking = Boolean(
+    textareaClassName && /(?:^|\s)tracking-/.test(textareaClassName),
+  );
+  const hasCustomTextColor = Boolean(
+    textareaClassName && /(?:^|\s)text-(?:\[var\(|current|inherit|transparent|\[#)/.test(textareaClassName),
+  );
+  const fieldTypographyClass = [
+    !hasCustomFontSize && "[font-size:calc(0.875rem*var(--font-scale))]",
+    !hasCustomLeading && "leading-[1.5]",
+    !hasCustomTracking && "tracking-[-0.01em]",
+    !hasCustomTextColor && "text-[var(--text)]",
+    textareaClassName,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const [characterState, setCharacterState] = useState<{
     value: string;
     items: CharacterItem[];
@@ -109,9 +143,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     .join(" ") || undefined;
   const appearanceClass = error
     ? "border-[var(--danger-surface-foreground)] bg-[color-mix(in_srgb,var(--danger-surface)_36%,var(--surface))] focus-within:border-[var(--danger-surface-foreground)]"
-    : variant === "filled"
-      ? "border-transparent bg-[var(--surface-muted)] focus-within:border-[var(--focus)]"
-      : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))] focus-within:border-[var(--focus)]";
+    : variant === "ghost"
+      ? !disabled
+        ? "border-transparent bg-transparent hover:bg-[color-mix(in_srgb,var(--surface-muted)_65%,transparent)] has-[:focus-visible]:border-[var(--focus)]"
+        : "border-transparent bg-transparent"
+      : variant === "filled"
+        ? "border-transparent bg-[var(--surface-muted)] focus-within:border-[var(--focus)]"
+        : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))] focus-within:border-[var(--focus)]";
 
   if (characterState.value !== currentValue) {
     const previousItems = characterState.items;
@@ -171,10 +209,20 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 
   const resizeToContent = useCallback(() => {
     const element = textareaRef.current;
-    if (!autoResize || !element) return;
+    if (!isAutoResize || !element) return;
+    const computed = window.getComputedStyle(element);
+    const lineHeight = Number.parseFloat(computed.lineHeight) || 21;
+    const minHeight = resolvedMinRows * lineHeight;
+    const maxHeight =
+      resolvedMaxRows !== undefined
+        ? resolvedMaxRows * lineHeight
+        : Number.POSITIVE_INFINITY;
     element.style.height = "auto";
-    element.style.height = `${element.scrollHeight}px`;
-  }, [autoResize]);
+    const naturalHeight = element.scrollHeight;
+    const nextHeight = Math.min(Math.max(naturalHeight, minHeight), maxHeight);
+    element.style.height = `${nextHeight}px`;
+    element.style.overflowY = naturalHeight > maxHeight ? "auto" : "hidden";
+  }, [isAutoResize, resolvedMaxRows, resolvedMinRows]);
 
   const syncCaretOffset = useCallback(() => {
     const element = textareaRef.current;
@@ -259,6 +307,43 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 
   const hasValue = currentValue.length > 0;
   const hasAnimatingCharacters = characterState.items.some((item) => item.isNew);
+  const animatedTokens = (() => {
+    if (!hasAnimatingCharacters) return null;
+    const tokens: Array<
+      | { kind: "space"; id: number; text: string }
+      | { kind: "word"; id: number; items: CharacterItem[] }
+    > = [];
+    let currentWord: CharacterItem[] = [];
+    let spaceRun = "";
+    let spaceId = -1;
+
+    const flushSpace = () => {
+      if (!spaceRun) return;
+      tokens.push({ kind: "space", id: spaceId, text: spaceRun });
+      spaceRun = "";
+      spaceId = -1;
+    };
+
+    const flushWord = () => {
+      if (currentWord.length === 0) return;
+      tokens.push({ kind: "word", id: currentWord[0].id, items: currentWord });
+      currentWord = [];
+    };
+
+    for (const item of characterState.items) {
+      if (/\s/.test(item.value)) {
+        flushWord();
+        if (spaceId === -1) spaceId = item.id;
+        spaceRun += item.value;
+      } else {
+        flushSpace();
+        currentWord.push(item);
+      }
+    }
+    flushSpace();
+    flushWord();
+    return tokens;
+  })();
 
   return (
     <div className={["grid w-full gap-2", className].filter(Boolean).join(" ")}>
@@ -266,8 +351,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       <div className={`grid min-w-0 items-start ${clearable && !disabled ? "grid-cols-[minmax(0,1fr)_40px] gap-1" : "grid-cols-[minmax(0,1fr)]"}`}>
         <div
           className={[
-            "relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-[var(--radius-control)] border text-[var(--text)] transition-[background-color,border-color,opacity] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
-            "p-3.5",
+            "relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-[var(--radius-control)] border p-3.5 text-[var(--text)] transition-[background-color,border-color,opacity] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
             appearanceClass,
             disabled && "cursor-not-allowed opacity-[0.52]",
           ].filter(Boolean).join(" ")}
@@ -279,21 +363,70 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           <div className="relative col-start-2 min-h-[24px] min-w-0 overflow-hidden">
             <div
               ref={overlayRef}
-              className="pointer-events-none absolute inset-0 z-[1] overflow-hidden whitespace-pre-wrap break-words [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] tracking-[-0.01em] text-[var(--text)] [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none"
+              className={[
+                "pointer-events-none absolute inset-0 z-[1] overflow-hidden whitespace-pre-wrap break-words [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none",
+                fieldTypographyClass,
+              ].filter(Boolean).join(" ")}
               aria-hidden="true"
             >
               <span className="block will-change-transform" style={{ transform: `translateY(${-visualScrollTop}px)` }}>
-                {hasAnimatingCharacters
-                  ? characterState.items.map((item) => (
-                      <span
-                        className={item.isNew ? "inline-block animate-[rhoe-input-character-reveal_var(--textarea-character-duration,var(--duration-reveal))_var(--ease-enter)_both] will-change-[transform,opacity] motion-reduce:inline motion-reduce:animate-none motion-reduce:transform-none motion-reduce:will-change-auto" : undefined}
-                        key={item.id}
-                        onAnimationEnd={() => settleCharacter(item.id)}
-                        style={{ animationDelay: item.delay ? `${item.delay}ms` : undefined }}
-                      >
-                        {item.value === " " ? "\u00a0" : item.value}
-                      </span>
-                    ))
+                {animatedTokens
+                  ? animatedTokens.map((token) => {
+                      if (token.kind === "space") {
+                        return <Fragment key={`space-${token.id}`}>{token.text}</Fragment>;
+                      }
+                      const hasNewInWord = token.items.some((item) => item.isNew);
+                      if (!hasNewInWord) {
+                        return (
+                          <Fragment key={`word-${token.id}`}>
+                            {token.items.map((item) => item.value).join("")}
+                          </Fragment>
+                        );
+                      }
+                      const segments: Array<
+                        | { kind: "text"; key: number; text: string }
+                        | { kind: "char"; item: CharacterItem }
+                      > = [];
+                      let textBuffer = "";
+                      let textKey = -1;
+                      for (const item of token.items) {
+                        if (item.isNew) {
+                          if (textBuffer) {
+                            segments.push({ kind: "text", key: textKey, text: textBuffer });
+                            textBuffer = "";
+                            textKey = -1;
+                          }
+                          segments.push({ kind: "char", item });
+                        } else {
+                          if (textKey === -1) textKey = item.id;
+                          textBuffer += item.value;
+                        }
+                      }
+                      if (textBuffer) {
+                        segments.push({ kind: "text", key: textKey, text: textBuffer });
+                      }
+                      return (
+                        <span
+                          key={`word-${token.id}`}
+                          className={token.items.length <= 24 ? "whitespace-nowrap" : undefined}
+                        >
+                          {segments.map((segment) =>
+                            segment.kind === "text" ? (
+                              <Fragment key={`txt-${segment.key}`}>{segment.text}</Fragment>
+                            ) : (
+                              <span
+                                className="inline-block animate-[rhoe-input-character-reveal_var(--textarea-character-duration,var(--duration-reveal))_var(--ease-enter)_both] will-change-[transform,opacity] motion-reduce:inline motion-reduce:animate-none motion-reduce:transform-none motion-reduce:will-change-auto"
+                                key={segment.item.id}
+                                onAnimationEnd={() => settleCharacter(segment.item.id)}
+                                style={{ animationDelay: segment.item.delay ? `${segment.item.delay}ms` : undefined }}
+                              >
+                                {segment.item.value}
+                              </span>
+                            ),
+                          )}
+                        </span>
+                      );
+                    })
                   : characterState.items.map((item) => item.value).join("")}
               </span>
             </div>
@@ -302,9 +435,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
               ref={textareaRef}
               id={textareaId}
               className={[
-                "relative z-[2] min-h-[24px] w-full min-w-0 border-0 bg-transparent p-0 [font-size:calc(0.875rem*var(--font-scale))] leading-[1.5] tracking-[-0.01em] text-[var(--text)] caret-[var(--focus)] outline-none placeholder:text-[var(--text-secondary)] placeholder:opacity-100 [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] disabled:cursor-not-allowed",
+                "relative z-[2] min-h-[24px] w-full min-w-0 border-0 bg-transparent p-0 caret-[var(--focus)] outline-none placeholder:text-[var(--text-secondary)] placeholder:opacity-100 [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] disabled:cursor-not-allowed",
+                fieldTypographyClass,
                 hasValue && "!text-transparent ![-webkit-text-fill-color:transparent] ![text-shadow:none]",
-                autoResize ? "resize-none overflow-hidden" : resize === "both" ? "resize" : resize === "vertical" ? "resize-y" : "resize-none",
+                isAutoResize ? "resize-none overflow-hidden" : resize === "both" ? "resize" : resize === "vertical" ? "resize-y" : "resize-none",
               ].filter(Boolean).join(" ")}
               style={hasValue ? {
                 ...style,
@@ -312,7 +446,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
                 WebkitTextFillColor: "transparent",
               } : style}
               value={currentValue}
-              rows={rows}
+              rows={resolvedMinRows}
               disabled={disabled}
               required={required}
               aria-invalid={Boolean(error) || undefined}

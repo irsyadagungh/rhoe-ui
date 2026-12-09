@@ -5,7 +5,9 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Check, ChevronDown, ChevronUp, Copy, FileCode2 } from "lucide-react";
 import { Button } from "../button/button";
+import { IconMorph } from "../icon-morph/icon-morph";
 import { useMotionSnapshot } from "../lib/motion-tokens";
+import { MorphingText } from "../morphing-text/morphing-text";
 import "../foundation.css";
 
 interface CodeBlockViewProps {
@@ -96,8 +98,13 @@ export function CodeBlockView({
           size="small"
           variant="text"
         >
-          {copied ? <Check aria-hidden="true" size={15} /> : <Copy aria-hidden="true" size={15} />}
-          {copied ? "Copied" : "Copy"}
+          <IconMorph
+            state={copied}
+            size={15}
+            from={<Copy aria-hidden="true" size={15} />}
+            to={<Check aria-hidden="true" size={15} />}
+          />
+          <MorphingText value={copied ? "Copied" : "Copy"} />
         </Button>
       </div>
       <motion.div

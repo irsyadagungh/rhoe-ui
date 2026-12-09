@@ -161,10 +161,12 @@ export function getComponentPreview(name: string): PreviewDefinition {
     case "input": return { showReplay: false, variants: [
       { value: "filled", label: "Filled", preview: <InputExample variant="filled" /> },
       { value: "bordered", label: "Bordered", preview: <InputExample variant="bordered" /> },
+      { value: "ghost", label: "Ghost", preview: <InputExample variant="ghost" /> },
     ] };
     case "textarea": return { showReplay: false, variants: [
       { value: "filled", label: "Filled", preview: <TextareaSandbox variant="filled" /> },
       { value: "bordered", label: "Bordered", preview: <TextareaSandbox variant="bordered" /> },
+      { value: "ghost", label: "Ghost", preview: <TextareaSandbox variant="ghost" /> },
     ] };
     case "password-strength": return { showReplay: false, variants: [
       { value: "filled", label: "Filled", preview: <PasswordStrengthExample variant="filled" /> },

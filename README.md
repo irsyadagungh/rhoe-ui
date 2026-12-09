@@ -121,37 +121,22 @@ Rhoe UI menggunakan pendekatan Tailwind-first. Komponen memakai utility Tailwind
 
 ### With the shadcn CLI
 
-Register the `@rhoe` namespace once in `components.json`:
-
-```json
-{
-  "registries": {
-    "@rhoe": "https://rhoe.syadah.my.id/r/{name}.json"
-  }
-}
-```
-
-Then add items by name. Local dependencies come along automatically:
+`@rhoe` is listed in the official shadcn directory — no `components.json` registry setup is required. Add items directly by name, and local dependencies come along automatically:
 
 ```bash
+npx shadcn@latest add @rhoe/foundation
 npx shadcn@latest add @rhoe/button
 npx shadcn@latest add @rhoe/dialog @rhoe/input
 ```
 
-Install the design tokens once per app:
-
-```bash
-npx shadcn@latest add @rhoe/foundation
-```
-
-Then import them at the root of your app:
+Then import the design tokens once at the root of your app:
 
 ```tsx
 // app/layout.tsx (Next.js) or src/main.tsx (Vite)
 import "@/components/rhoe/foundation.css";
 ```
 
-Every item also installs from its full URL, without touching `components.json`:
+Every item can also be installed from its direct registry URL as a fallback:
 
 ```bash
 npx shadcn@latest add https://rhoe.syadah.my.id/r/button.json

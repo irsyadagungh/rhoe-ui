@@ -116,6 +116,8 @@ export interface ColorPickerProps {
   onValueChange?: (value: string) => void;
   /** Compact shows a circular swatch; full shows the swatch plus live color value. */
   variant?: ColorPickerVariant;
+  /** Diameter in pixels when variant="compact" is closed (defaults to 46). */
+  compactSize?: number;
   /** Visual selector style: 2D saturation-brightness area or channel sliders (RGB / HSL / OKLCH). */
   pickerMode?: ColorPickerMode;
   /** Controlled output/display format. */
@@ -676,6 +678,7 @@ export function ColorPicker({
   defaultValue = "#3B82F6",
   onValueChange,
   variant = "full",
+  compactSize = COMPACT_SIZE,
   pickerMode = "area",
   format: controlledFormat,
   defaultFormat = "hex",
@@ -747,9 +750,10 @@ export function ColorPicker({
 
   const isOpen = controlledOpen ?? internalOpen;
   const isFull = variant === "full";
+  const compactDiameter = Math.max(12, compactSize);
   const showHeaderValue = isOpen || isFull;
   const triggerHeight = label ? 58 : 50;
-  const targetHeaderHeight = isOpen || isFull ? triggerHeight : COMPACT_SIZE;
+  const targetHeaderHeight = isOpen || isFull ? triggerHeight : compactDiameter;
 
   const [bodyMounted, setBodyMounted] = useState(isOpen);
   if (isOpen && !bodyMounted) {
@@ -1232,14 +1236,14 @@ export function ColorPicker({
     <div
       ref={rootRef}
       className={[
-        "relative inline-block",
-        isFull ? "w-[296px] max-w-full" : "h-[46px] w-[46px]",
-        isOpen || bodyMounted ? "z-50" : "z-0",
+        "relative inline-block shrink-0",
+        isFull ? "w-[296px] max-w-full" : "",
+        isOpen || bodyMounted ? "z-[120]" : "z-0",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
-      style={isFull ? { height: triggerHeight } : undefined}
+      style={isFull ? { height: triggerHeight } : { width: compactDiameter, height: compactDiameter }}
     >
       {name ? <input type="hidden" name={name} value={formattedValue} /> : null}
 
@@ -1257,7 +1261,7 @@ export function ColorPicker({
           .filter(Boolean)
           .join(" ")}
         initial={false}
-        animate={{ width: isFull ? "100%" : isOpen ? PANEL_WIDTH : COMPACT_SIZE }}
+        animate={{ width: isFull ? "100%" : isOpen ? PANEL_WIDTH : compactDiameter }}
         transition={morphTransition}
       >
         {/* Trigger header (stays locked at the trigger anchor during down/up flips) */}
@@ -1290,8 +1294,8 @@ export function ColorPicker({
           <motion.span
             initial={false}
             animate={{
-              width: isOpen || isFull ? 32 : COMPACT_SIZE,
-              height: isOpen || isFull ? 32 : COMPACT_SIZE,
+              width: isOpen || isFull ? 32 : compactDiameter,
+              height: isOpen || isFull ? 32 : compactDiameter,
             }}
             transition={morphTransition}
             style={CHECKERBOARD_STYLE}

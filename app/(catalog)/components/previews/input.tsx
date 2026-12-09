@@ -8,15 +8,18 @@ import styles from "../preview-styles/input.module.css";
 import { PreviewSizeTabs } from "./size-tabs";
 
 export function InputExample({ variant }: { variant: InputVariant }) {
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(variant === "ghost" ? "avamorgan" : "");
   const [email, setEmail] = useState("wrong-address");
   const [dense, setDense] = useState(false);
+  const [clearable, setClearable] = useState(variant !== "ghost");
 
   return (
     <PreviewSizeTabs>
       {(size) => <InputFields
+        clearable={clearable}
         dense={dense}
         email={email}
+        onClearableChange={() => setClearable((current) => !current)}
         onDenseChange={() => setDense((current) => !current)}
         onEmailChange={setEmail}
         onUsernameChange={setUsername}
@@ -29,8 +32,10 @@ export function InputExample({ variant }: { variant: InputVariant }) {
 }
 
 function InputFields({
+  clearable,
   dense,
   email,
+  onClearableChange,
   onDenseChange,
   onEmailChange,
   onUsernameChange,
@@ -38,8 +43,10 @@ function InputFields({
   username,
   variant,
 }: {
+  clearable: boolean;
   dense: boolean;
   email: string;
+  onClearableChange: () => void;
   onDenseChange: () => void;
   onEmailChange: (value: string) => void;
   onUsernameChange: (value: string) => void;
@@ -56,6 +63,7 @@ function InputFields({
         prefixIcon={<Search />}
         suffixIcon={<AtSign />}
         variant={variant}
+        clearable={clearable}
         dense={dense}
         size={size}
         value={username}
@@ -66,6 +74,7 @@ function InputFields({
         label="Email address"
         prefixIcon={<Mail />}
         variant={variant}
+        clearable={clearable}
         dense={dense}
         size={size}
         value={email}
@@ -74,10 +83,11 @@ function InputFields({
       />
       <Input
         label="Workspace owner"
-        defaultValue="irsyad"
+        defaultValue="avamorgan"
         prefixIcon={<User />}
         suffixIcon={<LockKeyhole />}
         variant={variant}
+        clearable={clearable}
         dense={dense}
         size={size}
         disabled
@@ -92,6 +102,18 @@ function InputFields({
           onClick={onDenseChange}
         >
           {dense ? "On" : "Off"}
+        </Button>
+      </div>
+      <div className={styles.previewControls}>
+        <span>Clear button</span>
+        <Button
+          variant="bordered"
+          tone="secondary"
+          size="small"
+          aria-pressed={clearable}
+          onClick={onClearableChange}
+        >
+          {clearable ? "On" : "Off"}
         </Button>
       </div>
     </div>

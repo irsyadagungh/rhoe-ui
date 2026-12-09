@@ -294,7 +294,7 @@ export function NumberInput({
       clearable={false}
       suffixControl={hoverable ? undefined : stepControls("text")}
       externalTrailingClassName={hoverable ? "rhoe-number-controls" : undefined}
-      externalTrailing={hoverable ? stepControls(variant) : undefined}
+      externalTrailing={hoverable ? stepControls(variant === "ghost" ? "text" : variant) : undefined}
       onKeyDown={handleKeyDown}
       onFocus={(event) => {
         setIsEditing(true);
