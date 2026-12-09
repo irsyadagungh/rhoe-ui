@@ -43,6 +43,7 @@ Repository ini berisi bagian yang **gratis dan open source**: **70 komponen dan 
   - [Requirements / Persyaratan](#requirements--persyaratan)
   - [With the shadcn CLI](#with-the-shadcn-cli)
   - [Copy and paste](#copy-and-paste)
+- [AI Skills & MCP](#ai-skills--mcp)
 - [Usage / Penggunaan](#usage--penggunaan)
 - [Theming / Kustomisasi](#theming--kustomisasi)
 - [Components / Komponen](#components--komponen)
@@ -149,6 +150,20 @@ npx shadcn@latest add https://rhoe.syadah.my.id/r/button.json
 3. Copy the item's folder from `registry/components/<name>/` or `registry/blocks/<name>/`, keeping the path
 
 Each page on [rhoe.syadah.my.id](https://rhoe.syadah.my.id) has a **Manual** tab with the exact files listed.
+
+---
+
+## AI Skills & MCP
+
+This repository ships the MIT-licensed Free agent skill in [`.agents/skills/rhoe-ui/`](./.agents/skills/rhoe-ui/SKILL.md) and the canonical design token spec in [`DESIGN.md`](./DESIGN.md).
+
+Install the Free skill bundle into any project with one command:
+
+```bash
+npx shadcn@latest add https://rhoe.syadah.my.id/r/rhoe-skill.json
+```
+
+For Remote Streamable HTTP MCP client setup (Antigravity, Gemini CLI, Claude, Claude Code, Cursor, VS Code, Codex, Windsurf, OpenCode, Cline, Trae), see [rhoe.syadah.my.id/docs/ai](https://rhoe.syadah.my.id/docs/ai).
 
 ---
 
