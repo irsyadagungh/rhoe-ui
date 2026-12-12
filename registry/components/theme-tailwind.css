@@ -4,6 +4,7 @@
     --rhoe-canvas: var(--background, var(--color-background, var(--_canvas)));
     --rhoe-surface: var(--card, var(--color-card, var(--background, var(--color-background, var(--_surface)))));
     --rhoe-surface-muted: var(--muted, var(--color-muted, var(--card, var(--color-card, var(--_surface-muted)))));
+    --rhoe-surface-elevated: var(--popover, var(--color-popover, var(--card, var(--color-card, var(--_surface-elevated)))));
     --rhoe-text: var(--foreground, var(--color-foreground, var(--_text)));
     --rhoe-text-secondary: var(--muted-foreground, var(--color-muted-foreground, var(--_text-secondary)));
     --rhoe-border: var(--color-border, var(--input, var(--color-input)));

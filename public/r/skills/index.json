@@ -1,0 +1,59 @@
+{
+  "name": "rhoe-skills",
+  "install": "npx shadcn@latest add https://rhoe.syadah.my.id/r/rhoe-skill.json",
+  "designSystem": "https://rhoe.syadah.my.id/r/DESIGN.md",
+  "free": [
+    {
+      "file": "SKILL.md",
+      "url": "https://rhoe.syadah.my.id/r/skills/rhoe/SKILL.md",
+      "target": ".agents/skills/rhoe-ui/SKILL.md",
+      "description": "Entry point: operating modes, workflow, quick component decisions, and rules."
+    },
+    {
+      "file": "INSTRUCTIONS.md",
+      "url": "https://rhoe.syadah.my.id/r/skills/rhoe/INSTRUCTIONS.md",
+      "target": ".agents/skills/rhoe-ui/INSTRUCTIONS.md",
+      "description": "Drop-in Rhoe UI rules snippet for AGENTS.md or CLAUDE.md."
+    },
+    {
+      "file": "references/design.md",
+      "url": "https://rhoe.syadah.my.id/r/skills/rhoe/references/design.md",
+      "target": ".agents/skills/rhoe-ui/references/design.md",
+      "description": "Surface hierarchy, semantic color tokens, concentric radii, elevation, and variants."
+    },
+    {
+      "file": "references/morphing.md",
+      "url": "https://rhoe.syadah.my.id/r/skills/rhoe/references/morphing.md",
+      "target": ".agents/skills/rhoe-ui/references/morphing.md",
+      "description": "Level 1-2 in-place morphing rules (LayoutGroup, popLayout, IconMorph, reduceMotion)."
+    },
+    {
+      "file": "references/components.md",
+      "url": "https://rhoe.syadah.my.id/r/skills/rhoe/references/components.md",
+      "target": ".agents/skills/rhoe-ui/references/components.md",
+      "description": "Registry CLI setup (@rhoe & @rhoe-pro), catalog lookup, and component inventory."
+    }
+  ],
+  "pro": {
+    "auth": "Authorization: Bearer ${RHOE_TOKEN}",
+    "indexUrl": "https://rhoe.syadah.my.id/api/skills",
+    "bundleInstall": "npx shadcn@latest add https://rhoe.syadah.my.id/api/skills/bundle",
+    "workflows": [
+      {
+        "slug": "pro-setup",
+        "url": "https://rhoe.syadah.my.id/api/skills/pro-setup",
+        "description": "Automated Pro setup: .gitignore check, RHOE_TOKEN .env.local wiring, components.json @rhoe-pro config, and CLI installation."
+      },
+      {
+        "slug": "morphing-playbook",
+        "url": "https://rhoe.syadah.my.id/api/skills/morphing-playbook",
+        "description": "Level 3 & 4 production morphing: Portal rAF tracking, Surface Coordinator, anti-reflow locks, multi-element flight, layered Escape, and popLayout + drag physics."
+      },
+      {
+        "slug": "spatial-morph-audit",
+        "url": "https://rhoe.syadah.my.id/api/skills/spatial-morph-audit",
+        "description": "Audit & refactor checklist for overflow clipping, fixed/transform traps, text stretch, z-index clashes, and focus restoration."
+      }
+    ]
+  }
+}

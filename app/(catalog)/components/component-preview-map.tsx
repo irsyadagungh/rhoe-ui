@@ -63,10 +63,13 @@ import { ColorPickerSandbox } from "./previews/color-picker";
 import { HoldConfirmSandbox } from "./previews/hold-confirm";
 import { SignatureSandbox } from "./previews/signature";
 import { AtomSandbox } from "./previews/atom";
+import { QuoteBlockExample } from "./previews/quote-block";
+import { JsonViewerExample } from "./previews/json-viewer";
 import { TodoCalendarSandbox } from "../blocks/previews/todo-calendar";
 import { AuthFormExample } from "../blocks/previews/auth-form";
 import { RealtimeLineChartExample } from "../blocks/previews/realtime-line-chart";
 import { InviteModalSandbox } from "../blocks/previews/invite-modal";
+import { AiPromptComposerSandbox } from "../blocks/previews/ai-prompt-composer";
 import type { ComponentPreviewVariant } from "./component-preview";
 
 export interface PreviewDefinition {
@@ -143,6 +146,17 @@ export function getComponentPreview(name: string): PreviewDefinition {
     case "table": return { sandbox: <TableSandbox />, showReplay: false };
     case "todo-calendar": return { sandbox: <TodoCalendarSandbox />, showReplay: false };
     case "invite-modal": return { sandbox: <InviteModalSandbox />, showReplay: false };
+    case "ai-prompt-composer": return { sandbox: <AiPromptComposerSandbox />, showReplay: false };
+    case "quote-block": return { showReplay: false, variants: [
+      { value: "rail", label: "Rail", preview: <QuoteBlockExample variant="rail" font="sans" headless /> },
+      { value: "surface", label: "Surface", preview: <QuoteBlockExample variant="surface" font="mono" /> },
+      { value: "headless", label: "Headless", preview: <QuoteBlockExample variant="surface" font="mono" headless /> },
+      { value: "serif", label: "Serif", preview: <QuoteBlockExample variant="rail" font="serif" headless /> },
+    ] };
+    case "json-viewer": return { showReplay: false, variants: [
+      { value: "header", label: "With Header", preview: <JsonViewerExample variant="header" /> },
+      { value: "headless", label: "Headless", preview: <JsonViewerExample variant="headless" /> },
+    ] };
     case "auth-form": return { showReplay: false, variants: [
       { value: "sign-in", label: "Sign in", preview: <AuthFormExample mode="sign-in" /> },
       { value: "sign-in-link", label: "Forgot · Link", preview: <AuthFormExample mode="sign-in" forgotPasswordVariant="link" /> },

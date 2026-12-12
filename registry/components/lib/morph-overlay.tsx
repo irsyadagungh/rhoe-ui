@@ -37,7 +37,8 @@ export interface MorphOverlayProps {
   onClose?: () => void;
   blocking?: boolean;
   requestedWidth?: number;
-  requestedHeight?: number;
+  requestedHeight?: number | "auto";
+  maxHeight?: number;
   defaultWidth: number;
   defaultHeight: number;
   contentOpenDelay?: number;
@@ -85,6 +86,7 @@ export function MorphOverlay({
   blocking = false,
   requestedWidth,
   requestedHeight,
+  maxHeight,
   defaultWidth,
   defaultHeight,
   contentOpenDelay,
@@ -110,6 +112,7 @@ export function MorphOverlay({
   const portalContainer = useSyncExternalStore(subscribeToPortal, () => document.body, () => null);
   const triggerRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const morphFromRef = useRef<MorphOverlayRect>({ left: 0, top: 0, width: 1, height: 1 });
   const lastTargetRef = useRef<MorphOverlayRect | null>(null);
@@ -163,14 +166,29 @@ export function MorphOverlay({
     const offsetLeft = viewport?.offsetLeft ?? 0;
     const offsetTop = viewport?.offsetTop ?? 0;
     const nextWidth = Math.min(requestedWidth ?? defaultWidth, Math.max(0, viewportWidth - 32));
-    const nextHeight = Math.min(requestedHeight ?? defaultHeight, Math.max(0, viewportHeight - 32));
+    const maxViewportHeight = Math.max(0, viewportHeight - 32);
+    const maxAllowedHeight =
+      maxHeight !== undefined ? Math.min(maxHeight, maxViewportHeight) : maxViewportHeight;
+
+    let desiredHeight: number;
+    if (requestedHeight === "auto") {
+      if (panelRef.current) {
+        panelRef.current.style.setProperty("--morph-content-width", `${Math.max(0, nextWidth - 2)}px`);
+      }
+      const measured = contentRef.current ? Math.ceil(contentRef.current.offsetHeight) + 2 : 0;
+      desiredHeight = measured > 2 ? measured : defaultHeight;
+    } else {
+      desiredHeight = requestedHeight ?? defaultHeight;
+    }
+
+    const nextHeight = Math.min(desiredHeight, maxAllowedHeight);
     return {
       left: offsetLeft + Math.max(16, (viewportWidth - nextWidth) / 2),
       top: offsetTop + Math.max(16, (viewportHeight - nextHeight) / 2),
       width: nextWidth,
       height: nextHeight,
     };
-  }, [defaultHeight, defaultWidth, requestedHeight, requestedWidth]);
+  }, [defaultHeight, defaultWidth, maxHeight, requestedHeight, requestedWidth]);
 
   const measureActiveTriggerRect = useCallback((): MorphOverlayRect | null => {
     const source = restoreFocusRef.current ?? triggerRef.current;
@@ -256,13 +274,19 @@ export function MorphOverlay({
     const viewport = window.visualViewport;
     viewport?.addEventListener("resize", schedule);
     viewport?.addEventListener("scroll", schedule);
+    let contentObserver: ResizeObserver | null = null;
+    if (requestedHeight === "auto" && contentRef.current && typeof ResizeObserver !== "undefined") {
+      contentObserver = new ResizeObserver(schedule);
+      contentObserver.observe(contentRef.current);
+    }
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      contentObserver?.disconnect();
       window.removeEventListener("resize", schedule);
       viewport?.removeEventListener("resize", schedule);
       viewport?.removeEventListener("scroll", schedule);
     };
-  }, [calculateTargetRect, expanded, surfaceVisible]);
+  }, [calculateTargetRect, expanded, requestedHeight, surfaceVisible]);
 
   // Drive spatial morphing, resizing, and programmatic scale/blur transitions imperatively.
   useLayoutEffect(() => {
@@ -580,7 +604,7 @@ export function MorphOverlay({
               aria-describedby={ariaDescribedBy}
               tabIndex={-1}
               className={[
-                `fixed ${zIndexPanelClass} box-border flex flex-col items-center overflow-hidden overscroll-contain border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] outline-none data-[settled]:overflow-y-auto`,
+                `fixed ${zIndexPanelClass} box-border flex flex-col items-center overflow-hidden overscroll-contain border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text)] outline-none data-[settled]:overflow-y-auto`,
                 hasTriggerOrigin
                   ? "rounded-[var(--radius-control)] shadow-[var(--shadow-resting)] transition-[border-radius,box-shadow] duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] data-[open]:rounded-[var(--radius-overlay)] data-[open]:shadow-[var(--shadow-floating)]"
                   : "rounded-[var(--radius-overlay)] shadow-[var(--shadow-floating)]",
@@ -622,6 +646,7 @@ export function MorphOverlay({
               ) : null}
 
               <motion.div
+                ref={contentRef}
                 className={[
                   "relative z-20 shrink-0 [[data-settled]_&]:!w-full",
                   contentClassName,

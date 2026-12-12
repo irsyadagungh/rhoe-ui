@@ -14,9 +14,30 @@ export type DropdownMenuTriggerContent = "text" | "icon-text" | "icon";
 export type DropdownMenuVariant = "filled" | "bordered";
 export type DropdownMenuSize = "small" | "medium";
 export type DropdownMenuIconPosition = "start" | "end";
-export interface DropdownMenuProps { label: ReactNode; ariaLabel?: string; icon?: ReactNode; /** Places the trigger icon before or after the label. Defaults to "start". */ iconPosition?: DropdownMenuIconPosition; triggerContent?: DropdownMenuTriggerContent; items: DropdownMenuItem[]; variant?: DropdownMenuVariant; size?: DropdownMenuSize; align?: "start" | "center" | "end"; expandedWidth?: number; portalClassName?: string; onOpenChange?: (open: boolean) => void; className?: string; }
+export type DropdownMenuSide = "top" | "bottom" | "auto";
+export interface DropdownMenuProps { label: ReactNode; ariaLabel?: string; icon?: ReactNode; /** Places the trigger icon before or after the label. Defaults to "start". */ iconPosition?: DropdownMenuIconPosition; triggerContent?: DropdownMenuTriggerContent; items: DropdownMenuItem[]; variant?: DropdownMenuVariant; size?: DropdownMenuSize; side?: DropdownMenuSide; align?: "start" | "center" | "end"; expandedWidth?: number; portalClassName?: string; triggerClassName?: string; onOpenChange?: (open: boolean) => void; className?: string; }
 
 type Sizes = { closedWidth: number; closedHeight: number; openWidth: number; openHeight: number };
+
+const VIEWPORT_PADDING = 16;
+
+function stripSizeOverrides(defaults: string, customClassName?: string) {
+  if (!customClassName) return defaults;
+  const hasHeight = /(?:^|\s)!?(?:min-)?h-/.test(customClassName);
+  const hasWidth = /(?:^|\s)!?w-/.test(customClassName);
+  const hasPadding = /(?:^|\s)!?p(?:[xytrbl])?-/.test(customClassName);
+  const hasTextSize = /(?:^|\s)!?(?:text-(?:xs|sm|base|lg|xl|\[)|\[font-size:)/.test(customClassName);
+  return defaults
+    .split(" ")
+    .filter((token) => {
+      if (hasHeight && /^(?:min-)?h-/.test(token)) return false;
+      if (hasWidth && /^w-/.test(token)) return false;
+      if (hasPadding && /^!?p(?:[xytrbl])?-/.test(token)) return false;
+      if (hasTextSize && /^(?:text-|\[font-size:)/.test(token)) return false;
+      return true;
+    })
+    .join(" ");
+}
 
 // These CSS variables are used by the trigger and menu. Since the surface renders through a portal
 // (no longer a child of the root), the variables must also be set on the portal anchor element.
@@ -27,10 +48,11 @@ function applyVars(el: HTMLElement | null, s: Sizes) {
   el.style.setProperty("--dropdown-open-width", `${s.openWidth}px`);
 }
 
-export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", triggerContent = "icon-text", items, variant = "filled", size = "medium", align = "center", expandedWidth = 240, portalClassName, onOpenChange, className }: DropdownMenuProps) {
+export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", triggerContent = "icon-text", items, variant = "filled", size = "medium", side = "bottom", align = "center", expandedWidth = 240, portalClassName, triggerClassName, onOpenChange, className }: DropdownMenuProps) {
   const isSmall = size === "small";
   const defaultClosedSize = isSmall ? 40 : 46;
   const [open, setOpen] = useState(false);
+  const [autoSide, setAutoSide] = useState<"top" | "bottom">("bottom");
   // present: surface is in the portal (true while open and during the closing animation)
   const [present, setPresent] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -49,6 +71,7 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
   const width = useMotionValue(defaultClosedSize);
   const height = useMotionValue(defaultClosedSize);
   const rootWidth = useMotionValue(defaultClosedSize);
+  const rootHeight = useMotionValue(defaultClosedSize);
   const menuId = useId();
   const { preset, tokens: motionTokens } = useMotionSnapshot();
   const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
@@ -79,6 +102,7 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
       if (!measuredRef.current) {
         measuredRef.current = true;
         rootWidth.jump(closedWidth);
+        rootHeight.jump(closedHeight);
         width.jump(closedWidth);
         height.jump(closedHeight);
         return;
@@ -95,15 +119,16 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
         }
       }
 
-      if (closedHeight !== previousClosedHeight && !openRef.current && !presentRef.current) {
-        height.jump(closedHeight);
+      if (closedHeight !== previousClosedHeight) {
+        rootHeight.jump(closedHeight);
+        if (!openRef.current && !presentRef.current) height.jump(closedHeight);
       }
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(sizer);
     return () => observer.disconnect();
-  }, [expandedWidth, height, reduceMotion, rootWidth, width]);
+  }, [expandedWidth, height, reduceMotion, rootHeight, rootWidth, width]);
 
   // Sync the anchor (position: fixed) with the root position while the portal is active.
   // Uses a rAF loop to stay accurate during any container scroll, resize, or layout shift.
@@ -213,6 +238,9 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
     if (event.key === "End") { event.preventDefault(); enabled.at(-1)?.focus(); }
   };
 
+  const resolvedSide: "top" | "bottom" = side === "auto" ? autoSide : side;
+  const edgeClass = resolvedSide === "top" ? "bottom-0" : "top-0";
+
   const showIcon = triggerContent !== "text" && Boolean(icon);
   const showLabel = triggerContent !== "icon" || !icon;
   const iconOnly = triggerContent === "icon" && Boolean(icon);
@@ -220,13 +248,28 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
   const triggerShown = { opacity: 1, scale: 1, filter: "blur(0px)" };
   const menuHidden = { opacity: 0, scale: reduceMotion ? 1 : .97, filter: reduceMotion ? "blur(0px)" : `blur(${motionTokens.blur.subtle}px)` };
   const menuShown = { opacity: 1, scale: 1, filter: "blur(0px)" };
+  const originBySide = {
+    bottom: { start: "origin-top-left", center: "origin-top", end: "origin-top-right" },
+    top: { start: "origin-bottom-left", center: "origin-bottom", end: "origin-bottom-right" },
+  }[resolvedSide];
   const position = {
-    start: { surface: "left-0 origin-top-left", trigger: "left-0", menu: "left-0" },
-    center: { surface: "left-1/2 -translate-x-1/2 origin-top", trigger: "left-1/2 -translate-x-1/2", menu: "left-1/2 -translate-x-1/2" },
-    end: { surface: "right-0 origin-top-right", trigger: "right-0", menu: "right-0" },
+    start: { surface: `left-0 ${originBySide.start}`, trigger: "left-0", menu: "left-0" },
+    center: { surface: `left-1/2 -translate-x-1/2 ${originBySide.center}`, trigger: "left-1/2 -translate-x-1/2", menu: "left-1/2 -translate-x-1/2" },
+    end: { surface: `right-0 ${originBySide.end}`, trigger: "right-0", menu: "right-0" },
   }[align];
 
-  const openMenu = () => { setPresent(true); setOpen(true); };
+  const openMenu = () => {
+    if (side === "auto" && rootRef.current && typeof window !== "undefined") {
+      const rect = rootRef.current.getBoundingClientRect();
+      const itemHeight = isSmall ? 40 : 46;
+      const neededHeight = Math.max(sizes.current.openHeight, items.length * itemHeight + 8);
+      const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_PADDING;
+      const spaceAbove = rect.top - VIEWPORT_PADDING;
+      setAutoSide(spaceBelow < neededHeight && spaceAbove > spaceBelow ? "top" : "bottom");
+    }
+    setPresent(true);
+    setOpen(true);
+  };
 
   // Report open/close transitions exactly once each, so parents that count open
   // overlays stay balanced. Reporting is skipped on mount (nothing changed yet).
@@ -248,14 +291,26 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
   }, []);
 
   const triggerIcon = <span className={["grid shrink-0 place-items-center", isSmall ? "[&>svg]:size-[15px]" : "[&>svg]:size-[17px]"].join(" ")} aria-hidden="true">{icon}</span>;
+  const sizerSizeDefaults = stripSizeOverrides(
+    [
+      isSmall ? "min-h-10 px-4 text-xs" : "min-h-[46px] px-5 [font-size:calc(0.8125rem*var(--font-scale))]",
+      iconOnly ? (isSmall ? "w-10 justify-center px-0" : "w-[46px] justify-center px-0") : "",
+    ].filter(Boolean).join(" "),
+    triggerClassName,
+  );
+  const triggerButtonDefaults = stripSizeOverrides(
+    isSmall ? "!px-4 text-xs" : "!px-5 [font-size:calc(0.8125rem*var(--font-scale))]",
+    triggerClassName,
+  );
 
   const renderSurface = (inPortal: boolean) => <motion.div className={[
-    "absolute top-0 z-30 min-w-full overflow-hidden rounded-[var(--radius-control)] border text-[var(--text)] shadow-[var(--shadow-resting)] transition-[border-radius] duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] data-[open]:rounded-[var(--radius-surface)] data-[open]:border-[color-mix(in_srgb,var(--border)_75%,transparent)] data-[open]:shadow-[var(--shadow-floating)]",
+    "absolute z-30 min-w-full overflow-hidden rounded-[var(--radius-control)] border text-[var(--text)] shadow-[var(--shadow-resting)] transition-[border-radius,background-color] duration-[var(--duration-standard)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms] data-[open]:rounded-[var(--radius-surface)] data-[open]:border-[color-mix(in_srgb,var(--border)_75%,transparent)] data-[open]:bg-[var(--surface-elevated)] data-[open]:shadow-[var(--shadow-floating)]",
+    edgeClass,
     variant === "filled" ? "border-transparent bg-[var(--surface-muted)]" : "border-[var(--border)] bg-[var(--surface)]",
     inPortal && "pointer-events-auto",
     position.surface,
-  ].filter(Boolean).join(" ")} data-open={open || undefined} data-variant={variant} style={{ width, height }}>
-    <MotionButton ref={triggerRef} type="button" variant="text" tone="primary" size={size} className={["absolute top-0 flex !min-h-0 h-[calc(var(--dropdown-closed-height)-2px)] w-[calc(var(--dropdown-closed-width)-2px)] items-center justify-center gap-1.5 border-0 bg-transparent whitespace-nowrap [transform-origin:inherit] hover:bg-[var(--surface-muted)]", isSmall ? "!px-4 text-xs" : "!px-5 [font-size:calc(0.8125rem*var(--font-scale))]", position.trigger].join(" ")} aria-expanded={open} aria-controls={menuId} {...(open ? { inert: true } : {})}
+  ].filter(Boolean).join(" ")} data-open={open || undefined} data-variant={variant} data-side={resolvedSide} style={{ width, height }}>
+    <MotionButton ref={triggerRef} type="button" variant="text" tone="primary" size={size} className={["absolute flex !min-h-0 h-[calc(var(--dropdown-closed-height)-2px)] w-[calc(var(--dropdown-closed-width)-2px)] items-center justify-center gap-1.5 border-0 bg-transparent whitespace-nowrap [transform-origin:inherit] hover:bg-[var(--surface-muted)]", edgeClass, triggerButtonDefaults, triggerClassName, position.trigger].filter(Boolean).join(" ")} aria-expanded={open} aria-controls={menuId} {...(open ? { inert: true } : {})}
       aria-label={ariaLabel ?? (iconOnly && typeof label === "string" ? label : undefined)}
       initial={inPortal ? triggerShown : false} animate={open ? triggerHidden : triggerShown}
       transition={reduceMotion ? { duration: 0 } : open ? { duration: motionTokens.duration.instant } : { duration: motionTokens.duration.fast, ease: motionTokens.ease.enter, delay: motionTokens.duration.instant }}
@@ -273,7 +328,7 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
         </motion.span>
       </AnimatePresence>
     </MotionButton>
-    {inPortal ? <motion.div ref={menuRef} id={menuId} role="menu" className={["absolute top-0 grid w-[var(--dropdown-open-width)] [transform-origin:inherit]", position.menu].join(" ")} {...(!open ? { inert: true } : {})} aria-label={typeof label === "string" ? label : "Menu"} onKeyDown={onMenuKeyDown}
+    {inPortal ? <motion.div ref={menuRef} id={menuId} role="menu" className={["absolute grid w-[var(--dropdown-open-width)] [transform-origin:inherit]", edgeClass, position.menu].join(" ")} {...(!open ? { inert: true } : {})} aria-label={typeof label === "string" ? label : "Menu"} onKeyDown={onMenuKeyDown}
       initial={menuHidden} animate={open ? menuShown : menuHidden}
       transition={reduceMotion ? { duration: 0 } : open ? { duration: motionTokens.duration.standard, ease: motionTokens.ease.enter, delay: motionTokens.duration.instant } : { duration: motionTokens.duration.instant }}>
       {items.map((item, index) => <button ref={node => { itemRefs.current[index] = node; }} key={item.value} type="button" role="menuitem" className={[
@@ -288,13 +343,13 @@ export function DropdownMenu({ label, ariaLabel, icon, iconPosition = "start", t
     </motion.div> : null}
   </motion.div>;
 
-  return <motion.div ref={rootRef} className={["relative z-0 inline-flex min-w-0", isSmall ? "h-10" : "h-[46px]", className].filter(Boolean).join(" ")} data-open={open || undefined} data-size={size} data-trigger-content={triggerContent} style={{ width: rootWidth }}>
-    <span ref={sizerRef} className={["absolute inline-flex items-center gap-1.5 border border-transparent invisible whitespace-nowrap", isSmall ? "min-h-10 px-4 text-xs" : "min-h-[46px] px-5 [font-size:calc(0.8125rem*var(--font-scale))]", iconOnly && (isSmall ? "w-10 justify-center px-0" : "w-[46px] justify-center px-0")].filter(Boolean).join(" ")} aria-hidden="true">
+  return <motion.div ref={rootRef} className={["relative z-0 inline-flex min-w-0", className].filter(Boolean).join(" ")} data-open={open || undefined} data-size={size} data-trigger-content={triggerContent} style={{ width: rootWidth, height: rootHeight }}>
+    <span ref={sizerRef} className={["absolute inline-flex items-center gap-1.5 border border-transparent invisible whitespace-nowrap", sizerSizeDefaults, triggerClassName].filter(Boolean).join(" ")} aria-hidden="true">
       {showIcon && iconPosition === "start" ? triggerIcon : null}{showLabel ? <span>{label}</span> : null}{showIcon && iconPosition === "end" ? triggerIcon : null}
     </span>
     {present ? null : renderSurface(false)}
     {present ? createPortal(
-      <motion.div ref={anchorRef} className={["pointer-events-none fixed left-0 top-0", isSmall ? "h-10" : "h-[46px]", portalClassName ?? "z-[100]"].join(" ")} style={{ width: rootWidth }}>
+      <motion.div ref={anchorRef} className={["pointer-events-none fixed left-0 top-0", portalClassName ?? "z-[100]"].join(" ")} style={{ width: rootWidth, height: rootHeight }}>
         {renderSurface(true)}
       </motion.div>,
       document.body,

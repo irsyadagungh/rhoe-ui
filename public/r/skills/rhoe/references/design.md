@@ -2,11 +2,12 @@
 
 Follow these rules whenever styling or composing interfaces in **Full Rhoe UI Mode**.
 
-## 1. Surface Hierarchy (`--canvas` ↔ `--surface` ↔ `--surface-muted`)
+## 1. Surface Hierarchy (`--canvas` ↔ `--surface` ↔ `--surface-muted` ↔ `--surface-elevated`)
 
 - **`--canvas`** (`#fafbf9` light / `#121412` dark): Page background and recessed inner wells (e.g., Kanban inner board, card body inside a surface frame).
-- **`--surface`** (`#eff2ee` light / `#1a1d1a` dark): Primary panels, cards, columns, dialogs, floating drawers.
+- **`--surface`** (`#eff2ee` light / `#1a1d1a` dark): Primary panels, cards, columns, and grounded controls.
 - **`--surface-muted`** (`#dfe4de` light / `#272b27` dark): Counters, secondary pills, hover wells, disabled/muted blocks.
+- **`--surface-elevated`** (`#ffffff` light / `var(--_surface)` dark; maps to shadcn `--popover`): Floating overlays, modals, dialogs, drawers, popovers, dropdown menus, expanding search, and citation cards—stays crisp white in Light mode so nested `--surface` blocks remain clearly separated while preserving Dark mode elevation.
 - Alternate surfaces for visual separation (`--surface` over `--canvas`, or `--canvas` card inside a `--surface` column) instead of stacking heavy borders.
 
 ## 2. Semantic Color & Focus

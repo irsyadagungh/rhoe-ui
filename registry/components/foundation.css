@@ -21,6 +21,7 @@
   --_canvas: #fafbf9;
   --_surface: #eff2ee;
   --_surface-muted: #dfe4de;
+  --_surface-elevated: #ffffff;
   --_text: #191b19;
   --_text-secondary: #59605b;
   --_border: #d4dad3;
@@ -32,6 +33,7 @@
   --canvas: var(--rhoe-canvas, var(--_canvas));
   --surface: var(--rhoe-surface, var(--_surface));
   --surface-muted: var(--rhoe-surface-muted, var(--_surface-muted));
+  --surface-elevated: var(--rhoe-surface-elevated, var(--_surface-elevated));
   --text: var(--rhoe-text, var(--_text));
   --text-secondary: var(--rhoe-text-secondary, var(--_text-secondary));
   --border: var(--rhoe-border, var(--_border));
@@ -187,6 +189,7 @@
   --_canvas: #fdfbf7;
   --_surface: #f2ede3;
   --_surface-muted: #e4ddd0;
+  --_surface-elevated: #fffdf9;
   --_text: #1c1a17;
   --_text-secondary: #625d54;
   --_border: #d8d0c0;
@@ -334,6 +337,7 @@
     --_surface: #1a1d1a;
     /* BACKUP: --_surface-muted: #232623; */
     --_surface-muted: #272b27;
+    --_surface-elevated: var(--_surface);
     --_text: #f1f3f0;
     --_text-secondary: #afb5b0;
     --_border: #373b37;
@@ -508,6 +512,7 @@
   --_surface: #1a1d1a;
   /* BACKUP: --_surface-muted: #232623; */
   --_surface-muted: #272b27;
+  --_surface-elevated: var(--_surface);
   --_text: #f1f3f0;
   --_text-secondary: #afb5b0;
   --_border: #373b37;
@@ -518,6 +523,7 @@
   --canvas: var(--rhoe-canvas, var(--_canvas));
   --surface: var(--rhoe-surface, var(--_surface));
   --surface-muted: var(--rhoe-surface-muted, var(--_surface-muted));
+  --surface-elevated: var(--rhoe-surface-elevated, var(--_surface-elevated));
   --text: var(--rhoe-text, var(--_text));
   --text-secondary: var(--rhoe-text-secondary, var(--_text-secondary));
   --border: var(--rhoe-border, var(--_border));

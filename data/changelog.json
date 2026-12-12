@@ -2,6 +2,67 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "date": "2026-12-11",
+      "title": "AI Prompt Composer, Quote Block, JSON Viewer & Elevated Surface Token",
+      "summary": "Added three MIT Free AI and editorial building blocks—AI Prompt Composer, Quote Block, and JSON Viewer—alongside the --surface-elevated (--popover) token across floating overlays and updated DESIGN.md and MIT Free agent skill docs.",
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "text": "Added Quote Block (editorial rail and surface callouts with headless and serif options) and JSON Viewer (interactive collapsible JSON tree with copy actions and path inspection).",
+              "components": [
+                "Quote Block",
+                "JSON Viewer"
+              ],
+              "proComponents": [],
+              "blocks": [],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            },
+            {
+              "text": "Added AI Prompt Composer block with inline model and thinking-effort popover, file attachments, tool toggles, and keyboard-navigable / and @ command menus.",
+              "components": [],
+              "proComponents": [],
+              "blocks": [
+                "AI Prompt Composer"
+              ],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            }
+          ]
+        },
+        {
+          "type": "changed",
+          "items": [
+            {
+              "text": "Introduced the --surface-elevated design token (--rhoe-surface-elevated, mapped to shadcn --popover in theme-tailwind.css) across floating overlays and panels so modals, dialogs, drawers, popovers, dropdown menus, expanding search, and invite modals stay crisp in Light mode while preserving Dark mode elevation, and updated DESIGN.md and the MIT Free agent skill reference.",
+              "components": [
+                "Modal",
+                "Dialog",
+                "App Drawer",
+                "Bottom Sheet",
+                "Popover",
+                "Dropdown Menu",
+                "Expanding Search",
+                "Command Palette",
+                "Upload Manager"
+              ],
+              "proComponents": [],
+              "blocks": [
+                "Invite Modal"
+              ],
+              "proBlocks": [],
+              "specialComponents": [],
+              "proSpecialComponents": []
+            }
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-11-21",
       "title": "13 New Free Primitives, Image Parallax, Typography Tokens, 10-Category Catalog & Accessibility Pass",
       "summary": "Expanded the Free core registry with thirteen new components—Skeleton, Empty State, Alert, Progress, Breadcrumb, Pagination, Stepper, Command Palette, Avatar Group, Segmented Control, Tag Input, Slider, and Accordion—plus the Free Image Parallax special component, host-adaptive registry typography tokens, Switzer typography, a 10-category catalog structure, ⌘K search, White theme contrast improvements, Rolling Number fixes, and a full WCAG/WAI-ARIA accessibility pass.",

@@ -45,8 +45,10 @@ export interface ModalProps {
   blocking?: boolean;
   /** Target width for the modal panel in pixels. Defaults to 520. */
   width?: number;
-  /** Target height in pixels. Defaults to 340, clamped to the viewport. */
-  height?: number;
+  /** Target height in pixels, or "auto" to fit content up to maxHeight / viewport. Defaults to 340. */
+  height?: number | "auto";
+  /** Maximum height in pixels when fitting content or clamping to the viewport. */
+  maxHeight?: number;
   /** Delay in seconds before the modal content fades in. */
   contentOpenDelay?: number;
   /** Re-measure the trigger when surrounding layout can change while open. */
@@ -82,6 +84,7 @@ export function Modal({
   blocking = false,
   width: requestedWidth,
   height: requestedHeight,
+  maxHeight,
   contentOpenDelay,
   followTriggerOnClose = true,
   hideTriggerGhost = false,
@@ -101,6 +104,7 @@ export function Modal({
       blocking={blocking}
       requestedWidth={requestedWidth}
       requestedHeight={requestedHeight}
+      maxHeight={maxHeight}
       defaultWidth={DEFAULT_MODAL_WIDTH}
       defaultHeight={DEFAULT_MODAL_HEIGHT}
       contentOpenDelay={contentOpenDelay}

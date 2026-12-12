@@ -23,6 +23,31 @@ export type InputVariant = "filled" | "bordered" | "ghost";
 export type InputType = "text" | "email" | "password" | "search" | "tel" | "url";
 export type InputSize = ButtonSize;
 
+let lastInteractionWasKeyboard = false;
+let focusModalityListenersBound = false;
+
+function ensureFocusModalityListeners() {
+  if (focusModalityListenersBound || typeof window === "undefined") return;
+  focusModalityListenersBound = true;
+  window.addEventListener(
+    "pointerdown",
+    () => {
+      lastInteractionWasKeyboard = false;
+    },
+    true,
+  );
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Meta" || event.key === "Control" || event.key === "Alt" || event.key === "Shift") {
+        return;
+      }
+      lastInteractionWasKeyboard = true;
+    },
+    true,
+  );
+}
+
 interface ExpandedSurfaceEntry {
   id: string;
   close: () => void;
@@ -180,6 +205,10 @@ export interface InputProps
   showPasswordToggle?: boolean;
   showPasswordLabel?: string;
   hidePasswordLabel?: string;
+  /** Shows the focus border when focused via mouse/pointer click. Defaults to false (keyboard focus still shows the focus border). */
+  focusRingOnPointer?: boolean;
+  /** Applies the subtle hover background tint on ghost fields. Defaults to true. */
+  hoverable?: boolean;
   expanded?: boolean;
   expandedContent?: ReactNode;
   onExpandedSettled?: (expanded: boolean) => void;
@@ -197,6 +226,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   variant = "filled",
   size = "medium",
   dense = false,
+  focusRingOnPointer = false,
+  hoverable = true,
   value,
   defaultValue = "",
   disabled,
@@ -248,8 +279,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
   const { preset, tokens: motionTokens } = useMotionSnapshot();
   const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [internalValue, setInternalValue] = useState(defaultValue);
+  const [focusedModality, setFocusedModality] = useState<"keyboard" | "pointer" | null>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const currentValue = value ?? internalValue;
+
+  useEffect(() => {
+    ensureFocusModalityListeners();
+  }, []);
   const [characterState, setCharacterState] = useState<{
     value: string;
     items: CharacterItem[];
@@ -279,15 +315,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
     medium: "min-h-[44px]",
     large: "min-h-[50px]",
   }[controlSize];
+  const showFocusBorder =
+    focusedModality === "keyboard" || (focusRingOnPointer && focusedModality === "pointer");
   const appearanceClass = error
-    ? "border-[var(--danger-surface-foreground)] bg-[color-mix(in_srgb,var(--danger-surface)_36%,var(--surface))] focus-within:border-[var(--danger-surface-foreground)]"
+    ? "border-[var(--danger-surface-foreground)] bg-[color-mix(in_srgb,var(--danger-surface)_36%,var(--surface))]"
     : variant === "ghost"
-      ? !disabled
-        ? "border-transparent bg-transparent hover:bg-[color-mix(in_srgb,var(--surface-muted)_65%,transparent)] has-[:focus-visible]:border-[var(--focus)]"
+      ? !disabled && hoverable
+        ? "border-transparent bg-transparent hover:bg-[color-mix(in_srgb,var(--surface-muted)_65%,transparent)]"
         : "border-transparent bg-transparent"
       : variant === "filled"
-        ? "border-transparent bg-[var(--surface-muted)] focus-within:border-[var(--focus)]"
-        : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))] focus-within:border-[var(--focus)]";
+        ? "border-transparent bg-[var(--surface-muted)]"
+        : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))]";
   const isPassword = type === "password";
   const resolvedType = isPassword && passwordVisible ? "text" : type;
   const hasCustomFontSize = Boolean(
@@ -489,11 +527,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
         externalTrailing && "grid min-w-0 grid-cols-[minmax(0,1fr)_var(--input-external-width,auto)] items-end gap-[var(--input-external-gap,4px)] transition-[grid-template-columns,gap] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
       ].filter(Boolean).join(" ")}>
         <div
+          onPointerDown={() => {
+            lastInteractionWasKeyboard = false;
+            if (focusedModality === "keyboard") setFocusedModality("pointer");
+          }}
           className={[
             "flex flex-col items-start overflow-hidden rounded-[var(--radius-control)] border text-[var(--text)] transition-[background-color,border-color,opacity] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
             expandedContent ? "absolute inset-x-0 top-0 w-full" : "relative",
             controlHeightClass,
             appearanceClass,
+            !isSurfaceExpanded && showFocusBorder && !error && "!border-[var(--focus)]",
             disabled && "cursor-not-allowed opacity-[0.52]",
             isSurfaceExpanded ? `z-[120] ${variant === "ghost" ? "!bg-[var(--surface)]" : ""} !border-transparent focus-within:!border-transparent ring-1 ring-inset ring-[color-mix(in_srgb,var(--border)_75%,transparent)] shadow-[var(--shadow-floating)]` : "z-0",
           ].filter(Boolean).join(" ")}
@@ -584,6 +627,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({
             onClick={(event) => {
               props.onClick?.(event);
               requestAnimationFrame(syncVisualScroll);
+            }}
+            onFocus={(event) => {
+              setFocusedModality(lastInteractionWasKeyboard ? "keyboard" : "pointer");
+              props.onFocus?.(event);
+              requestAnimationFrame(syncVisualScroll);
+            }}
+            onBlur={(event) => {
+              setFocusedModality(null);
+              props.onBlur?.(event);
             }}
           />
           </div>

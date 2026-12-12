@@ -711,7 +711,7 @@ export function UploadManager({
               aria-modal="true"
               aria-label={`Preview ${preview.file.name}`}
               tabIndex={-1}
-              className="fixed z-[271] flex flex-col overflow-hidden bg-[var(--surface)] text-[var(--text)] outline-none"
+              className="fixed z-[271] flex flex-col overflow-hidden bg-[var(--surface-elevated)] text-[var(--text)] outline-none"
               initial={reducedMotion ? false : { left: preview.origin.left, top: preview.origin.top, width: preview.origin.width, height: preview.origin.height, borderRadius: preview.radius }}
               animate={previewOpen ? { left: 0, top: 0, width: "100vw", height: "100dvh", borderRadius: 0 } : { left: preview.origin.left, top: preview.origin.top, width: preview.origin.width, height: preview.origin.height, borderRadius: preview.radius }}
               transition={reducedMotion ? { duration: 0 } : motionTokens.spring.smooth}

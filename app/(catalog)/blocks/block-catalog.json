@@ -597,6 +597,104 @@
           "previewKey": "invite-modal"
         }
       ]
+    },
+    {
+      "name": "AI",
+      "description": "Prompting, tool selection, and context-aware AI interaction blocks.",
+      "blocks": [
+        {
+          "name": "ai-prompt-composer",
+          "title": "AI Prompt Composer",
+          "description": "Composable AI prompt bar with unified model and thinking-effort slider popover, file and reference attachments, tools popover, mic action, and inline / and @ trigger menus.",
+          "lede": "Brings auto-resizing prompt input, a unified model & reasoning slider selector, file/URL attachments, capability toggles, mic input, and inline slash/mention popovers together in one compact surface.",
+          "keywords": [
+            "ai",
+            "composer",
+            "prompt",
+            "chat input",
+            "model selector",
+            "thinking",
+            "slider",
+            "mic",
+            "slash commands",
+            "mentions",
+            "attachments"
+          ],
+          "sourcePath": "registry/blocks/ai-prompt-composer/ai-prompt-composer.tsx",
+          "installation": "Installs the AI Prompt Composer block with DropdownMenu, Popover, Button, Badge, Input, Atom, and shared Rhoe UI foundations.",
+          "usage": "\"use client\"\n\nimport { useState } from \"react\"\nimport { AiPromptComposer, type AiComposerSubmitPayload } from \"@/components/rhoe/blocks/ai-prompt-composer\"\n\nexport function AiPromptComposerExample() {\n  const [isGenerating, setIsGenerating] = useState(false)\n\n  async function handleSubmit(payload: AiComposerSubmitPayload) {\n    setIsGenerating(true)\n    try {\n      console.log(\"Submit:\", payload)\n      await new Promise((resolve) => setTimeout(resolve, 1500))\n    } finally {\n      setIsGenerating(false)\n    }\n  }\n\n  return (\n    <AiPromptComposer\n      isGenerating={isGenerating}\n      onSubmit={handleSubmit}\n      onStop={() => setIsGenerating(false)}\n    />\n  )\n}",
+          "examples": [
+            {
+              "title": "Bordered surface with bottom menus",
+              "description": "Use variant=\"bordered\" and menuSide=\"bottom\" when placing the composer at the top of a blank workspace or command surface.",
+              "code": "<AiPromptComposer\n  variant=\"bordered\"\n  menuSide=\"bottom\"\n  defaultModel=\"claude-opus-4.1\"\n  defaultEffort=\"high\"\n  onSubmit={(payload) => console.log(payload)}\n/>"
+            },
+            {
+              "title": "Custom toolbar control sizing and tools",
+              "description": "Override controlClassName and iconButtonClassName to adjust toolbar density while tailoring slash commands and @mentions.",
+              "code": "<AiPromptComposer\n  controlClassName=\"h-7 px-2 text-[11px] gap-1\"\n  iconButtonClassName=\"h-7 w-7 p-0\"\n  defaultActiveToolIds={[\"web-search\"]}\n  commands={[\n    { id: \"review\", command: \"review\", label: \"Code review\", promptTemplate: \"Review this diff for regressions: \" }\n  ]}\n  mentions={[\n    { id: \"schema\", handle: \"schema.prisma\", label: \"schema.prisma\", meta: \"Database\" }\n  ]}\n  onSubmit={(payload) => console.log(payload)}\n/>"
+            }
+          ],
+          "guidance": [
+            "Use the default elevated variant on --canvas backgrounds and switch to variant=\"bordered\" when embedding the composer inside an existing --surface panel.",
+            "Set supportsThinking: false on fast/non-reasoning models so the Thinking effort Slider automatically hides inside the Model popover when those models are active.",
+            "Pass controlClassName and iconButtonClassName to adjust button height and padding freely without altering global Rhoe button presets."
+          ],
+          "behavior": [
+            "Toolbar dropdowns and popovers open upward by default (menuSide=\"top\"), or adapt dynamically with menuSide=\"auto\" / \"bottom\".",
+            "The Model selector opens a unified popover containing model choices and an interactive Thinking effort Slider (Off, Low, Medium, High).",
+            "Typing / or @ expands the token pill background itself into a flat Rhoe Popover directly inside the inline text flow, smoothly shifting following words aside with shared layoutId keyboard highlight navigation.",
+            "Pressing ArrowRight at the end of a token steps the caret outside the pill background and smoothly closes the popover; pressing ArrowLeft steps back inside to re-open. Moving directly between two inline tokens queues Close A → Open B sequentially.",
+            "Supports Rhoe character-reveal typing animation, drag-and-drop and clipboard paste for images and files, a Mic toggle on the right, and a Send/Stop Button beside an Atom thinking indicator."
+          ],
+          "accessibility": [
+            "Exposes the inline contenteditable editor as role=\"combobox\" with aria-autocomplete=\"list\", aria-expanded, aria-controls, aria-activedescendant, keyboard focus-visible border, and sr-only placeholder aria-describedby.",
+            "Supports ArrowUp, ArrowDown, ArrowRight/ArrowLeft pill boundary stepping, Enter/Tab selection, and Escape dismissal for inline / and @ menus without ever stealing editor focus.",
+            "Uses a polite aria-live=\"polite\" region to announce model switches, thinking effort slider changes, mic state, attachment updates, and tool toggles.",
+            "Honors prefers-reduced-motion and data-motion=\"none\" across every morphing strip, trigger popover, slider, typing reveal, and button transition."
+          ],
+          "api": [
+            ["value / defaultValue / onValueChange", "string / callback", "—", "Controlled or initial prompt text and change handler."],
+            ["models / model / defaultModel / onModelChange", "readonly AiComposerModel[] / string / callback", "Built-in models", "Available AI models, controlled/default selected model ID, and change callback."],
+            ["effortOptions / effort / defaultEffort / onEffortChange", "readonly AiComposerEffortOption[] / string / callback", "off, low, medium, high", "Thinking effort slider steps inside the Model popover and change handler."],
+            ["showEffort", "boolean", "true", "Controls visibility of the thinking effort Slider inside the Model popover (also hidden when activeModel.supportsThinking is false)."],
+            ["attachments / defaultAttachments / onAttachmentsChange", "readonly AiComposerAttachment[] / callback", "[]", "Controlled or initial attachments plus change handler for files, images, and references."],
+            ["attachmentActions / allowAttachments / accept", "readonly AiComposerAttachmentAction[] / boolean / string", "true", "Custom attachment dropdown actions, attachment toggle, and accepted file types."],
+            ["tools / activeToolIds / defaultActiveToolIds / onActiveToolsChange", "readonly AiComposerTool[] / string[] / callback", "Built-in tools", "Toggleable tools rendered in the Tools popover and / command menu."],
+            ["commands / onCommandSelect", "readonly AiComposerCommand[] / callback", "Built-in commands", "Prompt templates and slash commands triggered when typing /."],
+            ["mentions / selectedMentions / defaultSelectedMentions / onMentionsChange", "readonly AiComposerMention[] / callback", "Built-in context", "Context items suggested when typing @ and attached as removable pills."],
+            ["showMic / isListening / onListeningChange / onMicClick", "boolean / boolean / callback / callback", "true / false", "Voice input button beside Send/Stop with controlled or uncontrolled listening state."],
+            ["controlClassName / iconButtonClassName", "string / string", "h-8 px-2.5 text-xs / h-8 w-8 p-0", "Custom sizing and padding classes for toolbar controls and icon buttons."],
+            ["menuSide / variant", "\"top\" | \"bottom\" | \"auto\" / \"elevated\" | \"bordered\"", "\"top\" / \"elevated\"", "Direction for toolbar menus and inline trigger popovers, plus outer surface treatment."],
+            ["isGenerating / onSubmit / onStop", "boolean / callback / callback", "false", "Switches Send/Stop state, shows the Atom indicator, and delivers structured submit payloads."],
+            ["header / footer / toolbarStart / toolbarEnd", "ReactNode", "—", "Optional composition slots around the composer and inside the bottom control bar."]
+          ],
+          "customization": "Override models, effortOptions, tools, commands, mentions, controlClassName, and iconButtonClassName via props, or style tokens via foundation.css CSS variables.",
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/atom/atom-patterns.ts",
+            "components/rhoe/atom/atom.tsx",
+            "components/rhoe/icon-morph/icon-morph.tsx",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/badge/badge.tsx",
+            "components/rhoe/button/button.tsx",
+            "components/rhoe/input/input.tsx",
+            "components/rhoe/dropdown-menu/dropdown-menu.tsx",
+            "components/rhoe/popover/popover.tsx",
+            "components/rhoe/blocks/ai-prompt-composer.tsx"
+          ],
+          "related": [
+            "popover",
+            "dropdown-menu",
+            "atom",
+            "button",
+            "agent-orchestrator"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "ai-prompt-composer"
+        }
+      ]
     }
   ]
 }

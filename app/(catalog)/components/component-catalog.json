@@ -800,9 +800,15 @@
             ],
             [
               "width / height",
-              "number",
+              "number / number | \"auto\"",
               "520 / 340",
-              "Custom panel dimensions in pixels, clamped to the viewport."
+              "Custom panel dimensions in pixels, clamped to the viewport. Passing height=\"auto\" sizes the modal dynamically to its content height via ResizeObserver."
+            ],
+            [
+              "maxHeight",
+              "number",
+              "viewport - 32",
+              "Upper height clamp in pixels when height=\"auto\" is enabled."
             ],
             [
               "blocking",
@@ -1172,15 +1178,15 @@
             ],
             [
               "variant",
-              "filled | bordered",
+              "filled | bordered | text",
               "filled",
               "Panel surface treatment."
             ],
             [
               "side",
-              "top | right | bottom | left",
+              "top | right | bottom | left | auto",
               "bottom",
-              "Preferred side of the trigger."
+              "Preferred side of the trigger, or auto to flip based on viewport room."
             ],
             [
               "align",
@@ -1201,10 +1207,40 @@
               "Called whenever the requested open state changes."
             ],
             [
-              "contentClassName",
+              "autoFocus",
+              "boolean",
+              "true",
+              "Moves focus into the panel on open and closes on focus leave. Set false for inline autocomplete popovers."
+            ],
+            [
+              "dismissOnOutsideClick",
+              "boolean",
+              "true",
+              "Closes the popover when pressing outside its root element."
+            ],
+            [
+              "elevation",
+              "floating | flat",
+              "floating",
+              "Controls the open surface shadow. Use flat to remove the floating drop shadow."
+            ],
+            [
+              "expandLayout",
+              "boolean",
+              "false",
+              "Animates the outer inline root width alongside the surface so surrounding inline text shifts aside smoothly."
+            ],
+            [
+              "anchorContent",
+              "ReactNode",
+              "—",
+              "Permanently visible inline anchor node inside the expanding shell instead of the default button trigger."
+            ],
+            [
+              "triggerClassName / surfaceClassName / contentClassName",
               "string",
               "—",
-              "Additional classes for the children wrapper."
+              "Additional classes for the trigger/anchor, expanding surface shell, and children wrapper."
             ]
           ],
           "customization": "Place any React children inside the panel and give the content an intentional width such as w-72 when it contains a form. Use trigger=\"button\" for the normal Button surface or trigger=\"tooltip\" for the compact icon-and-label surface.",
@@ -6306,10 +6342,148 @@
           ],
           "related": [
             "tabs",
-            "sidebar-navigation"
+            "sidebar-navigation",
+            "code-viewer",
+            "json-viewer"
           ],
           "previewType": "INLINE",
           "previewKey": "code-block"
+        },
+        {
+          "name": "quote-block",
+          "title": "Quote Block",
+          "description": "Plain universal quote and code-excerpt block with left-rail or surface styles and sans, serif, or monospace typography.",
+          "lede": "A minimal, gutterless content block—like a plain CodeViewer stripped of line numbers and diff chrome—supporting a quiet left rail or clean surface across sans, serif, and monospace fonts.",
+          "keywords": [
+            "quote",
+            "blockquote",
+            "quote code",
+            "plain block",
+            "excerpt",
+            "ai output"
+          ],
+          "sourcePath": "registry/components/quote-block/quote-block.tsx",
+          "installation": "Installs QuoteBlock with Button, IconMorph, MorphingText, and shared foundation styles.",
+          "usage": "import { QuoteBlock } from \"@/components/rhoe/quote-block/quote-block\"\n\nexport function QuoteBlockExample() {\n  return (\n    <QuoteBlock variant=\"surface\" font=\"mono\" label=\"src/pricing/compare.ts\" copyable>\n      const margin = Math.max(0, competitorSeat - teamSeat);\n    </QuoteBlock>\n  )\n}",
+          "examples": [
+            {
+              "title": "Minimal left-rail block",
+              "code": "<QuoteBlock variant=\"rail\" font=\"sans\">\n  Verified seat pricing against annual billing footnotes.\n</QuoteBlock>"
+            },
+            {
+              "title": "Plain surface code quote",
+              "code": "<QuoteBlock variant=\"surface\" font=\"mono\" copyable>\n  const delta = competitor - team;\n</QuoteBlock>"
+            }
+          ],
+          "guidance": [
+            "Use variant=\"rail\" for quiet inline excerpts, agent reasoning, and notes; switch to variant=\"surface\" for a plain CodeViewer-like container without line numbers or diff markers.",
+            "Set font=\"mono\" for plain code or terminal snippets, \"sans\" for prose, and \"serif\" for editorial quotes."
+          ],
+          "behavior": [
+            "Renders either a clean 2px left border (rail) or a plain rounded surface container (surface).",
+            "Setting copyable={true} automatically copies string children via a Rhoe Button + IconMorph confirmation (floating on hover when surface has no label)."
+          ],
+          "accessibility": [
+            "Uses semantic <figure>, <figcaption>, <blockquote>, and <code> (when font=\"mono\") landmarks.",
+            "Scrollable content regions (maxHeight or unwrapped mono lines) are keyboard-focusable via tabIndex={0} with visible focus rings.",
+            "Announces copy confirmation to screen readers via a polite sr-only aria-live region."
+          ],
+          "api": [
+            ["children", "ReactNode", "—", "Plain text, quote, or code excerpt content.", true],
+            ["variant", "\"rail\" | \"surface\"", "\"rail\"", "Quiet left border only or plain minimal surface container."],
+            ["font", "\"sans\" | \"serif\" | \"mono\"", "\"sans\"", "Typography family for prose, editorial quotes, or plain code."],
+            ["headless", "boolean", "false", "Hides the top header bar and falls back to a floating Copy button on hover."],
+            ["label", "ReactNode", "—", "Optional minimal header label or filename when headless is false."],
+            ["copyable", "boolean", "false", "Shows a Copy button (auto-copies string children or copyText)."],
+            ["copyText", "string", "—", "Explicit plain-text string to copy when children is not a string."],
+            ["maxHeight", "number", "—", "Optional vertical scroll clamp in pixels."],
+            ["wrapLines", "boolean", "true", "Wraps long lines in mono mode instead of scrolling horizontally."],
+            ["ariaLabel", "string", "—", "Accessible label for the quote figure landmark."],
+            ["copyAriaLabel", "string", "\"Copy content\"", "Accessible label for the Copy button."]
+          ],
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/button/button.tsx",
+            "components/rhoe/icon-morph/icon-morph.tsx",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/morphing-text/morphing-text.tsx",
+            "components/rhoe/quote-block/quote-block.tsx"
+          ],
+          "related": [
+            "code-viewer",
+            "code-block",
+            "json-viewer"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "quote-block"
+        },
+        {
+          "name": "json-viewer",
+          "title": "JSON Viewer",
+          "description": "Lightweight interactive raw JSON tree viewer with header or headless variants, syntax-colored primitives, smooth collapsible branches, and copy controls.",
+          "lede": "Inspect API responses, webhook payloads, and AI tool calls in authentic JSON syntax with header or headless variants, smooth spring collapse, and zero highlighter overhead.",
+          "keywords": [
+            "json",
+            "tree",
+            "inspector",
+            "payload",
+            "api",
+            "ai tool"
+          ],
+          "sourcePath": "registry/components/json-viewer/json-viewer.tsx",
+          "installation": "Installs JsonViewer with Button, IconMorph, MorphingText, and shared foundation styles.",
+          "usage": "import { JsonViewer } from \"@/components/rhoe/json-viewer/json-viewer\"\n\nconst payload = {\n  tool: \"pricing.compare\",\n  status: \"ok\",\n  tiers: { team: 10, competitor: 14 },\n}\n\nexport function JsonViewerExample() {\n  return <JsonViewer variant=\"header\" name=\"pricing-compare.json\" data={payload} defaultExpandedDepth={2} />\n}",
+          "examples": [
+            {
+              "title": "Headless variant",
+              "code": "<JsonViewer variant=\"headless\" data={payload} defaultExpandedDepth={2} />"
+            },
+            {
+              "title": "Compact embedded inspector",
+              "code": "<JsonViewer variant=\"headless\" compact data={payload} defaultExpandedDepth={1} />"
+            }
+          ],
+          "guidance": [
+            "Use variant=\"header\" when the filename and always-visible Copy action matter; use variant=\"headless\" inside cards, modals, or chat rails where a header bar would be redundant.",
+            "For human-readable dropdown summaries without braces or quotes, use JsonDocument."
+          ],
+          "behavior": [
+            "Accepts both JavaScript objects/arrays and raw JSON strings (auto-parsed when valid).",
+            "In headless mode, hovering or focusing the viewer reveals a compact floating Copy JSON button in the top-right corner.",
+            "Branch nodes collapse and expand with Level 2 inline disclosure springs and inert collapsing."
+          ],
+          "accessibility": [
+            "Every collapsible branch is a native button with aria-expanded and a descriptive aria-label including key/type and count.",
+            "Collapsed subtrees apply inert so keyboard focus skips hidden nodes; scrollable maxHeight regions are focusable via tabIndex={0}.",
+            "Announces Copy JSON confirmation via a polite sr-only aria-live region and honors prefers-reduced-motion."
+          ],
+          "api": [
+            ["data", "unknown", "—", "JSON-serializable value or raw JSON string.", true],
+            ["variant", "\"header\" | \"headless\"", "\"header\"", "Includes top filename/copy header bar or omits it with a floating hover copy button."],
+            ["name", "string", "\"JSON\"", "Optional header filename or label when variant=\"header\"."],
+            ["defaultExpandedDepth", "number", "2", "Initial nesting depth expanded on mount."],
+            ["showHeader", "boolean", "—", "Explicit override to force the header bar on or off."],
+            ["showItemCount", "boolean", "true", "Displays inline key/item counts on collapsed nodes."],
+            ["copyable", "boolean", "true", "Enables Copy JSON and hover per-node copy buttons."],
+            ["compact", "boolean", "false", "Reduces padding and font size for modals and log streams."],
+            ["maxHeight", "number", "—", "Optional vertical scroll clamp in pixels."],
+            ["ariaLabel", "string", "\"JSON viewer\"", "Accessible label for the JSON viewer section."]
+          ],
+          "files": [
+            "components/rhoe/foundation.css",
+            "components/rhoe/button/button.tsx",
+            "components/rhoe/icon-morph/icon-morph.tsx",
+            "components/rhoe/json-viewer/json-viewer.tsx",
+            "components/rhoe/lib/motion-tokens.ts",
+            "components/rhoe/morphing-text/morphing-text.tsx"
+          ],
+          "related": [
+            "json-document",
+            "code-viewer",
+            "code-block"
+          ],
+          "previewType": "INLINE",
+          "previewKey": "json-viewer"
         },
         {
           "name": "line-chart",

@@ -347,7 +347,7 @@ export function CommandPalette({
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
             transition={panelTransition}
             className={[
-              "relative z-10 flex w-full max-w-[560px] flex-col overflow-hidden rounded-[var(--radius-overlay)] border border-[var(--border)] bg-[var(--surface)] font-[inherit] text-[var(--text)] shadow-[var(--shadow-floating)]",
+              "relative z-10 flex w-full max-w-[560px] flex-col overflow-hidden rounded-[var(--radius-overlay)] border border-[var(--border)] bg-[var(--surface-elevated)] font-[inherit] text-[var(--text)] shadow-[var(--shadow-floating)]",
               className,
             ]
               .filter(Boolean)

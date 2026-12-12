@@ -542,10 +542,11 @@ export function ExpandingSearch({
         ref={surfaceRef}
         className={[
           "absolute z-[1] top-0 left-[var(--expanding-search-anchor-position)] w-[var(--expanding-search-closed-width)] max-w-[calc(100vw-24px)] translate-x-[var(--expanding-search-anchor-shift)] origin-top rounded-[var(--radius-control)] border text-[var(--text)] transition-[left,background-color,border-color,opacity] duration-[var(--duration-standard)] ease-[var(--ease-standard)] will-change-[left,width] motion-reduce:duration-[0.01ms]",
-          variant === "filled"
-            ? "border-transparent bg-[var(--surface-muted)]"
-            : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))]",
-          expanded && "border-[color-mix(in_srgb,var(--border)_75%,transparent)] shadow-[var(--shadow-floating)]",
+          expanded
+            ? "border-[color-mix(in_srgb,var(--border)_75%,transparent)] bg-[var(--surface-elevated)] shadow-[var(--shadow-floating)]"
+            : variant === "filled"
+              ? "border-transparent bg-[var(--surface-muted)]"
+              : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))]",
           disabled && "opacity-[0.52]",
           shouldPortalSurface && "fixed z-[111]",
         ].filter(Boolean).join(" ")}

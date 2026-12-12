@@ -49,12 +49,44 @@ const appearanceClasses: Record<ButtonVariant, Record<ButtonTone, string>> = {
   },
 };
 
+function stripOverriddenSizeTokens(defaults: string, className?: string) {
+  if (!className) return defaults;
+  const hasHeight = /(?:^|\s)!?(?:min-)?h-/.test(className);
+  const hasWidth = /(?:^|\s)!?w-/.test(className);
+  const hasPadding = /(?:^|\s)!?p(?:[xytrbl])?-/.test(className);
+  const hasTextSize = /(?:^|\s)!?(?:text-(?:xs|sm|base|lg|xl|\[)|\[font-size:)/.test(className);
+  const hasRadius = /(?:^|\s)!?rounded-/.test(className);
+  const hasJustify = /(?:^|\s)!?justify-/.test(className);
+  const hasItems = /(?:^|\s)!?items-/.test(className);
+  const hasWhitespace = /(?:^|\s)!?whitespace-/.test(className);
+
+  return defaults
+    .split(" ")
+    .filter((token) => {
+      if (hasHeight && /^(?:min-)?h-/.test(token)) return false;
+      if (hasWidth && /^w-/.test(token)) return false;
+      if (hasPadding && /^p(?:[xytrbl])?-/.test(token)) return false;
+      if (hasTextSize && /^(?:text-|\[font-size:)/.test(token)) return false;
+      if (hasRadius && /^rounded-/.test(token)) return false;
+      if (hasJustify && /^justify-/.test(token)) return false;
+      if (hasItems && /^items-/.test(token)) return false;
+      if (hasWhitespace && /^whitespace-/.test(token)) return false;
+      return true;
+    })
+    .join(" ");
+}
+
 function classes(variant: ButtonVariant, tone: ButtonTone, size: ButtonSize, className?: string, iconOnly = false) {
   const hasCustomWidth = Boolean(className && /(?:^|\s)!?w-/.test(className));
-  return [
-    baseClass,
-    !iconOnly && !hasCustomWidth ? "w-fit" : "",
+  const resolvedBase = stripOverriddenSizeTokens(baseClass, className);
+  const defaultSize = stripOverriddenSizeTokens(
     iconOnly ? iconOnlySizeClasses[size] : sizeClasses[size],
+    className,
+  );
+  return [
+    resolvedBase,
+    !iconOnly && !hasCustomWidth ? "w-fit" : "",
+    defaultSize,
     appearanceClasses[variant][tone],
     className,
   ]
@@ -117,7 +149,7 @@ function ButtonIcon({ icons, state, paths, spinning }: {
           transition={reduceMotion ? { duration: 0 } : motionTokens.spring.snappy}
         >
           <motion.span
-            className="grid place-items-center [&>svg]:size-[18px]"
+            className="grid place-items-center [&>svg:not([class*='size-'])]:size-[18px]"
             animate={{ rotate: spinning && !reduceMotion ? 360 : 0 }}
             transition={spinning && !reduceMotion
               ? { duration: 0.8, ease: "linear", repeat: Infinity }
@@ -189,9 +221,9 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   return (
     <a {...props} className={classes(variant, tone, size, className)}>
-      {icon && iconPosition === "start" ? <span className="grid shrink-0 place-items-center [&>svg]:size-[18px]" aria-hidden="true">{icon}</span> : null}
+      {icon && iconPosition === "start" ? <span className="grid shrink-0 place-items-center [&>svg:not([class*='size-'])]:size-[18px]" aria-hidden="true">{icon}</span> : null}
       {children}
-      {icon && iconPosition === "end" ? <span className="grid shrink-0 place-items-center [&>svg]:size-[18px]" aria-hidden="true">{icon}</span> : null}
+      {icon && iconPosition === "end" ? <span className="grid shrink-0 place-items-center [&>svg:not([class*='size-'])]:size-[18px]" aria-hidden="true">{icon}</span> : null}
     </a>
   );
 }

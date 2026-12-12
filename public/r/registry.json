@@ -2358,6 +2358,58 @@
       ]
     },
     {
+      "name": "color-picker",
+      "type": "registry:ui",
+      "title": "Color Picker",
+      "description": "A morphing color field with compact and full variants, viewport-aware flipping, 2D area or RGB/HSL/OKLCH channel sliders, RollingNumber numeric readouts, MorphingText format transitions, eyedropper, and preset swatches.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/rolling-number/rolling-number.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/rolling-number/rolling-number.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/color-picker/color-math.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/color-picker/color-math.ts"
+        },
+        {
+          "path": "registry/components/color-picker/color-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/color-picker/color-picker.tsx"
+        }
+      ]
+    },
+    {
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
@@ -2795,58 +2847,6 @@
       ]
     },
     {
-      "name": "color-picker",
-      "type": "registry:ui",
-      "title": "Color Picker",
-      "description": "A morphing color field with compact and full variants, viewport-aware flipping, 2D area or RGB/HSL/OKLCH channel sliders, RollingNumber numeric readouts, MorphingText format transitions, eyedropper, and preset swatches.",
-      "dependencies": [
-        "lucide-react",
-        "motion"
-      ],
-      "files": [
-        {
-          "path": "registry/components/foundation.css",
-          "type": "registry:style",
-          "target": "components/rhoe/foundation.css"
-        },
-        {
-          "path": "registry/components/lib/motion-tokens.ts",
-          "type": "registry:lib",
-          "target": "components/rhoe/lib/motion-tokens.ts"
-        },
-        {
-          "path": "registry/components/icon-morph/icon-morph.tsx",
-          "type": "registry:ui",
-          "target": "components/rhoe/icon-morph/icon-morph.tsx"
-        },
-        {
-          "path": "registry/components/morphing-text/morphing-text.tsx",
-          "type": "registry:ui",
-          "target": "components/rhoe/morphing-text/morphing-text.tsx"
-        },
-        {
-          "path": "registry/components/rolling-number/rolling-number.tsx",
-          "type": "registry:ui",
-          "target": "components/rhoe/rolling-number/rolling-number.tsx"
-        },
-        {
-          "path": "registry/components/button/button.tsx",
-          "type": "registry:ui",
-          "target": "components/rhoe/button/button.tsx"
-        },
-        {
-          "path": "registry/components/color-picker/color-math.ts",
-          "type": "registry:lib",
-          "target": "components/rhoe/color-picker/color-math.ts"
-        },
-        {
-          "path": "registry/components/color-picker/color-picker.tsx",
-          "type": "registry:ui",
-          "target": "components/rhoe/color-picker/color-picker.tsx"
-        }
-      ]
-    },
-    {
       "name": "hold-confirm",
       "type": "registry:ui",
       "title": "Hold Confirm",
@@ -3050,6 +3050,162 @@
           "path": "registry/blocks/invite-modal/invite-modal.tsx",
           "type": "registry:block",
           "target": "components/rhoe/blocks/invite-modal.tsx"
+        }
+      ]
+    },
+    {
+      "name": "ai-prompt-composer",
+      "type": "registry:block",
+      "title": "AI Prompt Composer",
+      "description": "Composable AI prompt bar with model and thinking-effort dropdowns, file and reference attachments, tools popover, and inline / and @ trigger menus.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/atom/atom-patterns.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/atom/atom-patterns.ts"
+        },
+        {
+          "path": "registry/components/atom/atom.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/atom/atom.tsx"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/badge/badge.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/badge/badge.tsx"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/input/input.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/input/input.tsx"
+        },
+        {
+          "path": "registry/components/dropdown-menu/dropdown-menu.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/dropdown-menu/dropdown-menu.tsx"
+        },
+        {
+          "path": "registry/components/popover/popover.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/popover/popover.tsx"
+        },
+        {
+          "path": "registry/blocks/ai-prompt-composer/ai-prompt-composer.tsx",
+          "type": "registry:block",
+          "target": "components/rhoe/blocks/ai-prompt-composer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "quote-block",
+      "type": "registry:ui",
+      "title": "Quote Block",
+      "description": "Universal quote, AI reasoning, callout, and quote-code block supporting minimal rail or tinted surface variants, sans/serif/mono typography, semantic tones, citations, and one-click copy.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/quote-block/quote-block.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/quote-block/quote-block.tsx"
+        }
+      ]
+    },
+    {
+      "name": "json-viewer",
+      "type": "registry:ui",
+      "title": "JSON Viewer",
+      "description": "Lightweight interactive raw JSON tree viewer with syntax-colored primitives, smooth collapsible branches, item/key counts, and header plus per-node copy controls.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/components/foundation.css",
+          "type": "registry:style",
+          "target": "components/rhoe/foundation.css"
+        },
+        {
+          "path": "registry/components/lib/motion-tokens.ts",
+          "type": "registry:lib",
+          "target": "components/rhoe/lib/motion-tokens.ts"
+        },
+        {
+          "path": "registry/components/button/button.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/button/button.tsx"
+        },
+        {
+          "path": "registry/components/icon-morph/icon-morph.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/icon-morph/icon-morph.tsx"
+        },
+        {
+          "path": "registry/components/morphing-text/morphing-text.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/morphing-text/morphing-text.tsx"
+        },
+        {
+          "path": "registry/components/json-viewer/json-viewer.tsx",
+          "type": "registry:ui",
+          "target": "components/rhoe/json-viewer/json-viewer.tsx"
         }
       ]
     }

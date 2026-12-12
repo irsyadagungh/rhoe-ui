@@ -258,7 +258,7 @@ export function OverlayPanel({
                   aria-describedby={description ? descriptionId : undefined}
                   tabIndex={-1}
                   className={[
-                    "relative box-border flex h-full w-full flex-col bg-[var(--surface)] text-[var(--text)] shadow-[var(--shadow-floating)] outline-none",
+                    "relative box-border flex h-full w-full flex-col bg-[var(--surface-elevated)] text-[var(--text)] shadow-[var(--shadow-floating)] outline-none",
                     isFloating
                       ? "rounded-[var(--radius-overlay)] border border-[var(--border)]"
                       : [

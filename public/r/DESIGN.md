@@ -24,8 +24,9 @@ All Rhoe UI components read semantic CSS variables exposed by `foundation.css`. 
 | Token | Override Var | Light Default | Dark Default | Role |
 |---|---|---|---|---|
 | `--canvas` | `--rhoe-canvas` | `#fafbf9` | `#121412` | Page background and recessed inner wells |
-| `--surface` | `--rhoe-surface` | `#eff2ee` | `#1a1d1a` | Primary cards, panels, drawers, and dialogs |
+| `--surface` | `--rhoe-surface` | `#eff2ee` | `#1a1d1a` | Primary cards, panels, columns, and controls |
 | `--surface-muted` | `--rhoe-surface-muted` | `#dfe4de` | `#272b27` | Subtle controls, badges, and secondary slots |
+| `--surface-elevated` | `--rhoe-surface-elevated` | `#ffffff` | `var(--_surface)` (`#1a1d1a`) | Floating overlays, modals, dialogs, drawers, popovers, and menus (maps to shadcn `--popover`) |
 | `--text` | `--rhoe-text` | `#191b19` | `#f1f3f0` | Primary text and high-emphasis icons |
 | `--text-secondary` | `--rhoe-text-secondary` | `#59605b` | `#afb5b0` | Supporting copy, metadata, muted labels |
 | `--border` | `--rhoe-border` | `#d4dad3` | `#373b37` | Hairline dividers and bordered control outlines |

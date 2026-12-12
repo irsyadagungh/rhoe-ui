@@ -4,6 +4,7 @@ import {
   Fragment,
   forwardRef,
   useCallback,
+  useEffect,
   useId,
   useImperativeHandle,
   useLayoutEffect,
@@ -21,6 +22,31 @@ import "../foundation.css";
 
 export type TextareaVariant = "filled" | "bordered" | "ghost";
 export type TextareaResize = "none" | "vertical" | "both";
+
+let lastInteractionWasKeyboard = false;
+let focusModalityListenersBound = false;
+
+function ensureFocusModalityListeners() {
+  if (focusModalityListenersBound || typeof window === "undefined") return;
+  focusModalityListenersBound = true;
+  window.addEventListener(
+    "pointerdown",
+    () => {
+      lastInteractionWasKeyboard = false;
+    },
+    true,
+  );
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Meta" || event.key === "Control" || event.key === "Alt" || event.key === "Shift") {
+        return;
+      }
+      lastInteractionWasKeyboard = true;
+    },
+    true,
+  );
+}
 
 interface CharacterItem {
   id: number;
@@ -40,6 +66,10 @@ export interface TextareaProps extends Omit<
   suffixIcon?: ReactNode;
   suffixControl?: ReactNode;
   variant?: TextareaVariant;
+  /** Shows the focus border when focused via mouse/pointer click. Defaults to false (keyboard focus still shows the focus border). */
+  focusRingOnPointer?: boolean;
+  /** Applies the subtle hover background tint on ghost fields. Defaults to true. */
+  hoverable?: boolean;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -55,6 +85,8 @@ export interface TextareaProps extends Omit<
   maxRows?: number;
   /** Additional typography or spacing classes applied to the textarea and visual overlay. */
   textareaClassName?: string;
+  /** Optional className resolver for whitespace-delimited words rendered in the visual overlay (e.g. inline @mentions or /commands). */
+  getWordClassName?: (word: string, tokenIndex: number, wordStart: number) => string | undefined;
   /** Native resize behavior when autoResize is disabled. */
   resize?: TextareaResize;
 }
@@ -68,6 +100,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   suffixIcon,
   suffixControl,
   variant = "filled",
+  focusRingOnPointer = false,
+  hoverable = true,
   value,
   defaultValue = "",
   onValueChange,
@@ -78,6 +112,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   minRows,
   maxRows,
   textareaClassName,
+  getWordClassName,
   resize = "vertical",
   disabled,
   required,
@@ -97,9 +132,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const { preset } = useMotionSnapshot();
   const reduceMotion = (useReducedMotion() ?? false) || preset === "none";
   const [internalValue, setInternalValue] = useState(defaultValue);
+  const [focusedModality, setFocusedModality] = useState<"keyboard" | "pointer" | null>(null);
   const [caretOffset, setCaretOffset] = useState(0);
   const [visualScrollTop, setVisualScrollTop] = useState(0);
   const currentValue = value ?? internalValue;
+
+  useEffect(() => {
+    ensureFocusModalityListeners();
+  }, []);
   const resolvedMinRows = Math.max(1, minRows ?? rows);
   const resolvedMaxRows = typeof maxRows === "number" ? Math.max(resolvedMinRows, maxRows) : undefined;
   const isAutoResize = autoResize ?? (minRows !== undefined || maxRows !== undefined);
@@ -141,15 +181,17 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const describedBy = [ariaDescribedBy, error ? errorId : hint ? hintId : undefined]
     .filter(Boolean)
     .join(" ") || undefined;
+  const showFocusBorder =
+    focusedModality === "keyboard" || (focusRingOnPointer && focusedModality === "pointer");
   const appearanceClass = error
-    ? "border-[var(--danger-surface-foreground)] bg-[color-mix(in_srgb,var(--danger-surface)_36%,var(--surface))] focus-within:border-[var(--danger-surface-foreground)]"
+    ? "border-[var(--danger-surface-foreground)] bg-[color-mix(in_srgb,var(--danger-surface)_36%,var(--surface))]"
     : variant === "ghost"
-      ? !disabled
-        ? "border-transparent bg-transparent hover:bg-[color-mix(in_srgb,var(--surface-muted)_65%,transparent)] has-[:focus-visible]:border-[var(--focus)]"
+      ? !disabled && hoverable
+        ? "border-transparent bg-transparent hover:bg-[color-mix(in_srgb,var(--surface-muted)_65%,transparent)]"
         : "border-transparent bg-transparent"
       : variant === "filled"
-        ? "border-transparent bg-[var(--surface-muted)] focus-within:border-[var(--focus)]"
-        : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))] focus-within:border-[var(--focus)]";
+        ? "border-transparent bg-[var(--surface-muted)]"
+        : "border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-muted)_58%,var(--surface))]";
 
   if (characterState.value !== currentValue) {
     const previousItems = characterState.items;
@@ -308,12 +350,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   const hasValue = currentValue.length > 0;
   const hasAnimatingCharacters = characterState.items.some((item) => item.isNew);
   const animatedTokens = (() => {
-    if (!hasAnimatingCharacters) return null;
+    if (!hasAnimatingCharacters && !getWordClassName) return null;
     const tokens: Array<
       | { kind: "space"; id: number; text: string }
-      | { kind: "word"; id: number; items: CharacterItem[] }
+      | { kind: "word"; id: number; start: number; items: CharacterItem[] }
     > = [];
     let currentWord: CharacterItem[] = [];
+    let currentWordStart = -1;
     let spaceRun = "";
     let spaceId = -1;
 
@@ -326,17 +369,25 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 
     const flushWord = () => {
       if (currentWord.length === 0) return;
-      tokens.push({ kind: "word", id: currentWord[0].id, items: currentWord });
+      tokens.push({
+        kind: "word",
+        id: currentWord[0].id,
+        start: currentWordStart,
+        items: currentWord,
+      });
       currentWord = [];
+      currentWordStart = -1;
     };
 
-    for (const item of characterState.items) {
+    for (let index = 0; index < characterState.items.length; index += 1) {
+      const item = characterState.items[index]!;
       if (/\s/.test(item.value)) {
         flushWord();
         if (spaceId === -1) spaceId = item.id;
         spaceRun += item.value;
       } else {
         flushSpace();
+        if (currentWord.length === 0) currentWordStart = index;
         currentWord.push(item);
       }
     }
@@ -350,9 +401,14 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       {label ? <label className="[font-size:calc(0.8125rem*var(--font-scale))] leading-[1.4] [font-weight:var(--font-weight-semibold)] text-[var(--text)]" htmlFor={textareaId}>{label}{required ? <span aria-hidden="true"> *</span> : null}</label> : null}
       <div className={`grid min-w-0 items-start ${clearable && !disabled ? "grid-cols-[minmax(0,1fr)_40px] gap-1" : "grid-cols-[minmax(0,1fr)]"}`}>
         <div
+          onPointerDown={() => {
+            lastInteractionWasKeyboard = false;
+            if (focusedModality === "keyboard") setFocusedModality("pointer");
+          }}
           className={[
             "relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 rounded-[var(--radius-control)] border p-3.5 text-[var(--text)] transition-[background-color,border-color,opacity] duration-[var(--duration-fast)] ease-[var(--ease-standard)] motion-reduce:duration-[0.01ms]",
             appearanceClass,
+            showFocusBorder && !error && "!border-[var(--focus)]",
             disabled && "cursor-not-allowed opacity-[0.52]",
           ].filter(Boolean).join(" ")}
           style={animationDuration
@@ -360,28 +416,37 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
             : undefined}
         >
           {prefixIcon ? <span className="col-start-1 grid shrink-0 place-items-center pt-0.5 text-[var(--text-secondary)] [&>svg]:size-[18px]" aria-hidden="true">{prefixIcon}</span> : null}
-          <div className="relative col-start-2 min-h-[24px] min-w-0 overflow-hidden">
+          <div className="relative col-start-2 min-h-[24px] min-w-0">
             <div
               ref={overlayRef}
               className={[
-                "pointer-events-none absolute inset-0 z-[1] overflow-hidden whitespace-pre-wrap break-words [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none",
+                "pointer-events-none absolute -inset-x-1 -inset-y-0.5 z-[1] overflow-hidden px-1 py-0.5 whitespace-pre-wrap break-words [font-feature-settings:'kern'_0,'liga'_0,'clig'_0] [font-kerning:none] [font-variant-ligatures:none] select-none",
                 fieldTypographyClass,
               ].filter(Boolean).join(" ")}
               aria-hidden="true"
             >
               <span className="block will-change-transform" style={{ transform: `translateY(${-visualScrollTop}px)` }}>
                 {animatedTokens
-                  ? animatedTokens.map((token) => {
+                  ? animatedTokens.map((token, tokenIndex) => {
                       if (token.kind === "space") {
                         return <Fragment key={`space-${token.id}`}>{token.text}</Fragment>;
                       }
+                      const wordText = token.items.map((item) => item.value).join("");
+                      const wordClass = getWordClassName?.(wordText, tokenIndex, token.start);
                       const hasNewInWord = token.items.some((item) => item.isNew);
                       if (!hasNewInWord) {
-                        return (
-                          <Fragment key={`word-${token.id}`}>
-                            {token.items.map((item) => item.value).join("")}
-                          </Fragment>
-                        );
+                        if (wordClass) {
+                          return (
+                            <span
+                              key={`word-${token.id}`}
+                              data-word-start={token.start}
+                              className={wordClass}
+                            >
+                              {wordText}
+                            </span>
+                          );
+                        }
+                        return <Fragment key={`word-${token.id}`}>{wordText}</Fragment>;
                       }
                       const segments: Array<
                         | { kind: "text"; key: number; text: string }
@@ -408,7 +473,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
                       return (
                         <span
                           key={`word-${token.id}`}
-                          className={token.items.length <= 24 ? "whitespace-nowrap" : undefined}
+                          data-word-start={token.start}
+                          className={[
+                            token.items.length <= 24 ? "whitespace-nowrap" : undefined,
+                            wordClass,
+                          ].filter(Boolean).join(" ") || undefined}
                         >
                           {segments.map((segment) =>
                             segment.kind === "text" ? (
@@ -472,8 +541,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
                 requestAnimationFrame(syncCaretOffset);
               }}
               onFocus={(event) => {
+                setFocusedModality(lastInteractionWasKeyboard ? "keyboard" : "pointer");
                 props.onFocus?.(event);
                 requestAnimationFrame(syncCaretOffset);
+              }}
+              onBlur={(event) => {
+                setFocusedModality(null);
+                props.onBlur?.(event);
               }}
               onScroll={(event) => {
                 setVisualScrollTop(event.currentTarget.scrollTop);

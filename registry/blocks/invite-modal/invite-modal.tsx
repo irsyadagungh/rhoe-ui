@@ -1768,7 +1768,7 @@ export function InviteModal({
             <motion.div
               aria-hidden="true"
               className={[
-                "pointer-events-none fixed z-[251] border border-[var(--border)] bg-[var(--surface)]",
+                "pointer-events-none fixed z-[251] border border-[var(--border)] bg-[var(--surface-elevated)]",
                 portalPhase === "open"
                   ? "shadow-[var(--shadow-floating)]"
                   : "shadow-[var(--shadow-resting)]",
